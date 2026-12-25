@@ -104,7 +104,7 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: digests-wharttest-${{ matrix.arch }}
+          name: digests-app-${{ matrix.arch }}
           path: /tmp/digests/*
           if-no-files-found: error
           retention-days: 1
@@ -130,7 +130,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           path: /tmp/digests
-          pattern: digests-wharttest-*
+          pattern: digests-app-*
           merge-multiple: true
 
       - name: Set up Docker Buildx
@@ -292,7 +292,7 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: digests-wharttest-node-${{ matrix.arch }}
+          name: digests-node-${{ matrix.arch }}
           path: /tmp/digests/*
           if-no-files-found: error
           retention-days: 1
@@ -318,7 +318,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           path: /tmp/digests
-          pattern: digests-wharttest-node-*
+          pattern: digests-node-*
           merge-multiple: true
 
       - name: Set up Docker Buildx
