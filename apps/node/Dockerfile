@@ -10,7 +10,8 @@ ARG GOPROXY=https://goproxy.cn,direct
 
 FROM ${GO_IMAGE} AS build
 ARG GOPROXY
-ARG GOARCH=amd64
+ARG TARGETARCH
+ARG GOARCH
 ENV GOPROXY=${GOPROXY}
 WORKDIR /src
 
@@ -21,10 +22,12 @@ RUN go mod download
 COPY . .
 
 # 版本信息与 apps/node/Makefile 的 LDFLAGS 一致；由构建命令传入（git 短 SHA / 提交时间）。
+# 优先使用显式传入的 GOARCH，未传时自动跟随 BuildKit 的 TARGETARCH（默认回退 amd64），兼顾单机构建与多架构 Buildx。
 ARG VERSION=0.1.0
 ARG COMMIT=unknown
 ARG BUILD_TIME=unknown
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=${GOARCH} go build -trimpath \
+RUN TARGET_GOARCH="${GOARCH:-${TARGETARCH:-amd64}}" && \
+    CGO_ENABLED=0 GOOS=linux GOARCH="${TARGET_GOARCH}" go build -trimpath \
       -ldflags "-s -w \
         -X github.com/MGdaasLab/WHartTest/apps/node/internal/version.Version=${VERSION} \
         -X github.com/MGdaasLab/WHartTest/apps/node/internal/version.Commit=${COMMIT} \
