@@ -1,0 +1,74 @@
+/* 长用户消息默认折叠（完整对话页与快捷对话抽屉共用，类前缀 chat-fold）。
+   气泡外观仍由宿主自己的气泡类决定，这里只加折叠高度、底部渐隐与「展开 / 收起」；颜色一律 Token。 */
+.chat-fold {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.chat-fold-text {
+  min-width: 0;
+}
+
+/* 折叠：只露出前 6 行（1lh = 气泡自己的行高），box-sizing 取内容盒让气泡上下留白照旧；
+   不支持 lh 单位的浏览器回落到上一行的固定高度（约 6 行）。 */
+.chat-fold.is-folded .chat-fold-text {
+  position: relative;
+  box-sizing: content-box;
+  max-height: 150px;
+  max-height: calc(6 * 1lh);
+  overflow: hidden;
+}
+
+/* 底部渐隐到用户气泡底色（--chat-user-bg 与 theme.css 的用户气泡同一来源）：露出的最后一行自然没入。 */
+.chat-fold.is-folded .chat-fold-text::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 40px;
+  border-bottom-right-radius: inherit;
+  border-bottom-left-radius: inherit;
+  background: linear-gradient(to bottom, transparent, var(--chat-user-bg));
+  pointer-events: none;
+}
+
+/* 插件转交指令：默认只露最开头 2 行摘要，整段 <<<REQ_HANDOFF_DATA 参数块默认收起。 */
+.chat-fold.is-folded.is-handoff .chat-fold-text {
+  max-height: 48px;
+  max-height: calc(2 * 1lh);
+}
+
+.chat-fold.is-folded.is-handoff .chat-fold-text::after {
+  height: 22px;
+}
+
+/* 「展开 / 收起」：文本按钮，悬停只变字色（UI-DESIGN-SPEC §4.1）。 */
+.chat-fold-toggle {
+  flex: 0 0 auto;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: var(--radius-xs, 6px);
+  background: transparent;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.chat-fold-toggle:hover {
+  color: var(--btn-primary-bg);
+}
+
+.chat-fold-toggle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.chat-fold-toggle:active {
+  transform: scale(0.97);
+}

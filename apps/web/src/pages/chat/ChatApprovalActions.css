@@ -1,0 +1,214 @@
+/* 工具审批操作栏：倒计时、已失效置灰态与「重新发起审批」按钮。
+   同时供完整对话页（.msg-tool）与快捷对话抽屉（.qc-tool）复用，全部引用主题 Token。 */
+
+.chat-apr-card.is-expired {
+  border-color: var(--border-soft);
+  background: var(--surface-muted);
+}
+
+.chat-apr-card.is-expired .ant-collapse-header {
+  color: var(--text-4);
+}
+
+.chat-apr-card.ant-collapse > .ant-collapse-item {
+  border-bottom: 0;
+}
+
+.chat-apr-card .ant-collapse-content {
+  background: transparent;
+  border-top: 0;
+}
+
+.chat-apr-card .ant-collapse-content-box {
+  padding: 0;
+}
+
+.chat-apr-summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.chat-apr-badge {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.chat-apr-badge.ant-tag {
+  margin-inline-end: 0;
+  padding: 1px 6px;
+  border: 0;
+}
+
+.chat-msg-tool-badge.ant-tag,
+.qc-tool-badge.ant-tag {
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  line-height: inherit;
+}
+
+.chat-apr-badge--pending {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.chat-apr-ai-tag {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.chat-apr-ai-tag.is-blocked {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.chat-apr-badge--expired {
+  background: var(--surface-soft);
+  color: var(--text-4);
+}
+
+.chat-apr-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 8px 8px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.chat-apr-btn-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 失效状态下的原审批按钮：明确置灰、去蓝底、禁止点击 */
+.chat-apr-btn-disabled {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  padding: 0 11px;
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  opacity: 0.72;
+  cursor: not-allowed;
+  pointer-events: auto;
+  user-select: none;
+}
+
+.chat-apr-btn-ghost-disabled {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  opacity: 0.58;
+  cursor: not-allowed;
+  user-select: none;
+}
+
+.chat-apr-reinitiate {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.chat-apr-reinitiate:hover:not(:disabled) {
+  border-color: rgba(var(--accent-rgb), 0.45);
+  background: var(--accent-soft-2);
+  color: var(--accent);
+}
+
+.chat-apr-reinitiate:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.chat-apr-reinitiate:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.chat-apr-reinitiate:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chat-apr-reinitiate-icon {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.chat-apr-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.chat-apr-timer.is-urgent {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.chat-apr-timer-icon {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+}

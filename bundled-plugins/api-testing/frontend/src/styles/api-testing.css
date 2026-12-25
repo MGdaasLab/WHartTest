@@ -1,0 +1,3933 @@
+/* =============================================================================
+   接口测试插件（com.wharttest.api-testing）页面样式 —— 2026-12 UI 重构版。
+   - 交互控件全部交给 Ant Design（主题见 theme/theme.json）；本文件只保留布局、
+     领域展示件（方法徽标、状态徽标、JSON 高亮、键值表网格）与少量 antd 布局补丁。
+   - 颜色、圆角、阴影、字号只消费宿主推入的设计变量；--at-* 只是带离线回退的别名。
+   - 类名统一 .at- 前缀。
+   ============================================================================= */
+
+/* ---------- 2. Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  height: 100%;
+  margin: 0;
+  color: var(--text-1);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  line-height: var(--lh-md);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ol,
+ul {
+  margin: 0;
+}
+
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+:where(button, [href], input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ---------- 3. Utilities ---------- */
+.at-ic {
+  flex: none;
+}
+
+.at-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.at-muted {
+  color: var(--text-5);
+}
+
+.at-spacer {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.at-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+}
+
+.at-column .at-ver {
+  margin-left: 0;
+}
+
+.at-ellipsis {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.at-mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.at-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.at-code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text-4);
+  white-space: nowrap;
+}
+
+.at-title-code {
+  font-size: var(--fs-md);
+  color: var(--text-1);
+  white-space: nowrap;
+}
+
+.at-ver {
+  font-size: var(--fs-sm);
+  color: var(--text-4);
+}
+
+.at-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.at-ver {
+  display: inline-block;
+  max-width: 110px;
+  margin-left: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: 1px;
+  font-size: var(--fs-sm);
+  color: var(--text-5);
+}
+
+.at-hint {
+  padding: 10px 12px;
+  color: var(--text-5);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+
+.at-field-hint {
+  margin: 4px 0 0;
+  color: var(--text-5);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+
+.at-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.at-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 22px;
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-soft);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 4. Domain badges ---------- */
+.at-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 7px 0 6px;
+  border-radius: 5px;
+  background: var(--surface-soft);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.at-pill::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.at-pill--approved,
+.at-pill--passed,
+.at-pill--done {
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  color: var(--success-ink);
+}
+
+.at-pill--pending,
+.at-pill--queued,
+.at-pill--error {
+  background: color-mix(in srgb, var(--warning) 10%, transparent);
+  color: var(--warning-ink);
+}
+
+.at-pill--rejected,
+.at-pill--failed,
+.at-pill--fail {
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--danger);
+}
+
+.at-pill--draft,
+.at-pill--running {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent-ink);
+}
+
+.at-pill--skipped,
+.at-pill--cancelled,
+.at-pill--neutral {
+  background: var(--surface-soft);
+  color: var(--text-5);
+}
+
+.at-pill--sm {
+  height: 18px;
+  padding: 0 5px;
+  font-size: var(--fs-sm);
+}
+
+.at-prio {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 600 var(--fs-sm)/1 var(--font-mono);
+  white-space: nowrap;
+}
+
+.at-prio::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.at-prio--P0 {
+  color: var(--danger);
+}
+
+.at-prio--P1 {
+  color: var(--warning-ink);
+}
+
+.at-prio--P2 {
+  color: var(--accent-ink);
+}
+
+.at-method {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-width: 46px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font: 600 var(--fs-sm)/1 var(--font-mono);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.at-method--get {
+  color: var(--success-ink);
+}
+
+.at-method--post {
+  color: var(--accent-ink);
+}
+
+.at-method--put {
+  color: var(--warning-ink);
+}
+
+.at-method--patch {
+  color: var(--purple);
+}
+
+.at-method--delete {
+  color: var(--danger);
+}
+
+.at-method--other {
+  color: var(--text-4);
+}
+
+.at-tag {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: var(--surface-soft);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.at-tag--accent {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent-ink);
+}
+
+.at-tag--warn {
+  background: color-mix(in srgb, var(--warning) 10%, transparent);
+  color: var(--warning-ink);
+}
+
+.at-status-code {
+  font: 600 var(--fs-sm)/1 var(--font-mono);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.at-status-code.is-ok {
+  color: var(--success-ink);
+}
+
+.at-status-code.is-warn {
+  color: var(--warning-ink);
+}
+
+.at-status-code.is-err {
+  color: var(--danger);
+}
+
+.at-status-code.is-none {
+  color: var(--text-5);
+  font-weight: 500;
+}
+
+.at-status-text {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  max-width: 180px;
+}
+
+.at-meta {
+  color: var(--text-5);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.at-api {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.at-api .at-mono {
+  color: var(--text-2);
+}
+
+/* linked test-case change mark */
+.at-case-ref.is-deleted {
+  color: var(--danger);
+  text-decoration: line-through;
+}
+
+.at-case-ref.is-changed {
+  color: var(--warning-ink);
+}
+
+.at-case-ref.is-deleted .at-code,
+.at-case-ref.is-changed .at-code {
+  color: inherit;
+}
+
+.at-case-ref .at-field-hint {
+  color: var(--text-5);
+  text-decoration: none;
+}
+
+.at-case-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  cursor: help;
+}
+
+.at-case-mark .anticon {
+  font-size: var(--fs-sm);
+}
+
+.at-case-mark--deleted {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+}
+
+.at-case-mark--changed {
+  background: color-mix(in srgb, var(--warning) 14%, transparent);
+  color: var(--warning-ink);
+}
+
+/* ---------- 5. Page shell ---------- */
+.at-app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 14px 16px 12px;
+  gap: 10px;
+  overflow: hidden;
+  container: atapp / inline-size;
+}
+
+.at-head {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.at-head-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 32px;
+  flex-wrap: wrap;
+}
+
+.at-head-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  margin-left: auto;
+}
+
+.at-env-select {
+  min-width: 200px;
+}
+
+.at-head .at-tabs {
+  flex: none;
+}
+
+.at-tab-count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-2) 8%, transparent);
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 17px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ant-segmented-item-selected .at-tab-count {
+  background: var(--surface-soft);
+  color: var(--text-2);
+}
+
+.at-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.at-panel {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.at-panel-busy {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 3;
+}
+
+.at-view {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ---------- 6. Toolbar, table area, pager ---------- */
+.at-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+  padding: 10px 16px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.at-detail-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-width: 0;
+  padding: 10px 0 10px;
+  border-bottom: 1px solid var(--border-soft);
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+
+.at-toolbar-left,
+.at-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.at-toolbar-right {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+.at-toolbar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-1);
+  white-space: nowrap;
+}
+
+.at-toolbar-count {
+  color: var(--text-5);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.at-table-wrap {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  container: atwrap / inline-size;
+}
+
+.at-table-wrap > .ant-table-wrapper {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.at-table-wrap .ant-table-thead > tr > th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.at-state {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 200px;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.at-state .empty-data {
+  flex: 1 1 auto;
+  border: 0;
+  background: transparent;
+}
+
+.at-inline-loading {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px 12px;
+  color: var(--text-5);
+  font-size: var(--fs-sm);
+}
+
+.at-pager {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--surface-muted);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.at-pager-info {
+  color: var(--text-5);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.at-cell-main {
+  min-width: 0;
+}
+
+.at-cell-title {
+  color: var(--text-1);
+}
+
+.at-cell-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-xs);
+  color: var(--text-5);
+}
+
+.at-cell-sub .at-code {
+  font-size: var(--fs-sm);
+}
+
+.at-err {
+  min-width: 0;
+  color: var(--danger);
+}
+
+.at-row-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+/* 执行记录「执行结果」列：通过数占总数的迷你进度条 + 数字文本。 */
+.at-ratio {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.at-ratio-bar {
+  flex: none;
+  width: 80px;
+  height: 4px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-soft);
+}
+
+.at-ratio-bar > i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--success);
+}
+
+.at-ratio-text {
+  font-size: var(--fs-sm);
+}
+
+.at-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+
+.at-banner .anticon,
+.at-banner .at-ic {
+  margin-top: 2px;
+  flex: none;
+}
+
+.at-banner--warn {
+  background: color-mix(in srgb, var(--warning) 10%, transparent);
+  color: var(--warning-ink);
+}
+
+.at-banner--danger {
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--danger);
+}
+
+.at-banner--info {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent-ink);
+}
+
+/* ---------- 7. APIs workspace: split + tree ---------- */
+.at-split {
+  display: grid;
+  grid-template-columns: clamp(280px, 25%, 340px) minmax(0, 1fr);
+  gap: 10px;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.at-split-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.at-side-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-height: 44px;
+  padding: 6px 8px 6px 12px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.at-side-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-1);
+  white-space: nowrap;
+}
+
+.at-side-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  margin-left: auto;
+}
+
+.at-side-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.at-side-search .app-search {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.at-select-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  background: var(--accent-soft);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.at-tree-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 6px 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.at-tree-host {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.at-tree-scroll .app-tree {
+  padding: 0;
+}
+
+.at-tree-scroll .at-state {
+  min-height: 180px;
+}
+
+.at-tree-row {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 28px;
+  height: 100%;
+}
+
+.at-tree-row--dir {
+  gap: 6px;
+}
+
+.at-tree-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-md);
+  color: var(--text-1);
+}
+
+.at-tree-row--dir .at-tree-name {
+  font-weight: 600;
+}
+
+.at-tree-row--case .at-tree-name {
+  color: var(--text-2);
+}
+
+.at-tree-count {
+  flex: none;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text-5);
+  font-size: var(--fs-sm);
+  line-height: 17px;
+  text-align: center;
+}
+
+/* 挑选行版本标签（全部版本范围，WHTEST-2402）：安静次要信息，行内可截断。 */
+.at-tree-version {
+  flex: none;
+  max-width: 30%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+}
+
+.at-tree-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  flex: none;
+  margin-left: auto;
+}
+
+.at-tree-row .ant-btn.at-tree-action {
+  width: 16px;
+  min-width: 16px;
+  height: 26px;
+  padding: 0;
+}
+
+.at-tree-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-5);
+  font-size: var(--fs-sm);
+}
+
+.at-tree-hint--error {
+  color: var(--danger);
+}
+
+.at-tree-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-4);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.at-tree-add:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.at-tree-add:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* The add / hint tree node rows should span the row naturally. */
+.at-tree-scroll .ant-tree-title:has(.at-tree-add),
+.at-tree-scroll .ant-tree-title:has(.at-tree-hint) {
+  width: 100%;
+}
+
+.at-tree-scroll .ant-tree-title > .at-tree-add {
+  width: 100%;
+}
+
+/* ---------- 8. Workbench (debug pane) ---------- */
+.at-workbench {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  container: atwb / inline-size;
+}
+
+.at-wb-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 6px 10px 6px 14px;
+  border-bottom: 1px solid var(--border-soft);
+  flex-wrap: wrap;
+}
+
+.at-wb-context {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.at-wb-overline {
+  flex: none;
+  font-size: var(--fs-sm);
+  color: var(--text-5);
+  white-space: nowrap;
+}
+
+.at-wb-name {
+  min-width: 0;
+  max-width: 360px;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.at-wb-hint {
+  flex: none;
+  font-size: var(--fs-sm);
+  color: var(--text-5);
+  white-space: nowrap;
+}
+
+.at-wb-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  margin-left: auto;
+}
+
+.at-wb-name-input {
+  flex: 0 1 240px;
+  min-width: 140px;
+  width: auto;
+}
+
+.at-wb-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  padding: 10px;
+}
+
+.at-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.at-pane--response {
+  background: var(--surface-muted);
+  border-color: var(--border-soft);
+}
+
+.at-pane-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.at-pane-title {
+  flex: none;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.at-pane-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.at-wb-empty {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 24px;
+}
+
+/* Empty state full-width inside the workspace card. */
+.at-workbench > .empty-data {
+  flex: 1 1 auto;
+  border: 0;
+  background: transparent;
+}
+
+/* ---------- 9. Request editor ---------- */
+.at-editor {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.at-urlbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+  margin: 10px 10px 0;
+  height: 38px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.at-urlbar:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.at-urlbar .at-method-select {
+  flex: none;
+  width: 98px;
+  height: 36px;
+}
+
+.at-urlbar .at-method-select .ant-select-selector {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.at-urlbar .at-method-select .ant-select-arrow {
+  color: var(--text-5);
+}
+
+.at-urlbar .at-method-select.at-method--get .ant-select-selection-item {
+  color: var(--success-ink);
+}
+
+.at-urlbar .at-method-select.at-method--post .ant-select-selection-item {
+  color: var(--accent-ink);
+}
+
+.at-urlbar .at-method-select.at-method--put .ant-select-selection-item {
+  color: var(--warning-ink);
+}
+
+.at-urlbar .at-method-select.at-method--patch .ant-select-selection-item {
+  color: var(--purple);
+}
+
+.at-urlbar .at-method-select.at-method--delete .ant-select-selection-item {
+  color: var(--danger);
+}
+
+.at-urlbar .at-method-select.at-method--other .ant-select-selection-item {
+  color: var(--text-4);
+}
+
+.at-url-prefix {
+  display: block;
+  flex: 0 1 auto;
+  align-self: stretch;
+  min-width: 0;
+  max-width: 44%;
+  padding: 0 8px 0 10px;
+  border-left: 1px solid var(--border-soft);
+  border-right: 1px solid var(--border-soft);
+  background: var(--surface-soft);
+  color: var(--text-2);
+  font: 500 var(--fs-sm) var(--font-mono);
+  /* font 简写会重置 line-height，必须写在它后面，否则前缀文字会顶在栏顶、和路径输入错行。 */
+  line-height: 36px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.at-url-input.ant-input {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.at-url-input.ant-input:focus {
+  box-shadow: none;
+}
+
+.at-url-input.ant-input.is-invalid {
+  box-shadow: inset 0 0 0 1px var(--danger);
+}
+
+.at-url-send {
+  flex: none;
+  margin: 0 3px 0 4px;
+}
+
+.at-editor .at-editor-tabs.ant-tabs {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.at-editor .at-editor-tabs > .ant-tabs-nav {
+  margin: 0;
+  padding: 0 10px;
+}
+
+.at-editor .at-editor-tabs > .ant-tabs-nav::before {
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.at-editor .at-editor-tabs > .ant-tabs-nav .ant-tabs-tab {
+  padding: 9px 2px 8px;
+  font-size: var(--fs-sm);
+}
+
+.at-editor .at-editor-tabs .at-count {
+  margin-left: 4px;
+}
+
+.at-editor .at-editor-tabs > .ant-tabs-content-holder {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.at-editor .at-editor-tabs > .ant-tabs-content-holder > .ant-tabs-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.at-editor
+  .at-editor-tabs
+  > .ant-tabs-content-holder
+  > .ant-tabs-content
+  > .ant-tabs-tabpane {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.at-editor-pane {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 12px 12px;
+}
+
+.at-editor-pane[data-pane="body"] {
+  padding: 0;
+}
+
+.at-pane-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 12px;
+}
+
+.at-pane-section + .at-pane-section {
+  padding-top: 12px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.at-params-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.at-section-title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.at-pane-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.at-pane-foot .at-hint {
+  padding: 0;
+  min-width: 0;
+}
+
+.at-body-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.at-ct-input {
+  flex: 1 1 200px;
+  min-width: 140px;
+  max-width: 320px;
+}
+
+.at-body-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.at-code-input.ant-input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 140px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  color: var(--text-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  tab-size: 2;
+  resize: none;
+}
+
+.at-code-input.ant-input.is-invalid {
+  border-color: var(--danger);
+}
+
+.at-body-doc {
+  flex: none;
+  max-height: 168px;
+  overflow-y: auto;
+  padding: 4px 12px 10px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--surface-muted);
+}
+
+.at-body-doc-title {
+  position: sticky;
+  top: 0;
+  padding: 4px 0;
+  background: var(--surface-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-5);
+}
+
+.at-doc-head,
+.at-doc-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(56px, 0.7fr) 48px minmax(
+      0,
+      1.5fr
+    );
+  gap: 8px;
+  align-items: baseline;
+  padding: 3px 0;
+  font-size: var(--fs-sm);
+}
+
+.at-doc-head {
+  color: var(--text-5);
+  font-weight: 600;
+}
+
+.at-doc-field {
+  color: var(--text-2);
+  border-top: 1px dashed var(--border-soft);
+}
+
+.at-doc-field .at-doc-name {
+  color: var(--text-1);
+}
+
+.at-doc-cell {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Key/value table */
+.at-kv {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.at-kv-head,
+.at-kv-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 32px 32px;
+  align-items: start;
+  gap: 6px;
+}
+
+.at-kv--plain .at-kv-head,
+.at-kv--plain .at-kv-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 32px;
+}
+
+/* docs variant: an inline 说明 column between the value and the trailing actions */
+.at-kv--docs .at-kv-head,
+.at-kv--docs .at-kv-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(
+      0,
+      1fr
+    ) 32px 32px;
+}
+
+.at-kv--docs.at-kv--plain .at-kv-head,
+.at-kv--docs.at-kv--plain .at-kv-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr) 32px;
+}
+
+.at-kv-head {
+  align-items: center;
+  padding: 0 2px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-5);
+}
+
+.at-kv-head-toggle,
+.at-kv-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+}
+
+.at-kv-note {
+  align-self: center;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 2px;
+  font-size: var(--fs-sm);
+  color: var(--text-5);
+}
+
+.at-kv-note-type {
+  flex: none;
+  font-family: var(--font-mono);
+  color: var(--text-2);
+}
+
+.at-kv-note-req {
+  flex: none;
+  color: var(--danger);
+}
+
+.at-kv-note-desc {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.at-kv-note-sep {
+  flex: none;
+  opacity: 0.6;
+}
+
+.at-kv-del.ant-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--text-5);
+}
+
+.at-kv-del.ant-btn:hover:not(:disabled) {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+.at-kv--path .at-kv-head,
+.at-kv--path .at-kv-row {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.3fr) minmax(0, 1fr) 32px;
+}
+
+/* form-data body */
+.at-mp {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.at-mp-head,
+.at-mp-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 104px minmax(0, 1.4fr) 32px;
+  align-items: start;
+  gap: 6px;
+}
+
+.at-mp-head {
+  align-items: center;
+  padding: 0 2px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-5);
+}
+
+.at-mp-row.is-off > *:not(.at-kv-check):not(.at-kv-del) {
+  opacity: 0.55;
+}
+
+.at-mp-file {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 2px 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+}
+
+.at-mp-file-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.at-mp-file-name .at-ellipsis {
+  min-width: 0;
+}
+
+.at-mp-foot {
+  display: flex;
+  align-items: center;
+  padding: 2px 0 0;
+}
+
+/* Auth */
+.at-auth-types {
+  align-self: flex-start;
+}
+
+/* Hooks */
+.at-hook-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.at-hook-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+
+.at-hook-row {
+  display: grid;
+  grid-template-columns:
+    32px 112px minmax(90px, 0.9fr) minmax(120px, 1.3fr)
+    32px;
+  gap: 6px;
+  align-items: start;
+}
+
+.at-hook-row--head {
+  grid-template-columns: 32px 112px minmax(0, 1fr) 32px;
+  align-items: center;
+}
+
+.at-hook-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+}
+
+.at-hook-dash {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding-left: 4px;
+  color: var(--text-5);
+}
+
+.at-hook-script-hint {
+  min-width: 0;
+  padding: 0;
+}
+
+.at-hook-code.ant-input {
+  min-height: 96px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.at-hook-sql-config {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+}
+
+.at-hook-sql-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.at-hook-sql-field .ant-input {
+  width: 150px;
+}
+
+.at-hook-sql-label {
+  flex: none;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-5);
+}
+
+.at-hook-sql-columns {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.at-hook-sql-columns-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.at-hook-sql-columns-head .ant-btn {
+  margin-left: auto;
+}
+
+.at-hook-sql-col-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr) 32px;
+  gap: 6px;
+  align-items: center;
+}
+
+.at-hook-sql-param-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 32px;
+  gap: 6px;
+  align-items: center;
+}
+
+.at-hook-sql-arrow {
+  text-align: center;
+  color: var(--text-5);
+}
+
+.at-hook-sql-empty {
+  font-size: var(--fs-sm);
+}
+
+.at-hook-logs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.at-log-line {
+  color: var(--text-2);
+}
+
+.at-log-line--info {
+  color: var(--text-5);
+}
+
+.at-log-line--warn {
+  color: var(--warning-ink);
+}
+
+.at-log-line--error {
+  color: var(--danger);
+}
+
+/* Unified post operations */
+.at-op-row {
+  display: grid;
+  gap: 6px;
+  align-items: start;
+  padding: 8px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+
+.at-op-row--assert {
+  grid-template-columns:
+    52px 32px 118px minmax(0, 1.1fr) minmax(0, 1.2fr)
+    minmax(0, 1fr) 32px;
+}
+
+.at-op-row--extract {
+  grid-template-columns: 52px 32px minmax(0, 1fr) 118px minmax(0, 1.3fr) 32px;
+}
+
+.at-op-row.is-off > *:not(.at-op-type):not(.at-hook-toggle):not(.at-kv-del) {
+  opacity: 0.55;
+}
+
+.at-op-type {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  margin-top: 5px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: var(--surface-soft);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Docs editor table */
+.at-docedit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.at-docedit-head,
+.at-docedit-row {
+  display: grid;
+  gap: 6px;
+  align-items: start;
+}
+
+.at-docedit-head {
+  align-items: center;
+  padding: 0 2px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-5);
+}
+
+.at-docedit--params .at-docedit-head,
+.at-docedit--params .at-docedit-row {
+  grid-template-columns:
+    minmax(0, 1.1fr) 96px 86px 32px minmax(0, 0.9fr)
+    minmax(0, 1.2fr) 32px;
+}
+
+.at-docedit--fields .at-docedit-head,
+.at-docedit--fields .at-docedit-row {
+  grid-template-columns: minmax(0, 1.1fr) 90px 32px minmax(0, 1.6fr) 32px;
+}
+
+.at-docedit-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+}
+
+.at-docedit-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ---------- 10. Response viewer ---------- */
+.at-viewer {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.at-resp-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  flex-wrap: wrap;
+}
+
+.at-resp-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.at-viewer .ant-tabs.at-resp-tabs {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.at-viewer .ant-tabs.at-resp-tabs > .ant-tabs-nav {
+  margin: 0;
+  padding: 0 12px;
+}
+
+.at-viewer .ant-tabs.at-resp-tabs > .ant-tabs-nav::before {
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.at-viewer .ant-tabs.at-resp-tabs > .ant-tabs-nav .ant-tabs-tab {
+  padding: 8px 2px;
+  font-size: var(--fs-sm);
+}
+
+.at-viewer .ant-tabs.at-resp-tabs > .ant-tabs-content-holder {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.at-viewer
+  .ant-tabs.at-resp-tabs
+  > .ant-tabs-content-holder
+  > .ant-tabs-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.at-viewer
+  .ant-tabs.at-resp-tabs
+  > .ant-tabs-content-holder
+  > .ant-tabs-content
+  > .ant-tabs-tabpane {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.at-viewer-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.at-actual {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: var(--fs-sm);
+}
+
+.at-code-view {
+  margin: 0;
+  padding: 10px 12px;
+  font: var(--fs-sm)/1.6 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+  color: var(--text-1);
+}
+
+.at-code-view--plain {
+  color: var(--text-2);
+}
+
+.at-j-key {
+  color: var(--json-key);
+}
+
+.at-j-str {
+  color: var(--json-str);
+}
+
+.at-j-num {
+  color: var(--json-num);
+}
+
+.at-j-lit {
+  color: var(--json-bool);
+}
+
+.at-j-null {
+  color: var(--json-null);
+}
+
+.at-hrows {
+  padding: 4px 0;
+}
+
+.at-hrow {
+  display: grid;
+  grid-template-columns: minmax(120px, 34%) minmax(0, 1fr);
+  gap: 12px;
+  padding: 4px 12px;
+  font: var(--fs-sm)/1.5 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.at-hrow:hover {
+  background: var(--row-hover);
+}
+
+.at-hname {
+  color: var(--json-key);
+}
+
+.at-hvalue {
+  color: var(--text-2);
+}
+
+.at-viewer-empty-wrap {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.at-check-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px 12px;
+}
+
+.at-check-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.at-detail-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.at-detail-title .at-count {
+  background: var(--surface-soft);
+}
+
+/* ---------- 11. API doc view ---------- */
+.at-apidoc {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  overflow: auto;
+  padding: 14px 16px 18px;
+}
+
+.at-apidoc-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.at-apidoc-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.at-apidoc-path {
+  flex: 1 1 auto;
+  font-size: var(--fs-md);
+}
+
+.at-apidoc-name {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.at-apidoc-summary {
+  font-size: var(--fs-md);
+  color: var(--text-2);
+}
+
+.at-apidoc-desc {
+  font-size: var(--fs-sm);
+  color: var(--text-5);
+  white-space: pre-wrap;
+}
+
+.at-docview-ct {
+  font-size: var(--fs-sm);
+  color: var(--text-5);
+}
+
+.at-docview-pre {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--text-2);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 260px;
+  overflow: auto;
+}
+
+/* ---------- 12. Scenario editor (main view) ---------- */
+.at-scn-editor {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  padding: 12px 16px 14px;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.at-scn-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.at-scn-back {
+  padding: 0 !important;
+}
+
+.at-scn-name {
+  flex: 0 1 280px;
+  min-width: 150px;
+  width: auto;
+}
+
+.at-scn-case {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.at-scn-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.at-scn-basics {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.at-scn-dataset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  margin-top: 4px;
+}
+
+.at-scn-dataset-label {
+  flex: none;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-5);
+}
+
+.at-scn-dataset-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 4px 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.at-scn-dataset-name {
+  max-width: 220px;
+  color: var(--text-1);
+}
+
+.at-scn-dataset-hint,
+.at-scn-dataset-cols {
+  flex-basis: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.at-scn-split {
+  display: grid;
+  grid-template-columns: minmax(280px, 5fr) 7fr;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.at-scn-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+
+.at-scn-steps-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: 36px;
+  padding: 0 0 4px;
+}
+
+.at-scn-steps > .empty-data {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.at-scn-steps-head .at-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.at-scn-right {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.at-scn-detail {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  min-width: 0;
+  /* WHTEST-2123：编辑器（min 220px）+ 响应查看器（min 180px）叠起来超过右栏可用高度时，
+   * 原来 overflow: hidden 会把查看器下沿整段剪掉且无滚动条；改纵向滚动让内容始终可达。 */
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 10px;
+}
+
+.at-scn-detail-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 0 4px;
+  flex-wrap: wrap;
+}
+
+.at-scn-detail-head .at-section-title {
+  margin: 0;
+}
+
+.at-scn-detail-name {
+  max-width: 320px;
+  color: var(--text-2);
+}
+
+.at-scn-viewer {
+  /* WHTEST-2123：必须是 flex 容器，ResponseViewer（.at-viewer，flex: 1 1 auto + min-height: 0）
+   * 才会被约束在本框内、响应体超高时由 .at-viewer-scroll 内部滚动；否则 .at-viewer 随内容
+   * 撑高、被本框 overflow: hidden 裁掉且无滚动条（与调试台 .at-pane 同构）。 */
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 220px;
+  min-height: 180px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.at-scn-detail-empty {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.at-scn-detail .at-editor {
+  flex: 0 1 auto;
+  max-height: 54%;
+  min-height: 220px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.at-step-row {
+  display: grid;
+  grid-template-columns: 32px 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.at-step-row:hover {
+  border-color: var(--border-strong);
+}
+
+.at-step-row.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.at-step-row.is-off .at-step-main {
+  opacity: 0.55;
+}
+
+.at-step-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+}
+
+.at-step-no {
+  font: 600 var(--fs-sm) var(--font-mono);
+  color: var(--text-5);
+  text-align: center;
+}
+
+.at-step-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.at-step-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+
+.at-step-sub {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.at-step-sub .at-api .at-mono {
+  max-width: 240px;
+}
+
+.at-step-missing {
+  font-size: var(--fs-sm);
+  color: var(--danger);
+}
+
+.at-step-wait {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+}
+
+.at-step-actions {
+  display: inline-flex;
+  gap: 0;
+}
+
+/* ---------- 13. Runs detail ---------- */
+.at-run-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 12px 0 0;
+  overflow: auto;
+}
+
+.at-run-detail-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 16px;
+  overflow: auto;
+}
+
+.at-run-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.at-run-head-back {
+  padding: 0 !important;
+}
+
+.at-run-title {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+.at-run-title > .at-ellipsis {
+  max-width: 46%;
+}
+
+.at-run-composition {
+  flex: none;
+  font-size: var(--fs-sm);
+  color: var(--text-5);
+  white-space: nowrap;
+}
+
+.at-run-head-actions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.at-run-progress {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.at-bar {
+  display: block;
+  flex: 1 1 auto;
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-soft);
+}
+
+.at-bar > i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+.at-kpis {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.at-kpi {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 78px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+
+.at-kpi-value {
+  font-size: var(--fs-lg);
+  font-weight: 650;
+  line-height: 1.25;
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.at-kpi-label {
+  font-size: var(--fs-sm);
+  color: var(--text-5);
+  white-space: nowrap;
+}
+
+.at-kpi--success .at-kpi-value {
+  color: var(--success-ink);
+}
+
+.at-kpi--danger .at-kpi-value {
+  color: var(--danger);
+}
+
+.at-kpi--warning .at-kpi-value {
+  color: var(--warning-ink);
+}
+
+.at-run-meta {
+  flex: 1 1 200px;
+  align-self: center;
+  min-width: 0;
+  padding: 0 4px;
+  font-size: var(--fs-sm);
+  color: var(--text-5);
+}
+
+.at-run-detail .at-toolbar {
+  padding: 0;
+  border-bottom: 0;
+}
+
+.at-run-detail > .at-table-wrap {
+  flex: 1 1 auto;
+  min-height: 240px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.at-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px 12px;
+}
+
+.at-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.at-detail-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.at-detail-boxbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.at-detail-boxbar .at-subtabs {
+  margin-left: auto;
+}
+
+.at-req-line {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--fs-sm);
+}
+
+.at-detail-scroll {
+  flex: 1 1 auto;
+  min-height: 44px;
+  max-height: 220px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-muted);
+  overflow: auto;
+}
+
+.at-detail-scroll .at-hint {
+  padding: 6px 8px;
+}
+
+.at-table-wrap--inner {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-xs);
+  overflow: auto;
+}
+
+/* 展开行内表格被 AntD 负 margin 撑出内层滚动框；这里恢复贴合，避免鼠标悬浮断言时
+   仅这 10 余像素的“假滚动”先被吃掉、外层执行结果表不跟滚。 */
+.at-table-wrap--inner .ant-table {
+  margin: 0;
+}
+
+/* 展开行详情由内容层整体滚动；直接结果表自身不设高度，交给父级滚动。 */
+.at-run-detail-content > .at-table-wrap {
+  flex: none;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 断言/步骤表只保留横向滚动；避免纵向出现 1px 伪滚动吞掉滚轮。 */
+.at-detail-box > .at-table-wrap--inner {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.at-log-line--log {
+  color: var(--text-2);
+}
+
+.at-kind {
+  display: inline-flex;
+  color: var(--purple);
+}
+
+/* ---------- 14. Forms & dialogs inner ---------- */
+.at-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.at-label {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.at-req {
+  margin-left: 2px;
+  color: var(--danger);
+  font-style: normal;
+}
+
+.at-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.at-grid--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.at-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.at-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.at-dlg-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.at-dlg-form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.at-dlg-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.at-dlg-text {
+  font-size: var(--fs-md);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.at-model-drawer .ant-drawer-body {
+  display: flex;
+  overflow: hidden;
+}
+
+.at-model-detail {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.at-model-detail > .at-table-wrap--inner {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.at-model-detail > .at-table-wrap--inner .ant-table-content {
+  overflow: visible !important;
+}
+
+/* 抽屉内模型字段表使用自身滚动容器：显式恢复横向滚动条并避免说明列换行导致溢出失效。 */
+.at-model-detail > .at-table-wrap--inner,
+.at-model-drawer .ant-table.ant-table {
+  scrollbar-color: auto;
+  scrollbar-width: auto;
+}
+
+.at-model-detail .ant-table-cell {
+  white-space: nowrap;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .at-model-detail > .at-table-wrap--inner {
+    &::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      border: 0;
+      border-radius: var(--radius-pill);
+      background-color: var(--scrollbar-thumb);
+      background-clip: border-box;
+    }
+
+    &::-webkit-scrollbar-thumb:hover,
+    &::-webkit-scrollbar-thumb:active {
+      background-color: var(--scrollbar-thumb-active);
+    }
+  }
+}
+
+.at-model-detail .ant-table-thead > tr > th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.at-model-desc {
+  margin: 0;
+  color: var(--text-2);
+}
+
+.at-dlg-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.at-pick-api-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+
+.at-pick-api-preview > .at-ellipsis {
+  flex: 0 1 auto;
+}
+
+.at-pick-api-preview > .at-mono {
+  flex: 1 1 auto;
+  text-align: right;
+}
+
+/* Pick lists (batch run / suites / scenario case pick) */
+.at-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-height: 0;
+}
+
+.at-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.at-pick-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.at-pick-title {
+  flex: none;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-1);
+  white-space: nowrap;
+}
+
+.at-pick-search {
+  flex: 1 1 140px;
+  min-width: 120px;
+  width: auto;
+}
+
+.at-pick-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 120px;
+  max-height: 320px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow-y: auto;
+}
+
+.at-pick-list .at-state {
+  min-height: 120px;
+}
+
+/* 挑选树（WHTEST-2357）：容器复用 at-pick-list 的边框与滚动，行样式复用 at-tree-row；
+ * .app-tree 的整套树视觉在 _ant.scss，这里只收紧容器内边距。 */
+.at-pick-list .at-pick-tree {
+  padding: 2px 4px 6px;
+}
+
+.at-pick-list .at-empty,
+.at-pick-list .empty-data {
+  border: 0;
+}
+
+.at-pick-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: var(--fs-md);
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.at-pick-row:last-child {
+  border-bottom: 0;
+}
+
+.at-pick-row:hover {
+  background: var(--row-hover);
+}
+
+.at-pick-row.is-picked,
+.at-pick-row.is-picked:hover {
+  background: var(--accent-soft);
+}
+
+.at-pick-row.is-disabled {
+  cursor: default;
+  color: var(--text-5);
+}
+
+.at-pick-row--button {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--border-soft);
+  background: transparent;
+  text-align: left;
+  font: inherit;
+}
+
+.at-pick-row .at-code {
+  flex: none;
+}
+
+.at-pick-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.at-pick-path {
+  flex: 0 1 auto;
+  max-width: 42%;
+  color: var(--text-2);
+}
+
+/* 全部版本范围下挑选行的版本标签（WHTEST-2402）：安静的次要信息，不被名称截断挤掉。 */
+.at-pick-version {
+  flex: none;
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  color: var(--text-4);
+  white-space: nowrap;
+}
+
+.at-pick-row .ant-checkbox-wrapper {
+  margin-inline-end: 0;
+}
+
+.at-pick-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.at-pick-group + .at-pick-group {
+  margin-top: 4px;
+}
+
+.at-pick-group-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  background: var(--table-head);
+  box-shadow: inset 0 -1px 0 var(--border-soft);
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: var(--lh-xs);
+}
+
+.at-pick-group-head:hover {
+  background: var(--surface-soft);
+}
+
+.at-pick-group-check {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  cursor: pointer;
+}
+
+.at-pick-group-toggle {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.at-pick-group-toggle .at-ic,
+.at-pick-group-toggle .anticon {
+  flex: none;
+  font-size: var(--fs-sm);
+  color: var(--text-4);
+  transition: transform 0.15s ease;
+}
+
+.at-pick-group-toggle[aria-expanded="true"] .at-ic,
+.at-pick-group-toggle[aria-expanded="true"] .anticon {
+  transform: rotate(90deg);
+}
+
+.at-pick-group-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.at-pick-group-count {
+  flex: none;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: var(--lh-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.at-pick-group-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 3px 0 4px 18px;
+}
+
+.at-pick-group-body::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 4px;
+  left: 12px;
+  width: 1px;
+  background: var(--border);
+}
+
+.at-pick-group--sub {
+  margin-top: 2px;
+}
+
+.at-pick-group--sub > .at-pick-group-head {
+  position: static;
+  z-index: auto;
+  min-height: 28px;
+  padding: 2px 6px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.at-pick-group--sub > .at-pick-group-head:hover {
+  background: var(--surface-soft);
+}
+
+.at-pick-group--sub > .at-pick-group-body {
+  padding: 2px 0 2px 12px;
+}
+
+.at-pick-group--sub > .at-pick-group-body::before {
+  content: none;
+}
+
+.at-link-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.at-link-bar .app-search,
+.at-link-bar .at-picker-search {
+  flex: 1 1 auto;
+  width: auto;
+}
+
+.at-picker-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.at-picker-modal > p {
+  margin: 0;
+}
+
+.at-pick-list--tall {
+  min-height: 200px;
+  max-height: clamp(280px, 52vh, 480px);
+}
+
+/* Import */
+.at-dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 22px 16px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.at-dropzone:hover,
+.at-dropzone.is-dragover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.at-dropzone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.at-dropzone-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--accent-ink);
+}
+
+.at-dropzone-title {
+  font-size: var(--fs-md);
+  font-weight: 500;
+  color: var(--text-1);
+}
+
+.at-dropzone-hint {
+  font-size: var(--fs-sm);
+  color: var(--text-5);
+}
+
+.at-import-url {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.at-import-url .ant-input-affix-wrapper,
+.at-import-url > .ant-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.at-file-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+
+.at-file-name {
+  flex: 1 1 auto;
+  font-weight: 500;
+}
+
+.at-import {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.at-import-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.at-import-list {
+  max-height: 300px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  overflow-y: auto;
+}
+
+.at-import-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: var(--fs-md);
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.at-import-list .at-import-row:last-child {
+  border-bottom: 0;
+}
+
+.at-import-row:hover {
+  background: var(--row-hover);
+}
+
+.at-import-row.is-picked,
+.at-import-row.is-picked:hover {
+  background: var(--accent-soft);
+}
+
+.at-import-path {
+  flex: 0 1 auto;
+  max-width: 44%;
+  color: var(--text-2);
+}
+
+.at-import-name {
+  flex: 1 1 auto;
+  font-weight: 500;
+}
+
+.at-import-fieldcount {
+  flex: none;
+  min-width: 40px;
+  text-align: right;
+}
+
+.at-import-desc {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.at-import-update {
+  flex: none;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.at-import-row .at-tag {
+  background: color-mix(in srgb, var(--warning) 10%, transparent);
+  color: var(--warning-ink);
+}
+
+.at-import-row .at-tag.at-tag--accent {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent-ink);
+}
+
+/* ---------- 15. AI dialog bits ---------- */
+.at-ai-section {
+  margin-top: 14px;
+}
+
+/* 选择步页头的执行环境行：标签固定宽，下拉占剩余空间但不无限拉伸。 */
+.at-ai-env-row {
+  align-items: center;
+  gap: 10px;
+}
+
+.at-ai-env-row > .at-muted {
+  flex: none;
+}
+
+.at-ai-env-select {
+  width: 260px;
+  max-width: 100%;
+}
+
+.at-ai-api-list {
+  min-height: 120px;
+  max-height: clamp(200px, 36vh, 360px);
+}
+
+/* 接口选择树：滚动与虚拟化由 AppTree 自带 height 承接，容器只负责盒形。 */
+.at-ai-api-tree-host {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.at-ai-api-tree-host
+  .app-tree
+  .ant-tree-treenode:has(> .ant-tree-checkbox-checked) {
+  background: transparent;
+}
+
+.at-ai-api-tree .app-tree {
+  padding: 2px 4px;
+}
+
+.at-ai-api-tree .ant-tree-title:has(.at-tree-hint) {
+  width: 100%;
+}
+
+.at-ai-status {
+  margin: 0 0 8px;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.at-ai-progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--accent);
+}
+
+.at-ai-rejected {
+  max-height: 180px;
+  overflow-y: auto;
+  margin-top: 8px;
+}
+
+.at-ai-rejected-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: var(--fs-md);
+}
+
+.at-ai-rejected-row > span:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.at-ai-actions {
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.at-ai-case-chip {
+  height: auto;
+  min-height: 24px;
+  gap: 6px;
+  padding-right: 2px;
+  max-width: 280px;
+}
+
+.at-ai-case-chip > .at-ellipsis {
+  min-width: 0;
+}
+
+.at-ai-model-notes-title {
+  margin-top: 12px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.at-ai-model-notes {
+  max-height: 200px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.at-ai-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.at-ai-foot > .at-muted {
+  flex: 1 1 auto;
+}
+
+/* ---------- 16. Overview card (surface === 'card') ---------- */
+html[data-surface="card"],
+html[data-surface="card"] body {
+  overflow: hidden;
+}
+
+.at-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  /* 宿主卡体（.ov-card-body--flush）底部另有 8px 留白：这里 6px 让内容下缘与宿主卡片对齐 */
+  padding: 10px 14px 6px;
+  overflow: hidden;
+}
+
+.at-card-grid {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.at-card-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+}
+
+.at-card-value {
+  font-size: var(--fs-xl);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.at-card-value.is-empty {
+  color: var(--text-5);
+}
+
+.at-card-label {
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+  color: var(--text-5);
+  overflow-wrap: anywhere;
+}
+
+.at-card[data-size="small"] .at-card-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.at-card[data-size="small"] .at-card-cell {
+  padding: 7px 10px;
+}
+
+.at-card[data-size="small"] .at-card-value {
+  font-size: var(--fs-lg);
+}
+
+.at-card[data-size="small"] .at-card-run {
+  display: none;
+}
+
+.at-card-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  min-height: 20px;
+  /* 贴在画布底部（与宿主概览卡片的 .ov-foot 同一套：虚线分隔、左版本范围、右最近执行） */
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-soft);
+}
+
+.at-card-scope {
+  min-width: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-5);
+}
+
+.at-card-run {
+  flex: none;
+}
+
+.at-card-run .at-pill {
+  height: 18px;
+  font-size: var(--fs-sm);
+}
+
+.at-card-state {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.at-card-state--error {
+  color: var(--danger);
+}
+
+.at-sk {
+  display: block;
+  height: 12px;
+  border-radius: 4px;
+  /* 指标块本身是 --surface-soft 底：骨架条叠一层语义色，明暗主题下都看得见 */
+  background: color-mix(in srgb, var(--text-5) 22%, transparent);
+  animation: at-pulse 1.4s ease-in-out infinite;
+}
+
+.at-sk--num {
+  width: 52px;
+  height: 22px;
+  margin-bottom: 6px;
+}
+
+.at-sk--short {
+  width: 56%;
+}
+
+@keyframes at-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ---------- 17. Antd detail tabs (request/response sub tabs) ---------- */
+.at-subtabs-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* ---------- 18. Narrow containers ---------- */
+@container atwb (max-width: 920px) {
+  .at-wb-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(320px, 1fr) minmax(240px, 1fr);
+    overflow: auto;
+  }
+
+  .at-wb-body > .at-pane {
+    min-height: 0;
+  }
+}
+
+@container atapp (max-width: 700px) {
+  .at-split {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(220px, 42%) minmax(0, 1fr);
+  }
+}
+
+@container atwrap (max-width: 760px) {
+  .at-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .at-grid--2,
+  .at-grid--3,
+  .at-pick-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- 19. Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .at-bar > i,
+  .at-btn,
+  .at-pick-row,
+  .at-step-row,
+  .at-import-row,
+  .at-dropzone,
+  .at-urlbar {
+    transition: none;
+  }
+
+  .at-sk {
+    animation: none;
+  }
+}
+
+/* ---------- 20. Small additions ---------- */
+.at-tab-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: normal !important;
+}
+
+.at-tree-add-btn.ant-btn {
+  width: 100%;
+  justify-content: flex-start;
+  padding-inline: 4px;
+  color: var(--text-2);
+}
+
+.at-doc-type {
+  color: var(--text-5);
+}
+
+.at-doc-req {
+  color: var(--danger);
+}
+
+.at-doc-desc {
+  min-width: 0;
+}
+
+.at-wb-editor-host {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.at-wb-doc-host {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.at-tree-scroll .empty-data {
+  min-height: 180px;
+}
+
+.at-detail-empty {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.at-viewer .empty-data,
+.at-pick-list .empty-data {
+  border: 0;
+  background: transparent;
+}
+
+.at-editor-subtabs {
+  flex: none;
+  padding: 8px 10px 0;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.at-editor-subtabs::-webkit-scrollbar {
+  display: none;
+}
+
+.at-editor-subtabs .ant-segmented {
+  max-width: 100%;
+}
+
+.at-editor-subtabs .ant-segmented-item-label {
+  padding: 0 9px;
+  min-height: 26px;
+  font-size: var(--fs-sm);
+}
+
+.at-editor-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.at-editor-subtabs .at-count,
+.at-resp-toolbar .at-count {
+  height: 16px;
+  min-width: 16px;
+  padding: 0 4px;
+  line-height: 16px;
+}
+
+.at-resp-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.at-resp-toolbar .ant-segmented-item-label {
+  padding: 0 9px;
+  min-height: 26px;
+  font-size: var(--fs-sm);
+}
+
+.at-viewer-banner.ant-alert,
+.at-viewer-error.ant-alert {
+  margin: 8px 12px;
+}
+
+.at-viewer-error.ant-alert {
+  max-width: 420px;
+}
+
+.at-detail .ant-table-wrapper .ant-table {
+  font-size: var(--fs-sm);
+}
+
+.at-tab-panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.at-tab-panel > * {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.at-cell-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.at-cell-title-row .at-cell-title {
+  flex: 0 1 auto;
+}
+
+.at-editor-panes {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.at-run-detail {
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.at-run-detail > .at-table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.at-op-row:not(.at-op-row--assert):not(.at-op-row--extract) {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.at-detail-boxbar .ant-segmented-item-label {
+  padding: 0 8px;
+  min-height: 24px;
+  font-size: var(--fs-sm);
+}
+
+.at-dropzone-upload .ant-upload-drag {
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+}
+
+.at-dropzone-upload .ant-upload-btn {
+  padding: 0 !important;
+}
+
+.at-dropzone-upload .ant-upload-drag:hover {
+  border: 0;
+}
+
+.at-pick-row--button.ant-btn {
+  display: flex;
+  width: 100%;
+  height: auto;
+  min-height: 34px;
+  justify-content: flex-start;
+  padding: 4px 10px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--border-soft);
+  white-space: normal;
+}
+
+.at-ai-case-chip {
+  min-height: 32px;
+  padding-left: 8px;
+}
+
+.at-ai-case-chip .ant-btn {
+  flex: none;
+}
+
+.at-pick-group-head .ant-btn.at-pick-group-toggle {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  min-width: 0;
+  padding-inline: 4px;
+}
+
+.at-pick-group-head .ant-btn.at-pick-group-toggle .ant-btn-icon {
+  transition: transform 0.15s ease;
+}
+
+.at-pick-group-head
+  .ant-btn.at-pick-group-toggle[aria-expanded="true"]
+  .ant-btn-icon {
+  transform: rotate(90deg);
+}
+
+.at-pick-group-head .at-pick-group-toggle .at-pick-group-count {
+  margin-left: auto;
+}
+
+.at-tree-scroll .app-tree-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.at-tree-scroll .ant-tree-treenode {
+  width: 100%;
+}
+
+.at-tree-scroll .ant-tree-draggable-icon {
+  display: none;
+}
+
+.at-workbench .empty-data__desc {
+  max-width: 420px;
+}
+
+.at-kv-head {
+  padding-inline: 12px;
+}
+
+.at-scn-detail-empty .empty-data__desc {
+  max-width: 420px;
+}
+
+.at-run-dlg-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.at-run-dlg-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.at-run-target {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+
+.at-run-target > .at-ellipsis {
+  min-width: 0;
+  color: var(--text-1);
+}
+
+.ant-table-wrapper
+  .ant-table.ant-table-medium
+  .ant-table-tbody
+  .ant-table-wrapper:only-child
+  .ant-table {
+  margin-block: 0;
+  margin-inline: 0;
+}
+.ant-form-item.at-prompt-parent {
+  margin-bottom: 16px;
+  width: 100%;
+}

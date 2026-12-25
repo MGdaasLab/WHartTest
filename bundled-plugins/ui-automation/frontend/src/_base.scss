@@ -1,0 +1,82 @@
+/*
+ * Shared base reset copied from apps/web/src/styles/_theme.scss.
+ * T2 iframes cannot read host stylesheets, so this stays local but consumes the
+ * same host-pushed design tokens. theme-fallbacks.css provides offline values.
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-1);
+  font-family: var(--font-ui, -apple-system, 'Segoe UI', sans-serif);
+  font-size: var(--fs-md, 14px);
+  line-height: var(--lh-md, 22px);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+::selection {
+  background: rgba(var(--accent-rgb), 0.2);
+  color: var(--text-1);
+}
+
+/* Scrollable areas stay discoverable in T2 iframes; colors remain token-driven. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+}
+
+@supports selector(::-webkit-scrollbar) {
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: var(--radius-pill, 999px);
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--icon-muted);
+  }
+}

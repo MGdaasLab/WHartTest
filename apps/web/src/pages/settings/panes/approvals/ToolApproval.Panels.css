@@ -1,0 +1,284 @@
+/* 工具审批（settings-approvals）工具表 / 高风险规则 / 生效范围预览样式：颜色一律走 theme.css token。 */
+
+/* ---------- 工具表 ---------- */
+.ta-panel-head {
+  padding: 12px 16px 0;
+}
+
+.ta-panel-title {
+  color: var(--text-1);
+  font-size: var(--fs-lg);
+  font-weight: 500;
+}
+
+/* 工具表跟随页面主滚动（.ta-body）完整展开：不再给容器单独的 max-height，
+   否则首屏最后一行会被内部滚动裁成半行；表头继续在页面滚动时吸顶。 */
+.ta-table-wrap {
+  min-height: 0;
+  max-width: 100%;
+  max-height: none;
+  overflow: visible;
+}
+
+.ta-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+/* antd 内层表是 width: max-content + min-width: 100%：展开工具行后，说明 / meta 行的 nowrap 文本
+   会把 max-content 撑到容器外（WHTEST-2621）。弹窗右栏里钉死 100%：列宽由 colgroup（策略 176）与
+   剩余空间分配，超宽内容交给上面 td 的 overflow hidden 截断。 */
+.ta-table table {
+  width: 100% !important;
+}
+
+/* 下拉已 antd 化（G7）：宽度语义迁移到 .ant-select。 */
+.ta-table .ant-select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* 弹窗右栏两列布局（WHTEST-2621）：工具列吃剩余宽度，策略列定宽 */
+.ta-col-tool {
+  width: auto;
+}
+
+.ta-col-policy {
+  width: 176px;
+}
+
+.ta-table td.ta-policy-cell {
+  min-width: 0;
+}
+
+.ta-table td.ta-policy-cell .ant-select {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+}
+
+.ta-table td.ta-policy-cell .ant-select .ant-select-selector {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 来源 / 风险 / 调用统计收进工具单元格的 meta 行（原独立列已并入，弹窗宽度放不下七列） */
+.ta-tool-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 4px;
+  min-width: 0;
+}
+
+.ta-tool-meta .ant-tag {
+  margin-inline-end: 0;
+}
+
+.ta-calls-num {
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 工具清单按「所属服务 / 类型」分组：antd 树形行 + 实心展开箭头，层级只依赖 antd 缩进 */
+.ta-table tbody tr.ta-group-row > td {
+  /* background: var(--surface-muted); */
+}
+
+.ta-table tbody tr.ta-group-row:hover > td {
+  background: var(--surface-muted);
+}
+
+.ta-table .cell-main {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.ta-table .ta-group-main {
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ta-table .ta-expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  margin: 0 2px 0 0;
+  color: var(--text-4);
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.ta-table .ta-expand-spacer {
+  display: none;
+  width: 14px;
+  height: 0;
+  margin: 0 2px 0 0;
+  vertical-align: middle;
+}
+
+.ta-table .ta-expand .ant-btn-icon,
+.ta-table .ta-expand .anticon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.ta-table .ta-expand .anticon {
+  font-size: 14px;
+}
+
+.ta-table .ta-expand:hover {
+  color: var(--text-1);
+}
+
+.ta-table .ta-expand:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.ta-group-name {
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+
+.ta-group-count {
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.ta-table .ta-tool-main {
+  align-items: center;
+  width: 100%;
+  padding-left: 20px;
+}
+
+.ta-tool-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ta-tool-text > * {
+  max-width: 100%;
+}
+
+.ta-tool-key,
+.ta-tool-desc {
+  color: var(--text-4);
+}
+
+.ta-table .ta-tool-main .ta-tool-name code {
+  font-size: var(--fs-md);
+}
+
+.ta-table td {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ta-tool-name {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--fs-md);
+}
+
+.ta-tool-name .ta-tool-key {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-md);
+}
+
+.ta-tool-name code {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-md);
+  color: var(--text-1);
+  font-family: "Source Han Sans CN", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+.ta-tool-desc {
+  margin-top: 2px;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+}
+
+.ta-disabled-hint {
+  margin-left: 6px;
+}
+
+.ta-risk {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.ta-risk--high {
+  color: var(--danger);
+}
+
+.ta-risk--mid {
+  color: var(--warning);
+}
+
+.ta-risk--low {
+  color: var(--success);
+}
+
+.ta-form-error {
+  padding: 6px 10px;
+  border: 1px solid rgba(var(--danger-rgb), 0.24);
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--fs-xs);
+}
+
+/* 高风险工具被设为自动通过时的告警标 */
+.ta-risk-warn {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+@media (max-width: 1180px) {
+  .ta-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}

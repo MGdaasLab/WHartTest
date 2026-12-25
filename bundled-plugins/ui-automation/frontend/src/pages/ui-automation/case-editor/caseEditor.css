@@ -1,0 +1,176 @@
+/*
+ * 用例编辑弹框局部样式。这里只放编辑页
+ * 自己的排版类，类名带 ua-ced- 前缀防污染。颜色一律用宿主推送的设计变量，不写明暗色字面量（D31）。
+ */
+
+.ua-ced-inner {
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ua-ced-code {
+  margin-left: 8px;
+  color: var(--text-4);
+  font-weight: 400;
+}
+
+/* ---------- 表单区 ---------- */
+
+.ua-ced-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.ua-ced-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ua-ced-field--span {
+  grid-column: 1 / -1;
+}
+
+/* ---------- 分组区块（步骤 / 执行目标） ---------- */
+
+.ua-ced-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface);
+  min-width: 0;
+}
+
+.ua-ced-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ua-ced-section-title {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.ua-ced-hint {
+  margin: 0;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+}
+
+/* ---------- 步骤卡 ---------- */
+
+.ua-ced-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ua-ced-step-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface-muted);
+  min-width: 0;
+}
+
+.ua-ced-step-top,
+.ua-ced-step-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.ua-ced-step-no {
+  flex: 0 0 auto;
+  min-width: 22px;
+  text-align: center;
+  color: var(--text-4);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ua-ced-sel--action { min-width: 118px; }
+.ua-ced-sel--strategy { min-width: 118px; }
+.ua-ced-sel--mode { min-width: 128px; }
+.ua-ced-sel--pom { min-width: 200px; }
+.ua-ced-sel--assert { min-width: 132px; }
+.ua-ced-sel--extract { min-width: 108px; }
+
+.ua-ced-flex1 { flex: 1 1 auto; min-width: 0; }
+.ua-ced-flex2 { flex: 2 1 auto; min-width: 0; }
+
+.ua-ced-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.ua-ced-mono {
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+
+.ua-ced-goal-status {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* AppDialog 标题 / 页脚由基座承载；正文只放编辑内容，最大化后占满视口。 */
+.ua-ced-dialog .modal-body {
+  padding: 0;
+  overflow: hidden;
+}
+
+.ua-ced-dialog .ua-view-body {
+  height: min(72dvh, 760px);
+}
+
+.ua-ced-dialog.is-maximized .ua-view-body {
+  height: 100%;
+}
+
+
+/* ---------- upload 步骤文件 ---------- */
+.ua-ced-upload-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.ua-ced-upload-text {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

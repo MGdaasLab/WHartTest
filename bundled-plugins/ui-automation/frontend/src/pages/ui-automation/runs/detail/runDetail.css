@@ -1,0 +1,412 @@
+/*
+ * 执行详情页（页内全屏视图）局部样式。全局外观类（.ua-view*）在共享 styles.css；这里只放
+ * 详情自己的排版类（KPI / 用例块 / 步骤行 / whart-ui 任务日志分区 / 内嵌截图 / trace 回放 /
+ * AI 诊断面板），类名带 ua-rd- / ua-wu- / ua-run- 前缀防污染。颜色一律用宿主推送的设计变量，
+ * 不写明暗色字面量（D31）。
+ */
+
+.ua-rd-inner {
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+}
+
+/* ---------- KPI 摘要 ---------- */
+
+.ua-rd-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.ua-rd-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface-muted);
+  min-width: 0;
+}
+
+.ua-rd-kpi-value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--text-1);
+  min-width: 0;
+}
+
+.ua-rd-kpi-label {
+  font-size: var(--fs-xs);
+  color: var(--text-4);
+}
+
+.ua-run-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  min-width: 0;
+}
+
+.ua-run-meta span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ua-run-meta b {
+  color: var(--text-1);
+  font-weight: 600;
+}
+
+/* ---------- 用例块 ---------- */
+
+.ua-rd-case {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface);
+  min-width: 0;
+}
+
+.ua-rd-case-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  min-width: 0;
+}
+
+/* 多用例收起 / 展开：整条头行是开关（role=button），指针与悬停给可点暗示。 */
+.ua-rd-case-head--toggle {
+  cursor: pointer;
+  user-select: none;
+}
+
+.ua-rd-case-head--toggle:hover {
+  background: var(--surface-soft);
+}
+
+.ua-rd-case-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  color: var(--text-2);
+}
+
+.ua-rd-case-acts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.ua-rd-hint {
+  padding: 6px 12px;
+  border-top: 1px solid var(--border-soft);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.ua-rd-case-body {
+  padding: 8px 12px 12px;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* 多用例收起态的截图缩略图条（t-1392）：正文网格不可见时的唯一截图入口，
+   与展开态 .ua-wu-shots-row 同款单排等分布局（N 张同一排、图多等分压缩变小）；
+   左右内边距对齐头行，缩略图未就绪沿用 .ua-wu-shot-img--loading 占位块。 */
+.ua-rd-case-strip {
+  padding: 0 12px 10px;
+  min-width: 0;
+}
+
+.ua-rd-duration {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.ua-rd-muted {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.ua-rd-mono {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Playwright 步骤行 ---------- */
+
+.ua-run-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border-soft);
+  min-width: 0;
+}
+
+.ua-run-step:first-child {
+  border-top: 0;
+}
+
+.ua-run-step-main {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ua-run-step-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.ua-step-no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  flex: 0 0 auto;
+}
+
+.ua-run-step-msg {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- whart-ui 任务日志分区 ---------- */
+
+.ua-wu-log-sec {
+  padding: 8px 0;
+  border-top: 1px solid var(--border-soft);
+  min-width: 0;
+}
+
+.ua-wu-log-sec:first-child {
+  border-top: 0;
+}
+
+.ua-wu-log-sec-title {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-2);
+  margin-bottom: 4px;
+}
+
+.ua-wu-log-pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-1);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+.ua-rd-fallback {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- whart-ui 内嵌截图 ---------- */
+
+.ua-wu-shots {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 截图按条数等分并允许窄容器换行，间距统一；格宽由行上注入的
+   --shot-count 决定（多用例时 RunDetail 统一注入全组最大条数：所有用例的条按同一尺寸展示、
+   少图条左对齐右侧留白；单用例注入本条条数，等分占满整行）。 */
+.ua-wu-shots-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* 等分格子：flex-basis 按 --shot-count 等分整行——100% 里先扣掉 (N-1) 个 10px 间距再除 N，
+   加上间距后恰好铺满、整排绝不溢出（t-1393：flex 项不再被图片原始宽度撑开）；grow 收 0，
+   多用例统一尺寸时少图条不放大补位；shrink 保 1 兜亚像素取整；min-width: 0 放行收缩。 */
+.ua-wu-shot {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 0 1 calc((100% - (var(--shot-count, 1) - 1) * 10px) / var(--shot-count, 1));
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* 图片约束在格子内：盒宽恒等格宽（width: 100% 追随 .ua-wu-shot 等分链路，原始宽度再大也
+   不撑破格子），高度按原比例自适应、封顶 220px；超高时 object-fit: contain 只缩不变形，
+   与等分链路（.ua-wu-shot min-width: 0）闭环，整排宽度永不超过容器。 */
+.ua-wu-shot-img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: 220px;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 6px);
+  cursor: pointer;
+}
+
+/* 数据 URL 未就绪的占位块：与成图同框同边框，高度给最小可视值，成图到位后不跳版。 */
+.ua-wu-shot-img--loading {
+  width: 220px;
+  max-width: 100%;
+  height: 124px;
+  background: var(--surface-soft);
+  cursor: default;
+}
+
+/* 图注单行省略：nowrap + hidden + ellipsis；等分链路的 min-width: 0 / flex 在 .ua-wu-shot，
+   悬停看全文走 InlineShot 的 title（t-1392）。 */
+.ua-wu-shot-cap {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.ua-wu-shot-err {
+  padding: 8px 10px;
+  border: 1px dashed var(--danger);
+  border-radius: var(--radius-sm, 6px);
+  color: var(--danger);
+  font-size: var(--fs-xs);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Trace 在线回放面板 ---------- */
+
+.ua-rd-replay {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface);
+  padding: 10px 12px;
+  min-width: 0;
+}
+
+.ua-rd-replay-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ua-rd-replay-url {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--bg);
+  color: var(--text-1);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- AI 诊断面板 ---------- */
+
+.ua-rd-diag {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ua-rd-diag-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.ua-rd-diag-root {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.ua-rd-diag-suggestions {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.ua-rd-locator-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface-muted);
+  min-width: 0;
+}
+
+.ua-rd-locator-label {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+/* ---------- 详情抽屉承载（壳层标题 + 保留正文 / 底部操作布局） ---------- */
+
+.ua-rd-drawer .ant-drawer-body {
+  padding: 0;
+  display: flex;
+  min-height: 0;
+}
+
+.ua-rd-drawer .ua-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}

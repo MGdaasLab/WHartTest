@@ -1,0 +1,4 @@
+# Shell 脚本固定用 LF：Windows 上按 autocrlf 检出成 CRLF 后 Git Bash 跑不起来。
+*.sh text eol=lf
+# 证书按原字节入库与检出（PEM 只认 LF）。
+*.crt -text

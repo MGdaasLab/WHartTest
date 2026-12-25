@@ -1,0 +1,67 @@
+manifestVersion: 1
+id: com.example.scaffold
+name: 插件前端脚手架
+version: 0.1.0
+apiVersion: "1.x"
+kind: ui
+tier: T2
+distribution: source
+source:
+  repo: https://github.com/wharttest/wharttest-plugins
+  ref: scaffold-v0.1.0
+  lockfile: pnpm-lock.yaml
+  build: vite
+  license: WHartTest Open Source License
+  checksum: sha256:0000000000000000000000000000000000000000000000000000000000000000
+license:
+  free: true
+  editions:
+    - community
+data:
+  class: none
+client:
+  runtime: iframe
+  entry: frontend/dist/index.html
+  sdk: "^2.0"
+  scope: project
+  placement:
+    mode: standalone
+    order: 90
+    icon: boxes
+  apiAllowlist:
+    - host.context
+    - plugin.invoke
+    - host.modal.mask
+    # 按需精确追加：host.download / host.ai.complete / host.navigate / host.plugin.call
+  slots:
+    - slot: project.nav.item
+      id: com.example.scaffold.nav
+      label: 示例
+      order: 90
+      path: /scaffold
+      contract: project.nav.item@1
+      icon: boxes
+      data:
+        labelEn: Scaffold
+    - slot: project.page.route
+      id: com.example.scaffold.page
+      label: 示例
+      order: 90
+      path: /scaffold
+      contract: project.page.route@1
+      data:
+        labelEn: Scaffold
+    # 概览卡插件渲染已下线（project.overview.card）：插件以「指标」参与项目概览——
+    # 需 T1 Worker 声明顶层 overview.metrics 并注册 overview/metric 动作供数（docs/前端插件契约.md §9），
+    # 形如：
+    # overview:
+    #   nameEn: Scaffold
+    #   metrics:
+    #     - id: tasks-total
+    #       format: number
+    #       name: 任务总数
+    #       nameEn: Total tasks
+compatibility:
+  kernel: ">=3.0 <4"
+  protocol: wharttest.rpc/1
+  sdk: "^2.0"

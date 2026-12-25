@@ -1,0 +1,268 @@
+/* Generic modal shell（apps/web/src/styles/_theme.scss 同口径 + 设计系统 12px 面板与更大标题），
+   每条声明只出现一次，后值即终值，不留被覆盖的死声明。 */
+.modal {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  max-height: calc(100vh - 80px);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 12px);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.modal--sm {
+  width: min(420px, 100%);
+}
+
+.modal--lg {
+  width: min(760px, 100%);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+  min-height: 48px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--text-1);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: var(--lh-lg);
+}
+
+.modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 20px;
+  overflow: auto;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--modal-footer-bg);
+}
+
+.modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-xs, 6px);
+  background: transparent;
+  color: var(--text-4);
+}
+
+.modal-close:hover {
+  background: var(--surface-soft);
+  color: var(--text-1);
+}
+
+/* Ant Design Modal 模态弹窗基座样式：清晰无模糊遮罩、按住标题栏拖动定位与全屏最大化切换。
+   颜色一律走 theme.css token，不写明暗专属色值。 */
+
+.ant-modal.app-dialog {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  color: var(--text-1);
+  overscroll-behavior: contain;
+}
+
+.ant-modal.app-dialog .ant-modal-render {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  min-height: 0;
+  pointer-events: auto;
+}
+
+.ant-modal.app-dialog .app-dialog-render,
+.ant-modal.app-dialog .app-dialog-container {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  min-height: 0;
+}
+
+.ant-modal.app-dialog .ant-modal-header.modal-header {
+  flex: 0 0 auto;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 20px;
+}
+
+.ant-modal.app-dialog .ant-modal-title.app-dialog-title-wrapper {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.app-dialog-title-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.app-dialog-header {
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.ant-modal.app-dialog.is-maximized .app-dialog-header {
+  cursor: default;
+}
+
+.app-dialog-header.is-dragging,
+.app-dialog-header.is-dragging .modal-drag-btn {
+  cursor: grabbing;
+}
+
+.ant-modal.app-dialog .ant-modal-body.modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 10px 20px 20px;
+  overflow: auto;
+}
+
+.ant-modal.app-dialog .ant-modal-footer.modal-footer {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 12px 20px;
+  background: var(--modal-footer-bg);
+}
+
+.ant-modal .ant-modal-footer >.ant-btn+.ant-btn{
+  margin-left: 0;
+}
+
+/* 手动拖动后切换为视口绝对坐标，必须先清除默认 margin 才不会干扰 left/top */
+.ant-modal.app-dialog.is-positioned {
+  position: fixed;
+  margin: 0;
+  animation: none;
+}
+
+/* 放大全屏：占满可视视口，取消圆角与高度上限，内容区自适应延展 */
+.ant-modal.app-dialog.is-maximized {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  border: 0;
+  animation: none;
+}
+
+/* 把外层 100dvh 传进 modalRender/container：外层全屏但内层 auto 时仍会按内容高度收住。 */
+.ant-modal.app-dialog.is-maximized .ant-modal-render,
+.ant-modal.app-dialog.is-maximized .app-dialog-render {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+}
+
+.ant-modal.app-dialog.is-maximized .ant-modal-container.app-dialog-container {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+}
+
+.app-dialog-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.modal-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.modal-win-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-4);
+  font-size: var(--fs-lg);
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.modal-win-btn:hover:not(:disabled) {
+  background: var(--surface-soft);
+  color: var(--text-1);
+}
+
+.modal-win-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.modal-win-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.modal-drag-btn {
+  cursor: grab;
+  opacity: 0.65;
+}
+
+.modal-drag-btn:hover {
+  opacity: 1;
+}
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

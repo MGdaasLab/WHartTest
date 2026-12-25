@@ -1,0 +1,66 @@
+.wh-dialog .ant-modal-render {
+  position: relative;
+  /* AntD 会把 .ant-modal 设为 pointer-events: none，这里允许角标接管交互。 */
+  pointer-events: none;
+}
+
+/* 拖出固定高度后让内容区真正跟随弹窗高度伸缩。 */
+.wh-dialog--fixed-size .ant-modal-render {
+  height: 100%;
+}
+
+.wh-dialog--fixed-size .ant-modal-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.wh-dialog--fixed-size .ant-modal-header,
+.wh-dialog--fixed-size .ant-modal-footer {
+  flex: 0 0 auto;
+}
+
+.wh-dialog--fixed-size .ant-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.wh-dialog-drag-handle {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 32px;
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+}
+
+.wh-dialog-drag-handle:active {
+  cursor: grabbing;
+}
+
+.wh-dialog-resize-handle {
+  position: absolute;
+  pointer-events: auto;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  user-select: none;
+  touch-action: none;
+}
+
+.wh-dialog-resize-handle::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  opacity: 0.35;
+}

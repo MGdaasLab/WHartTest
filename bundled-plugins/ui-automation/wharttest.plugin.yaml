@@ -1,0 +1,580 @@
+manifestVersion: 1
+id: com.wharttest.ui-automation
+name: UI 自动化
+nameEn: UI Automation
+version: 0.1.0
+apiVersion: "1.x"
+kind: module
+tier: T1
+distribution: source
+description: 项目级 Web UI 自动化插件：页面元素库（POM 多定位器与 URL 一键抓取）、可视化步骤用例编排与套件串联、Playwright 真实执行与截图报告、AI 生成步骤/智能定位/失败诊断、导出可执行 pytest 脚本。
+descriptionEn: "Project-level Web UI automation: page element library (POM multi-locators and one-click URL capture), visual step case and suite orchestration, real Playwright execution with screenshot reports, AI step generation / smart locators / failure diagnosis, and executable pytest script export."
+publisher:
+  id: com.wharttest
+  name: WHartTest Official
+  verified: true
+source:
+  repo: https://github.com/wharttest/wharttest-plugins
+  ref: ui-automation-v0.1.0
+  lockfile: uv.lock
+  build: source
+  license: WHartTest Open Source License
+  checksum: sha256:0000000000000000000000000000000000000000000000000000000000000000
+entry:
+  transport: jsonrpc
+  command:
+    - python
+    - -u
+    - backend/worker.py
+  timeout: 90
+  setupAction: setup
+  actionPermissions:
+    setup: plugin.manage
+    status: project.view
+    overview/metric: project.view
+    engine/status: project.view
+    # 环境配置已统一到基座的项目环境：插件不再有环境的增删改接口，只剩升级兼容的只读摘要
+    # （名称与地址，给一次性迁移提示和同名匹配用）。
+    migration/legacy-environments: project.view
+    # 执行节点：宿主按当前用户可见性过滤后注入的列表（声明 node:read 能力位才会注入）。
+    execution-nodes/list: project.view
+    cases/list: project.view
+    cases/get: project.view
+    cases/create: plugin.data.write
+    cases/update: plugin.data.write
+    cases/delete: plugin.data.write
+    cases/duplicate: plugin.data.write
+    cases/apply-ai: plugin.data.write
+    cases/apply-locator-fix: plugin.data.write
+    # 模块实体（t-1182 落地时漏声明，t-1242 补齐）：清单已声明 actionPermissions 表后，
+    # 未列入的动作一律按 plugin.manage 兜底——模块 CRUD 会被误抬到管理权限。权限基线
+    # 对齐同资源 cases/*（读 project.view / 写 plugin.data.write）。
+    modules/list: project.view
+    modules/create: plugin.data.write
+    modules/rename: plugin.data.write
+    modules/delete: plugin.data.write
+    suites/list: project.view
+    suites/get: project.view
+    suites/create: plugin.data.write
+    suites/update: plugin.data.write
+    suites/delete: plugin.data.write
+    runs/list: project.view
+    runs/get: project.view
+    runs/start: plugin.data.write
+    # 免用例目标执行（对话工具 wharttest__ui_goal_run）：自然语言目标直接驱动 whart-ui，
+    # 与 runs/start 同级写权限（创建执行记录 + 拉起本地模型驱动浏览器）。
+    runs/start-goal: plugin.data.write
+    # 节点编排协议（t-1014 切片B）：whart-ui 引擎的真实执行在所选执行节点上，宿主经这三个
+    # 动作接单 / 收结果 / 收尾；goal 明文仅经宿主↔worker T1 通道传输，不落库、不进快照。
+    runs/node-next: plugin.data.write
+    runs/node-result: plugin.data.write
+    runs/node-finalize: plugin.data.write
+    # 触发编排的立即确认（t-1018 收尾）：宿主 dispatch 钩子 fail-closed 门禁通过后透传，
+    # worker 只确认 run 存在 / 节点模式 / 未收尾（{"ok":true,"nodeRun":…}），编排循环由
+    # 宿主后台启动，重复触发由宿主单例注册表幂等。权限与 runs/start 同级。
+    runs/node-run: plugin.data.write
+    # 触发钩子的排队询问（WHTEST-2404）：宿主钩子在启动编排前经本动作问 worker「runId
+    # 现在能不能起编排」——槽位空闲即激活队首（回执 identity 供宿主按触发者身份重建编排
+    # 上下文），被占则回执 queued 并把触发者身份并入排队项。仅宿主钩子内部调用，权限与
+    # runs/node-run 同级。
+    runs/queue-activate: plugin.data.write
+    # 节点侧产物分块入库（≤600KB base64/块）：归属按租户 / 项目 fail-closed 校验后落产物库。
+    artifacts/import-chunk: plugin.data.write
+    runs/cancel: plugin.data.write
+    runs/delete: plugin.data.write
+    artifacts/get: project.view
+    # 失败用例 trace 的在线回放准备（免下载）：校验登记的 zip 归属并就绪 viewer 静态资源，
+    # 只回相对路径；viewer 与 zip 内容由服务端两条只读路由按会话 + 项目可见性提供。
+    trace/viewer-prepare: project.view
+    # AI 生成前先探真实页面（t-1095）：抓取 worker 内存快照（probeId 引用，不入库）。
+    # 权限口径与本 MR 拆分一致：浏览器写路径与 runs/start 同级 plugin.data.write（原
+    # project.write 是项目管理超集，只配插件数据写点的角色会被误拒、探页静默降级）。
+    ai/probe-page: plugin.data.write
+    # AI 生成用例入库前在真实浏览器逐步实操验证（失败当场抓实时页面已验活元素供修复重试）；
+    # async=true 的任务回执经 ai/verify-status 轮询取结果（同一浏览器写权限，任务归属
+    # 按租户 / 项目 fail-closed）。
+    ai/verify-cases: plugin.data.write
+    ai/verify-status: plugin.data.write
+    # 页面 AI 任务「进行中」占位（t-1122，与需求插件 ai/page-runs 同语义）：页面转交占位、
+    # 对话工具原子认领与收尾删行都走这三个动作；owner 按宿主注入的 userId 隔离。
+    ai/page-runs: project.view
+    ai/page-run-save: project.view
+    ai/page-run-delete: project.view
+    # 转交回合结束时由平台调用：按转交 id 收口这次转交登记的占位行（对话面板里停掉转交会话后
+    # 「生成中」不再等租期）。页面自己也可调用，只动本发起人的行。
+    ai/page-run-settle: project.view
+    ai/prepare-generate: project.view
+    # 只读环境摘要（清单 aiTool get_environment 的后端动作）：返回所选 / 默认项目环境的
+    # 地址与测试账号（有意明文，docs/PROJECT-CONFIG.md §15），AI 生成回合由模型经只读
+    # 工具主动查询环境数据，替代提示词注入；权限与其它只读动作同级。
+    environment/summary: project.view
+    ai/parse-generate: project.view
+    ai/prepare-diagnose: project.view
+    ai/parse-diagnose: project.view
+    # 失败诊断与修复链路的对话工具编排（t-1208，wharttest__ui_case_repair）：prepare 只读
+    # （聚合失败上下文与提示词束，无模型调用）；parse-apply 落库写回 + 重建执行记录，
+    # 与 cases/apply-locator-fix / runs/start 同级写权限。
+    diagnose/prepare: project.view
+    diagnose/parse-apply: plugin.data.write
+    ai/prepare-locator: project.view
+    ai/parse-locator: project.view
+    # AI 编辑既有用例链路（对话工具 wharttest__ui_case_edit）：prepare / parse 只读，
+    # 落库动作 apply-edit 内部走 store.update_case，与 cases/update 同级写权限。
+    ai/prepare-edit: project.view
+    ai/parse-edit: project.view
+    ai/apply-edit: plugin.data.write
+    # whart-ui 执行目标生成链路（t-970，对话工具 wharttest__ui_goal_generate）：prepare 只读
+    # （读用例组装提示词），apply-goal 落库 whart_ui_goal 与 cases/update 同级写权限。
+    ai/prepare-goal: project.view
+    ai/apply-goal: plugin.data.write
+    exports/cases: project.view
+    exports/run: project.view
+    exports/script-preview: project.view
+    exports/script-zip: project.view
+    library/clone-from-version: plugin.data.write
+requires:
+  python: ">=3.12"
+  platform: ">=3.0 <4"
+  packages:
+    # >=1.48：出网守卫依赖的现代 Playwright 基线（WebSocket 路由 API 自 1.48 提供；
+    # 重定向 / WebSocket 的强制管控由本地出网代理承担，见 outbound_proxy.py）。
+    - playwright>=1.48
+provides:
+  - ui_automation.cases
+  - ui_automation.suites
+  - ui_automation.runs
+permissions:
+  - project.view
+  - plugin.data.write
+  - plugin.manage
+# WHTEST-948：声明出网能力，宿主才会把项目出网白名单注入 _host（outboundTargets）；
+# 真实浏览器的导航 / 重定向 / WebSocket / 子请求都按这份白名单 fail-closed 管控
+# （清单为空 = 全拒）：浏览器全程经本地强制代理出网（outbound_proxy.py），拦截有日志与提示。
+capabilities:
+  # 页面偏好（上次选的执行节点 / 环境、迁移提示已读）按人记在插件自己的存储里。
+  - data:store:ui_automation
+  - outbound:http
+  # 项目环境（docs/PROJECT-CONFIG.md §15）：调用参数带 environmentId 时，宿主把解析好的环境
+  # （全局合并 + 数据库密钥解出）注入 _host.environment；worker 只取地址与变量。
+  - environment:read
+  # 执行节点：调用参数带 nodeId / listExecutionNodes 时，宿主把按当前用户可见性过滤、
+  # 过 node.exec 的节点公开档案注入 _host.executionNode / _host.executionNodes。
+  - node:read
+  # 节点抓取命令桥：抓取弹窗选节点时，payload 带结构化 nodeInspect（open/extract/close），
+  # 宿主按固定模板组装 whart-ui inspect argv 经节点 exec.run 下发，结果注入 _host.nodeExec；
+  # 仅此三个固定动词，禁止任意命令透传（node.exec RBAC 与可见性由宿主每次调用重查）。
+  - node:exec
+license:
+  free: true
+  editions:
+    - community
+    - pro
+    - enterprise
+data:
+  class: none
+optionalConsumes:
+  - pluginId: com.wharttest.test-cases
+    export: cases.list@1
+    mode: read
+    reason: 分页读取测试用例插件的功能用例，辅助 AI 一键转化为 UI 自动化步骤草稿；提供方未安装或停用时本插件照常工作。
+    reasonEn: List functional test cases from Test Cases to draft UI automation steps with AI; the plugin keeps working when the provider is absent or disabled.
+  - pluginId: com.wharttest.test-cases
+    export: cases.get@1
+    mode: read
+    reason: 按用例 ID 读取完整前置条件与手工步骤详情，用于生成高保真 UI 自动化用例。
+    reasonEn: Fetch full preconditions and manual steps of a functional test case to generate faithful UI automation cases.
+  - pluginId: com.wharttest.requirements
+    export: requirements.list@1
+    mode: read
+    reason: 分页读取需求管理插件的需求条目，用于按需求描述一键生成 UI 自动化用例草稿；提供方未安装或停用时本插件照常工作。
+    reasonEn: List requirements from Requirements Management to draft UI automation cases with AI; the plugin keeps working when the provider is absent or disabled.
+exports:
+  - name: cases.list@1
+    kind: data
+    mode: read
+    title: 分页查询 UI 自动化用例
+    titleEn: List UI Automation Cases
+    description: 按项目版本、模块、优先级、关键词与关联需求分页查询当前项目的 UI 自动化用例（默认每页 50 条，上限 200）。
+    descriptionEn: Paginated UI automation cases filtered by version, module, priority, keyword, and linked requirement.
+    action: cases/list
+    permission: project.view
+    scope: project
+    inputSchema:
+      type: object
+      properties:
+        projectVersionId: { type: string, description: "可选项目版本 ID；留空返回全部版本" }
+        keyword: { type: string, description: "按编号或名称搜索" }
+        module: { type: string, description: "按模块名筛选" }
+        priority: { type: string, enum: [P0, P1, P2], description: "优先级筛选" }
+        requirementId: { type: string, description: "只看关联了该需求的用例（需求管理插件的需求 ID；单值，保留兼容）" }
+        requirementIds:
+          type: array
+          items: { type: string, minLength: 1, maxLength: 128 }
+          description: "只看关联了其中任一需求的用例（多选筛选；与 requirementId 同时给出时取并集，最多 300 个）"
+        page: { type: integer, minimum: 1, default: 1 }
+        pageSize: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        sortBy: { type: string, description: "排序列（白名单：code / name / module / priority / latestExec / stepCount / updatedAt / versionId）" }
+        sortDir: { type: string, enum: [asc, desc], description: "排序方向（asc / desc）" }
+    outputSchema:
+      type: object
+      required: [ok, items, total, page, pageSize]
+      properties:
+        ok: { type: boolean }
+        items: { type: array }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+        modules: { type: array }
+  - name: cases.get@1
+    kind: data
+    mode: read
+    title: 获取 UI 用例详情
+    titleEn: Get UI Automation Case Detail
+    description: 按用例 ID 获取完整 UI 自动化步骤与变量。
+    descriptionEn: Fetch full UI automation steps and variables by case id.
+    action: cases/get
+    permission: project.view
+    scope: project
+    inputSchema:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, description: "UI 用例 ID" }
+    outputSchema:
+      type: object
+      required: [ok, item]
+      properties:
+        ok: { type: boolean }
+        item: { type: object }
+  - name: suites.list@1
+    kind: data
+    mode: read
+    title: 分页查询测试套件
+    titleEn: List UI Test Suites
+    description: 按项目版本与关键词分页查询 UI 自动化测试套件（用例串联编排）。
+    descriptionEn: Paginated UI automation test suites filtered by version and keyword.
+    action: suites/list
+    permission: project.view
+    scope: project
+    inputSchema:
+      type: object
+      properties:
+        projectVersionId: { type: string, description: "可选项目版本 ID；留空返回全部版本" }
+        keyword: { type: string, description: "按编号或名称搜索" }
+        page: { type: integer, minimum: 1, default: 1 }
+        pageSize: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        sortBy: { type: string, description: "排序列（白名单：code / name / caseCount / stopOnFail / updatedAt）" }
+        sortDir: { type: string, enum: [asc, desc], description: "排序方向（asc / desc）" }
+    outputSchema:
+      type: object
+      required: [ok, items, total, page, pageSize]
+      properties:
+        ok: { type: boolean }
+        items: { type: array }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+  - name: runs.list@1
+    kind: data
+    mode: read
+    title: 分页查询执行记录
+    titleEn: List UI Execution Runs
+    description: 按项目版本分页查询 UI 自动化执行记录与通过率统计。
+    descriptionEn: Paginated UI automation execution runs and pass-rate summaries.
+    action: runs/list
+    permission: project.view
+    scope: project
+    inputSchema:
+      type: object
+      properties:
+        projectVersionId: { type: string, description: "可选项目版本 ID；留空返回全部版本" }
+        page: { type: integer, minimum: 1, default: 1 }
+        pageSize: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        sortBy: { type: string, description: "排序列（白名单：code / name / status / nodeName / progress / durationMs / startedAt / createdAt）" }
+        sortDir: { type: string, enum: [asc, desc], description: "排序方向（asc / desc）" }
+    outputSchema:
+      type: object
+      required: [ok, items, total, page, pageSize]
+      properties:
+        ok: { type: boolean }
+        items: { type: array }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+aiTools:
+  - name: list_ui_cases
+    description: 查询当前项目下的 UI 自动化测试用例列表（可按版本、模块、优先级与关键词筛选）
+    action: cases/list
+    mode: read
+    inputSchema:
+      type: object
+      properties:
+        projectVersionId: { type: string, description: "可选项目版本 ID" }
+        module: { type: string, description: "可选模块名" }
+        priority: { type: string, description: "优先级（P0 / P1 / P2）" }
+        keyword: { type: string, description: "关键词" }
+        page: { type: integer, description: "页码，默认 1" }
+        pageSize: { type: integer, description: "每页条数，默认 20" }
+        sortBy: { type: string, description: "排序列（白名单：code / name / module / priority / latestExec / stepCount / updatedAt / versionId）" }
+        sortDir: { type: string, enum: [asc, desc], description: "排序方向（asc / desc）" }
+  - name: get_ui_case_detail
+    description: 按用例 ID 获取完整的 UI 自动化用例步骤、定位器与变量
+    action: cases/get
+    mode: read
+    inputSchema:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, description: "UI 用例 ID" }
+  - name: list_ui_suites
+    description: 查询当前项目下的 UI 自动化测试套件列表
+    action: suites/list
+    mode: read
+    inputSchema:
+      type: object
+      properties:
+        projectVersionId: { type: string, description: "可选项目版本 ID" }
+        keyword: { type: string, description: "关键词" }
+        sortBy: { type: string, description: "排序列（白名单：code / name / caseCount / stopOnFail / updatedAt）" }
+        sortDir: { type: string, enum: [asc, desc], description: "排序方向（asc / desc）" }
+  - name: list_ui_runs
+    description: 查询当前项目下的 UI 自动化执行记录与最近通过率
+    action: runs/list
+    mode: read
+    inputSchema:
+      type: object
+      properties:
+        projectVersionId: { type: string, description: "可选项目版本 ID" }
+        page: { type: integer, description: "页码，默认 1" }
+        pageSize: { type: integer, description: "每页条数，默认 20" }
+        sortBy: { type: string, description: "排序列（白名单：code / name / status / nodeName / progress / durationMs / startedAt / createdAt）" }
+        sortDir: { type: string, enum: [asc, desc], description: "排序方向（asc / desc）" }
+  - name: get_environment
+    description: 查询当前项目的环境配置（只读）：返回被测系统访问地址 baseUrl 与测试账号（账号 / 密码 / 角色，登录或权限类用例的测试数据，有意明文维护）。AI 生成用例需要访问地址或登录账号时必须先调用本工具查询真实环境数据，禁止编造 URL 与凭据。
+    action: environment/summary
+    mode: read
+    inputSchema:
+      type: object
+      properties:
+        environmentId: { type: string, description: "可选环境 ID；省略时返回默认环境（项目有多个环境且未设默认时返回环境列表，选定后带 id 重查）" }
+  - name: get_ui_suite
+    description: 按套件 ID 查看 UI 自动化套件详情与成员用例。
+    action: suites/get
+    mode: read
+    inputSchema:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, description: "UI 套件 ID" }
+  - name: create_ui_case
+    description: 新建一条 UI 自动化用例并保存到当前项目版本；新建前先用 list_ui_cases 查重。
+    action: cases/create
+    mode: write
+    inputSchema:
+      type: object
+      required: [projectVersionId, name]
+      properties:
+        projectVersionId: { type: string, description: "项目版本 ID" }
+        name: { type: string, description: "用例名称" }
+        priority: { type: string, description: "优先级 P0 / P1 / P2" }
+        description: { type: string, description: "用例说明" }
+        preconditions: { type: string, description: "前置条件" }
+        tags: { type: array, items: { type: string }, description: "标签" }
+        steps: { type: array, items: { type: object }, description: "步骤列表" }
+        module: { type: string, description: "所属模块" }
+        moduleId: { type: string, description: "所属模块 ID" }
+        requirementIds: { type: array, items: { type: string }, description: "关联需求 ID" }
+        requirements:
+          type: array
+          description: "可选：关联需求快照列表（每项 id 必填，建议带 code / title）；给出时整体替换关联需求并保存完整快照，优先于 requirementIds"
+          items:
+            type: object
+            required: [id]
+            properties:
+              id: { type: string }
+              code: { type: string }
+              title: { type: string }
+              documentId: { type: string }
+              documentName: { type: string }
+              moduleId: { type: string }
+              moduleName: { type: string }
+  - name: update_ui_case
+    description: 按用例 ID 更新 UI 自动化用例（只修改给出的字段）；更新前先用 get_ui_case_detail 确认目标。
+    action: cases/update
+    mode: write
+    inputSchema:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, description: "UI 用例 ID" }
+        name: { type: string, description: "用例名称" }
+        priority: { type: string, description: "优先级 P0 / P1 / P2" }
+        description: { type: string, description: "用例说明" }
+        preconditions: { type: string, description: "前置条件" }
+        tags: { type: array, items: { type: string }, description: "标签" }
+        steps: { type: array, items: { type: object }, description: "步骤列表" }
+        requirementIds: { type: array, items: { type: string }, description: "关联需求 ID" }
+        requirements:
+          type: array
+          description: "可选：关联需求快照列表（每项 id 必填，建议带 code / title）；给出时整体替换关联需求并保存完整快照，优先于 requirementIds"
+          items:
+            type: object
+            required: [id]
+            properties:
+              id: { type: string }
+              code: { type: string }
+              title: { type: string }
+              documentId: { type: string }
+              documentName: { type: string }
+              moduleId: { type: string }
+              moduleName: { type: string }
+  - name: create_ui_suite
+    description: 新建 UI 自动化套件（可按 caseIds 纳入用例）；新建前先用 list_ui_suites 查重。
+    action: suites/create
+    mode: write
+    inputSchema:
+      type: object
+      required: [projectVersionId, name]
+      properties:
+        projectVersionId: { type: string, description: "项目版本 ID" }
+        name: { type: string, description: "套件名称" }
+        description: { type: string, description: "套件说明" }
+        caseIds: { type: array, items: { type: string }, description: "包含的 UI 用例 ID" }
+        stopOnFail: { type: boolean, description: "失败后是否停止执行" }
+  - name: update_ui_suite
+    description: 按套件 ID 更新 UI 自动化套件（只修改给出的字段）；更新前先用 list_ui_suites / get_ui_suite 确认目标。
+    action: suites/update
+    mode: write
+    inputSchema:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, description: "UI 套件 ID" }
+        name: { type: string, description: "套件名称" }
+        description: { type: string, description: "套件说明" }
+        caseIds: { type: array, items: { type: string }, description: "包含的 UI 用例 ID" }
+        stopOnFail: { type: boolean, description: "失败后是否停止执行" }
+  - name: delete_ui_case
+    description: 按用例 ID 删除 UI 自动化用例，并从引用它的套件中移除；删除前先用 list_ui_cases / get_ui_case_detail 确认目标。
+    action: cases/delete
+    mode: write
+    inputSchema:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, description: "UI 用例 ID" }
+  - name: delete_ui_suite
+    description: 按套件 ID 删除 UI 自动化套件（只删除套件，不删除套件内用例）；删除前先用 list_ui_suites 确认目标。
+    action: suites/delete
+    mode: write
+    inputSchema:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, description: "UI 套件 ID" }
+  - name: list_ui_modules
+    description: 查询当前项目下的 UI 自动化模块列表（含 id、name、parentId），供新建子模块或关联 moduleId 前查询。
+    action: modules/list
+    mode: read
+    inputSchema:
+      type: object
+      properties: {}
+  - name: create_module
+    description: 在当前项目下新建 UI 自动化模块（可传 parentId 建子模块，留空为顶级模块）；同名同级模块已存在时返回 module_exists。
+    action: modules/create
+    mode: write
+    inputSchema:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, description: "模块名称" }
+        parentId: { type: string, description: "父模块 ID（可选，留空为顶级模块）" }
+client:
+  runtime: iframe
+  entry: frontend/dist/index.html
+  sdk: "^2.0"
+  scope: project
+  placement:
+    mode: standalone
+    order: 50
+    icon: monitor
+  apiAllowlist:
+    - host.context
+    # 新前端 usePluginModalMask 经桥上报最大化弹窗；普通弹窗蒙版留在插件 iframe 内。
+    - host.modal.mask
+    - host.ai.complete
+    # 桥的本地等待上限到点后断掉宿主侧还在跑的流（与 host.ai.complete 同一套授权语义）。
+    - host.ai.cancel
+    # 「AI 生成用例」弹窗转交对话执行（t-1122，与需求插件同款 handoff 机制）：精确声明，
+    # host:read / host:write 不隐含（WHTEST-1363）；openChatSession 供转交后徽标回跳聚焦。
+    - host.openChat
+    - host.openChatSession
+    - plugin.invoke
+    - host.download
+    # 基座统一文件服务（upload 步骤的持久化文档素材）：精确授权，host:read/write 不隐含。
+    - host.files.upload
+    - host.files.delete
+    # 项目环境选项（id / name / baseUrl / isDefault）：环境只在项目配置里维护，页面只读选项。
+    - host.project.environments
+    # 按人记的页面偏好（上次选的执行节点 / 环境、迁移提示已读）。
+    - plugin.store.get
+    - plugin.store.put
+    - host.plugin.setup
+    - host.plugin.retrySetup
+    - host.plugin.listAvailable
+    - host.plugin.call
+  slots:
+    - slot: project.nav.item
+      id: com.wharttest.ui-automation.nav
+      label: UI 自动化
+      order: 50
+      path: /ui-automation
+      permission: project.view
+      contract: project.nav.item@1
+      icon: monitor
+      data:
+        labelEn: UI Automation
+        shortLabelEn: UI
+    - slot: project.page.route
+      id: com.wharttest.ui-automation.page
+      label: UI 自动化
+      order: 50
+      path: /ui-automation
+      permission: project.view
+      contract: project.page.route@1
+      data:
+        labelEn: UI Automation
+overview:
+  # 项目概览的指标目录（前端插件契约 §9）：概览图表卡由基座统一绘制，插件只声明并供数。
+  # 目录按《质量指标》清单收口：本插件承担 §20-§22 共 3 条。比率类指标 worker 回
+  # 「value = 百分比、total = 100」；带 denominator 的比率只回分子，分母取另一个插件的计数指标、
+  # 由宿主合成（两个插件的 worker 之间不互通）。
+  # 分组显示名对齐《质量指标》的类型列（前端插件契约 §9.1 overview.name）
+  name: UI自动化
+  nameEn: UI Automation
+  metrics:
+    # 《质量指标》§20 UI 自动化用例总数
+    - id: cases-total
+      format: number
+      charts: [stat]
+      name: UI 自动化用例总数
+      nameEn: Total UI automation cases
+    # §21 UI 自动化用例覆盖率 = UI 自动化用例数 ÷ 功能用例总数（测试用例插件）
+    - id: ui-automation-coverage
+      format: number
+      charts: [stat, gauge, progress]
+      name: UI 自动化用例覆盖率
+      nameEn: UI automation coverage
+      denominator:
+        pluginId: com.wharttest.test-cases
+        metric: cases-total
+    # §22 UI 自动化执行通过率 = 通过 ÷ 已执行（通过 + 失败 + 错误，被跳过的不计）
+    - id: ui-run-pass-rate
+      format: number
+      charts: [stat, gauge, progress]
+      name: UI 自动化执行通过率
+      nameEn: UI automation pass rate
+compatibility:
+  kernel: ">=3.0 <4"
+  protocol: wharttest.rpc/1
+  sdk: "^2.0"

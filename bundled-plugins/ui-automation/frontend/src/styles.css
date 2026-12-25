@@ -1,0 +1,521 @@
+/* Plugin styles consume host-pushed design tokens only; no local theme colors. */
+@import "./_base.scss";
+@import "./_ant.scss";
+@import "./_common.scss";
+
+:root {
+  color-scheme: light dark;
+}
+
+.ua-app {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--text-1);
+  background: var(--bg);
+  font-family: var(--font-ui, -apple-system, 'Segoe UI', sans-serif);
+}
+
+.ua-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  /* 页壳外间距对齐 api-testing at-app 口径（t-1289）。 */
+  padding: 14px 16px 12px;
+  gap: 10px;
+  overflow: hidden;
+}
+
+/* 页签行（t-1305）：Segmented 页签在左，环境选择器 → 克隆版本靠右同一行。 */
+.ua-header-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ua-header {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ua-head-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  margin-left: auto;
+}
+
+
+.ua-env-select {
+  min-width: 200px;
+}
+
+/* 页签（t-1265）：Segmented 胶囊分段，与接口测试页同款；计数徽标随选中态换底色。 */
+.ua-tabs {
+  flex: 0 0 auto;
+  /* 纵列 header 的交叉轴默认 stretch 会把 Segmented 拉满整行宽度：收敛为内容宽度，
+   * 其余 header 子项（ua-notices 等）占满整行不受影响。 */
+  align-self: flex-start;
+  min-width: 0;
+}
+
+.ua-tab-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ua-tab-count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-2) 8%, transparent);
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: var(--lh-sm);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ant-segmented-item-selected .ua-tab-count {
+  background: var(--surface-soft);
+  color: var(--text-2);
+}
+
+.ua-notices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ua-notice {
+  margin: 0;
+}
+
+.ua-notice-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.ua-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 页签工具条右侧的环境 / 克隆槽位（t-1302）：三个页签统一靠右。 */
+.ua-tab-envbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* 页签内容卡片（t-1292 返工）：卡片下放到各页签内容根容器，并按列表三段布局
+ *（工具条 / 表格或空态 / 分页）分段；间距由各段自己的 padding 控制。 */
+.ua-panel-content,
+.ua-runs-tab {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+}
+
+/* 列表页签统一三段：工具条 / 表格（或空态）/ 分页。 */
+.ua-panel-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.ua-panel-tablewrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* The table area owns both scroll axes; otherwise a wide table's horizontal
+   bar lands below all rows, outside the current viewport. */
+.ua-panel-tablewrap .ant-table-content {
+  overflow: visible !important;
+}
+
+/* Freeze the header inside the same scroll box, so only data rows scroll. */
+.ua-panel-tablewrap .ant-table-wrapper .ant-table-thead > tr > th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--table-head, var(--surface-muted, #f7f8fa));
+}
+
+.ua-runs-toolbar {
+  justify-content: flex-end;
+}
+
+
+/* 执行记录首屏：用 AntD 骨架占住表格区域，替代左上角的一行加载文案。 */
+.ua-runs-skeleton {
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+}
+
+.ua-runs-skeleton .ant-skeleton {
+  width: 100%;
+}
+
+.ua-runs-skeleton .ant-skeleton-paragraph {
+  margin: 0;
+}
+
+/* 主列表分页页脚：只负责在弹性面板里占位；视觉规格统一在 components/pagination/Pagination.css。 */
+.ua-pagination {
+  flex: 0 0 auto;
+}
+
+/* ---------- In-page full-screen views (case editor / script preview / run detail) ---------- */
+
+.ua-view {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--page-bg);
+  color: var(--text-1);
+}
+
+.ua-view-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.ua-view-title {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ua-view-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ua-view-inner {
+  width: 100%;
+  margin: 0 auto;
+}
+
+.ua-view-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.ua-view-foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-muted);
+}
+
+.ua-script-preview {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ua-code-pre, textarea.ua-code-pre {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+textarea.ua-code-pre {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 60vh;
+  resize: vertical;
+  white-space: pre;
+  color: var(--text-1);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 6px);
+  padding: 12px 14px;
+}
+
+.ua-hint-text {
+  margin: 0 0 12px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  overflow-wrap: anywhere;
+}
+
+.ua-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ua-field-label {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.ua-shot-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: var(--radius-sm, 6px);
+}
+
+/* 执行记录「执行结果」列：通过数占总数的迷你进度条 + 数字文本，与接口测试执行记录同款。 */
+.ua-run-ratio {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.ua-run-ratio-bar {
+  flex: none;
+  width: 80px;
+  height: 4px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-soft);
+}
+
+.ua-run-ratio-bar > i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--success);
+}
+
+.ua-run-ratio-text {
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 状态徽标（WHTEST-2413 与接口测试执行记录统一）：圆点 + 文案胶囊，语义色走主题 Token。 */
+.ua-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 7px 0 6px;
+  border-radius: 5px;
+  background: var(--surface-soft);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.ua-pill::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.ua-pill--passed,
+.ua-pill--done {
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  color: var(--success-ink);
+}
+
+.ua-pill--queued,
+.ua-pill--error {
+  background: color-mix(in srgb, var(--warning) 10%, transparent);
+  color: var(--warning-ink);
+}
+
+.ua-pill--failed {
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--danger);
+}
+
+.ua-pill--running {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent-ink);
+}
+
+.ua-pill--skipped,
+.ua-pill--cancelled,
+.ua-pill--neutral {
+  background: var(--surface-soft);
+  color: var(--text-5);
+}
+
+/* 状态单元格里徽标与活动轮询 Spin 的行内排布。 */
+.ua-pill-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 名称列两行结构（WHTEST-2413 与接口测试执行记录统一）：主行链接 + 副行用例数。 */
+.ua-cell-main {
+  min-width: 0;
+}
+
+.ua-cell-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-xs);
+  color: var(--text-5);
+}
+
+.ua-ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Project overview card ---------- */
+
+.ua-card {
+  height: 100%;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--surface);
+  color: var(--text-1);
+  overflow: hidden;
+}
+
+.ua-card-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ua-card[data-size="small"] .ua-card-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ua-card-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface-muted);
+  min-width: 0;
+}
+
+.ua-card-value {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text-1);
+}
+
+.ua-card-value.is-empty {
+  color: var(--text-4);
+}
+
+.ua-card-label {
+  font-size: var(--fs-sm);
+  color: var(--text-4);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ua-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.ua-card-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.ua-card-error > span {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Drawer full-height views ---------- */
+
+.ua-script-drawer .ant-drawer-body {
+  padding: 0;
+  display: flex;
+  min-height: 0;
+}
+
+.ua-script-drawer .ua-view {
+  flex: 1 1 auto;
+  min-height: 0;
+}

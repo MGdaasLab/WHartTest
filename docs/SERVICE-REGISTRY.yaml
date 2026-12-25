@@ -1,0 +1,40 @@
+# WHartTest 3.0 Core Service Registry (CONTRACTS-v1 C3.2)
+#
+# 平台基座现状（2026-11-27）：只登记内核可注入（ctx.provide）的 L1 核心服务。
+# AI 网关（/api/v1/ai/*）、LLM 对话（/api/v1/chat/*，依赖 identity 注入）、插件市场
+# （/api/v1/plugins/*、/api/v1/market/*）、UI composition（/api/ui/composition）、
+# 系统配置（/api/v1/system/*）、安全 · 操作日志（/api/v1/security/oplogs，oplog.read）、
+# 安全 · 模型请求日志（/api/v1/security/llm-logs*，llmlog.read）、
+# 服务 · 通知管理（/api/v1/notifications/*，读 notification.view / notification.manage，写 notification.manage；个人收件箱登录即可）、
+# 服务 · 执行节点（/api/v1/nodes/*，node.view / node.manage / node.exec）与
+# 项目配置（/api/v1/projects/{project_id}/{secrets,repos,versions}；凭据 project.secret.manage，仓库 / 版本
+# project.repo.manage / project.version.manage 以 project.write 为超集）
+# 由控制面直接暴露为 API 模块，不作为 DI 服务登记。
+# 用户级 UI 偏好（/api/v1/me/ui-prefs/{key}，登录即可、只读写本人名下）同为控制面 API 模块，不登记。
+# 同理不登记：宿主向 T1 插件下发基座数据的 _host 注入（_host.environment / _host.executionNode(s) /
+# _host.outboundTargets，清单能力位 environment:read / node:read / outbound:http，见
+# apps/server/src/wharttest_server/runtime/{install_dispatch,plugin_host_nodes}.py 与
+# docs/PLUGIN-INTEROP-CONTRACT.md §3.5）。
+# 已移除的业务域服务（需求/用例/执行/缺陷/文件/知识图谱/安全/缺陷同步）不再出现在本表。
+schemaVersion: 1
+services:
+  - name: identity
+    protocol: IdentityService
+    owner: wharttest.core.identity
+    apiVersion: "1.x"
+    description: 当前身份、租户、组织、角色与项目查询服务
+  - name: projects
+    protocol: IdentityService
+    owner: wharttest.core.identity
+    apiVersion: "1.x"
+    description: 项目治理服务（IdentityService 别名）
+  - name: approvals
+    protocol: ApprovalService
+    owner: wharttest.core.approvals
+    apiVersion: "1.x"
+    description: 统一审批链与高危工具审批单服务
+  - name: audit
+    protocol: AuditService
+    owner: wharttest.core.audit
+    apiVersion: "1.x"
+    description: 强制审计日志服务

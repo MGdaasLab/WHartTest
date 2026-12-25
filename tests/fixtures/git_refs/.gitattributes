@@ -1,0 +1,2 @@
+# pkt-line 录制件是字节精确的二进制：禁止行尾转换与文本 diff。
+*.bin binary

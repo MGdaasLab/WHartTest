@@ -1,0 +1,167 @@
+/* =============================================================================
+   代码仓库页私有样式
+   -----------------------------------------------------------------------------
+   1. 页面侧（表格 / 状态 / 骨架）以页面根类 .project-config-page 作前缀（shared.css 的约定，与另两个页面一致）；
+      弹窗（AppDialog 的 antd Modal）经 portal 渲染在页面根之外，弹窗内排版一律挂面板类 .repos-dialog
+      （AppDialog className 透传到 Modal 面板）。类名一律带 repos- 前缀，各页不撞名。
+      嵌套打开的 SecretDialog 靠它自己的 secrets- 前缀命中。
+   2. CSS 级联顺序是「页面 CSS → theme.css → app.css」，同特异性时页面样式输给 theme.css，
+      所以前缀既是作用域也是特异性的来源。
+   3. 只补布局与信息密度，颜色一律走 theme.css token（var(--…)）与现成的 .status 标签，不写明暗专属色值。
+   ============================================================================= */
+
+.project-config-page .repos-panel {
+  overflow: hidden;
+}
+
+/* ---- 表格：四列（仓库 · 凭据 · 状态 · 操作）；放不下时在 .table-wrap 内横滚，页面级不横滚 ---- */
+.project-config-page .repos-table {
+  min-width: 760px;
+}
+
+.project-config-page .repos-table th,
+.project-config-page .repos-table td {
+  padding: 9px 12px;
+  vertical-align: middle;
+}
+
+.project-config-page .repos-table .repos-col-cred { width: 150px; max-width: 180px; }
+.project-config-page .repos-table .repos-col-status { width: 260px; max-width: 300px; }
+/* auto 布局的列宽不会小于内容：仓库列 max-width: 0 让它只吃剩余宽度，名称 / 地址的省略号才真正生效（全值见 title）。 */
+.project-config-page .repos-table .repos-col-repo { max-width: 0; }
+/* 凭据 chip 不超过单元格：长密钥名在列内省略号（完整名称在 chip 的 title 里），不把列撑出表格。 */
+.project-config-page .repos-table .repos-col-cred .pc-chip { max-width: 100%; }
+/* 操作列按内容自适应（width: 1px + nowrap），不写死列宽。 */
+.project-config-page .repos-table .repos-col-actions { width: 1px; white-space: nowrap; text-align: center; }
+/* 操作列表头与行内按钮均居中（WHTEST-817） */
+.project-config-page .repos-table th.repos-col-actions { text-align: center; }
+
+/* 窄视口：收紧两列定宽，把宽度让给仓库列（名称 / 地址），整表放得下就不出横滚 */
+@media (max-width: 1280px) {
+  .project-config-page .repos-table .repos-col-cred { width: 112px; max-width: 124px; }
+  .project-config-page .repos-table .repos-col-status { width: 220px; max-width: 220px; }
+}
+
+/* ---- ≤1024px：收紧状态列，长原因最多两行（完整原因在单元格的 title 里），操作列不横滚就能看到 ---- */
+@media (max-width: 1024px) {
+  .project-config-page .repos-table { min-width: 0; }
+  .project-config-page .repos-table .repos-col-cred { width: 104px; max-width: 104px; }
+  .project-config-page .repos-table .repos-col-status { width: 180px; max-width: 180px; }
+  .project-config-page .repos-status-reason {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}
+
+.project-config-page .repos-muted {
+  color: var(--text-4);
+}
+
+/* ---- 仓库列：名称 + 地址 + 描述 ---- */
+.project-config-page .repos-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.project-config-page .repos-url {
+  font-family: var(--font-mono);
+}
+
+.project-config-page .repos-desc {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+/* ---- 状态：状态标签 +（异常时）原因；原因独占一行，折行时不会以分隔点开头 ---- */
+.project-config-page .repos-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 6px;
+  min-width: 0;
+}
+
+.project-config-page .repos-status .status {
+  flex: 0 0 auto;
+  height: 18px;
+  padding: 0 6px;
+  font-size: var(--fs-sm);
+}
+
+.project-config-page .repos-status-reason {
+  flex: 0 0 100%;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+/* ---- 加载 / 空 / 错误态 ---- */
+.project-config-page .repos-skeleton {
+  display: flex;
+  flex-direction: column;
+}
+
+.project-config-page .repos-skeleton-name {
+  width: 200px;
+  height: 13px;
+  margin: 0;
+}
+
+.project-config-page .repos-skeleton-line {
+  width: 90px;
+  height: 12px;
+  margin: 0;
+}
+
+.project-config-page .repos-skeleton-chip {
+  width: 72px;
+  height: 12px;
+  margin: 0;
+}
+
+.project-config-page .repos-skeleton-status {
+  width: 180px;
+  height: 12px;
+  margin: 0 0 0 auto;
+}
+
+.project-config-page .repos-skeleton-actions {
+  width: 160px;
+  height: 12px;
+  margin-left: auto;
+}
+
+/* ---- 弹窗：关联 / 编辑仓库（面板类 .repos-dialog 作用域；AppDialog 的 antd Modal 经 portal 渲染在页面根之外。
+   antd 纵向表单的行距走 Form.Item 的 itemMarginBottom；模块字阶与 pc-mono / pc-dialog-alert / dialog-text
+   等共用类的面板侧选择器在 shared.css） ---- */
+
+/* 凭据下拉：不超过表单列宽，长密钥名在列内省略（完整名称在选项的 title / 下拉面板里） */
+.repos-dialog .repos-select,
+.repos-dialog .repos-select .select {
+  max-width: 100%;
+}
+
+.repos-dialog .repos-field-error {
+  margin-top: 4px;
+  color: var(--danger);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+/* 弹窗内带「重试」的错误提示：文案与按钮两端对齐 */
+.repos-dialog .repos-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.repos-dialog .repos-alert .btn {
+  flex: 0 0 auto;
+}
+

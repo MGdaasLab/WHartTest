@@ -1,0 +1,28 @@
+/* 仅作换页回顶的 DOM 锚点，不产生盒模型，分页脚布局保持不变。 */
+.app-pagination-scope {
+  display: contents;
+}
+
+/* Ant Design Pagination 的统一页脚布局；颜色状态由 AntdProvider 主题解析。 */
+.app-pagination.ant-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.app-pagination.ant-pagination .ant-pagination-total-text {
+  margin-inline-end: auto;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+}
+
+.app-pagination.ant-pagination.ant-pagination-small .ant-pagination-item,
+.app-pagination.ant-pagination.ant-pagination-small .ant-pagination-prev,
+.app-pagination.ant-pagination.ant-pagination-small .ant-pagination-next {
+  min-width: 28px;
+  height: 28px;
+}

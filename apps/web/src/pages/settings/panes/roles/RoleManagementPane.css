@@ -1,0 +1,332 @@
+/* 角色权限页私有样式：只使用 theme.css 暴露的 token，不自造颜色。 */
+
+.role-admin {
+  --role-avatar-size: 30px;
+}
+
+.role-workspace {
+  display: grid;
+  grid-template-columns: 276px minmax(0, 1fr);
+  /* 单行铺满可用高度：两栏严格等高，内容少也不会一高一矮。 */
+  grid-auto-rows: 1fr;
+  gap: 0;
+  align-items: stretch;
+  min-width: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* ---------- 左侧角色列表 ---------- */
+/* 参考结构：左右无缝拼接，左侧列表铺浅色底；内部条目保持原样。 */
+.role-admin .panel.role-sidebar {
+  border-right: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  background: var(--surface-muted);
+}
+
+.role-admin .panel.role-detail {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.role-sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.role-sidebar-search {
+  padding: 12px 12px 8px;
+  /* border-bottom: 1px solid var(--border-soft); */
+}
+
+.role-sidebar-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  padding: 6px 12px;
+  overflow: auto;
+}
+
+.role-sidebar-list .role-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+
+  background: transparent;
+  color: var(--text-1);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+  /* border-bottom: 1px solid var(--border); */
+  border-radius: 0;
+}
+
+.role-sidebar-list .role-item:hover {
+  background: var(--surface-soft);
+  border-radius: var(--radius-sm);
+}
+
+.role-sidebar-list .role-item.is-selected {
+  background: var(--accent-soft-3);
+  /* box-shadow: inset 2px 0 0 var(--accent); */
+  border-radius: var(--radius-sm);
+  /* border-bottom: 1px solid transparent; */
+}
+
+/* 选中项圆角化后，隐藏上一条分隔线，避免线压在选中背景边缘。 */
+.role-sidebar-list .role-item:has(+ .role-item.is-selected) {
+  border-bottom-color: transparent;
+}
+
+.role-sidebar-list .role-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.role-item-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.role-item-meta strong,
+.role-item-meta span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.role-item-count {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.role-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: var(--role-avatar-size);
+  height: var(--role-avatar-size);
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.role-avatar--builtin {
+  background: var(--purple-soft);
+  color: var(--purple);
+}
+
+/* ---------- 右侧权限配置 ---------- */
+
+.role-detail {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.role-detail-head {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.role-detail-title-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.role-detail-code {
+  color: var(--text-4);
+}
+
+.role-detail-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.role-create-btn {
+  width: 100%;
+  margin-top: 14px;
+  height: 34px;
+}
+
+.role-detail-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px !important;
+}
+
+.role-detail-body .tree-panel {
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.role-tree-root-row {
+  padding: 8px 10px;
+}
+
+.role-detail-body .app-tree {
+  padding: 0;
+}
+
+.role-perm-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.role-perm-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 16px;
+}
+
+.role-perm-section-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.role-tree-list {
+  margin: 0;
+  padding: 6px 8px;
+  list-style: none;
+}
+
+.role-tree-list .ant-tree-checkbox {
+  margin-top: 0;
+}
+
+/* 箭头模式下不再画展开层级竖线。 */
+.role-tree-list .ant-tree-indent-unit {
+  border-inline-end: 0;
+}
+
+/* 第一层菜单用浅色分组条，第二层资源与叶子保持轻量行。 */
+.role-tree-list .ant-tree-treenode.role-tree-root-row {
+  margin: 4px 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  /* background: var(--surface-muted); */
+}
+
+.role-tree-list .ant-tree-treenode.role-tree-root-row:first-child {
+  margin-top: 0;
+}
+
+.role-tree-list .ant-tree-treenode.role-tree-root-row.is-last {
+  margin-bottom: 0;
+}
+
+.role-tree-list .ant-tree-treenode.role-tree-resource-row {
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.role-tree-list .ant-tree-treenode.role-tree-resource-row .app-tree-title {
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.role-tree-list .ant-tree-treenode.role-tree-leaf-row {
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+.role-tree-list .ant-tree-switcher .anticon {
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* 权限树勾选框视觉统一走 theme.css 全局自绘皮肤（DS 16×16 品牌底白勾） */
+.role-tree-checkbox {
+  flex: 0 0 auto;
+}
+
+.role-tree-checkbox:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.role-dirty-hint {
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.role-danger-action {
+  color: var(--danger);
+}
+
+.role-danger-action:hover:not(:disabled) {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* ---------- 通知与表单 ---------- */
+
+.role-form-error {
+  padding: 8px 10px;
+  border: 1px solid rgba(var(--danger-rgb), 0.28);
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--fs-xs);
+}
+
+.role-confirm-text {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+}
+
+/* 骨架表格样式已上移 theme.css .table-skeleton（PaneStates.TableSkeleton 全站共享） */
+
+@media (max-width: 1120px) {
+  .role-workspace {
+    grid-template-columns: 236px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .role-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

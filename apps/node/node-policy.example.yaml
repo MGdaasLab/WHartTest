@@ -1,0 +1,35 @@
+# WHartTest Execution Node local security policy (cannot be relaxed remotely).
+allowedRoots:
+  - /opt/wharttest-workspace
+workdir: /opt/wharttest-workspace
+readOnly: false
+allowShell: true
+commandDenylist:
+  - '(^|\s)rm\s+-rf\s+/'
+  - '(^|\s)(format-volume|mkfs|shutdown|reboot|poweroff)\b'
+  - 'remove-item\b[^\n]*-recurse[^\n]*\b[a-z]:\\(\s|$)'
+  - '169\.254\.169\.254'
+envAllowlist:
+  - PATH
+  - PATHEXT
+  - SYSTEMROOT
+  - COMSPEC
+  - WINDIR
+  - TEMP
+  - TMP
+  - USERPROFILE
+  - USERNAME
+  - HOMEDRIVE
+  - HOMEPATH
+  - APPDATA
+  - LOCALAPPDATA
+  - PROGRAMDATA
+  - PROGRAMFILES
+  - PROGRAMFILES(X86)
+  - HOME
+  - LANG
+  - LC_ALL
+  - TERM
+maxExecTimeoutSeconds: 300
+maxOutputBytes: 1048576
+maxFileBytes: 8388608

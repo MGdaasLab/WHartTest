@@ -1,0 +1,714 @@
+/* =============================================================================
+   LLM 对话页（/app/chat）私有样式。
+   颜色 / 圆角 / 边框 / 阴影全部复用 theme.css token，深色主题自动跟随；
+   只补三栏布局、会话行、上下文面板、消息细节与提示词抽屉。
+   ============================================================================= */
+
+/* WHTEST-1305：antd v6 弹窗遮罩默认 backdrop-filter: blur(4px)，遮罩在关闭动画期间
+   的 GPU 合成层上留下模糊残影。对话域弹窗（重命名 / 记忆 / 唤醒 / 确认框等 AppDialog，
+   portal 到 body、带 .chat-dialog-blur-off 面板类）统一关掉——与图片大图预览
+   （.chat-img-lightbox-mask）同口径。 */
+:root .ant-modal-root:has(> .ant-modal-wrap > .ant-modal.chat-dialog-blur-off) > .ant-modal-mask {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.page-chat.page--flush {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr) 312px;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.page-chat.page--flush[data-context-open='false'] {
+  grid-template-columns: 300px minmax(0, 1fr);
+}
+.page-chat {
+  padding: 0 !important;
+}
+
+/* ---------------- 左栏：会话列表 ---------------- */
+.page-chat .chat-side {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-right: 1px solid var(--border-soft);
+}
+
+.page-chat .chat-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 0 0 auto;
+  height: 48px;
+  padding: 0 12px;
+}
+
+.page-chat .chat-side-title {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.page-chat .chat-back-btn {
+  min-inline-size: 28px;
+  min-block-size: 28px;
+  padding: 0 9px 0 5px;
+  margin-left: -4px;
+  border-radius: var(--radius-xs);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.page-chat .chat-back-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text-1);
+}
+
+.page-chat .chat-back-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.page-chat .chat-side-head .btn {
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.page-chat .chat-side-head .btn .ic {
+  width: 14px;
+  height: 14px;
+}
+
+/* 主会话卡下方、分组列表上方的薄工具条：右侧只放会话视图设置（浮层触发器），左侧留空。
+   右内边距让按钮图标与会话行右侧行动按钮的图标对齐。 */
+.page-chat .chat-side-viewbar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  height: 32px;
+  padding: 0 4px 0 6px;
+}
+
+.page-chat .chat-side-viewbar-actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  min-width: 0;
+}
+
+.page-chat .chat-project-filter {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.page-chat .chat-project-filter-select {
+  width: 104px;
+  max-width: 100%;
+}
+
+/* 项目选择器：常态无框无底色；悬停 / 聚焦 / 展开时用模型选择器同款浅灰底，不要蓝色焦点边框。 */
+.page-chat .chat-project-filter-select {
+  border-color: transparent !important;
+  border-radius: 8px;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.page-chat .chat-project-filter-select:hover,
+.page-chat .chat-project-filter-select.ant-select-focused,
+.page-chat .chat-project-filter-select.ant-select-open {
+  border-color: transparent !important;
+  background: var(--surface-soft) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.page-chat .chat-project-filter-select:focus-visible,
+.page-chat .chat-project-filter-select:has(input:focus-visible) {
+  outline: none !important;
+}
+
+/* 项目下拉项沿用模型选择器的选中语言：品牌浅底 + 品牌字 + 右侧对号。 */
+.chat-project-dropdown .ant-select-item-option {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  line-height: var(--lh-md);
+}
+
+.chat-project-dropdown .ant-select-item-option-active:not(.ant-select-item-option-selected) {
+  background: var(--surface-hover);
+  color: var(--text-1);
+}
+
+.chat-project-dropdown .ant-select-item-option-selected {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+}
+
+.chat-project-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.chat-project-option-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-project-option-check {
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+
+/* 项目选择器的下拉箭头平时不占位，鼠标悬停到选择器上才出现（空出的宽度交给项目名）。 */
+.page-chat .chat-project-filter-select .ant-select-suffix {
+  display: none;
+}
+
+.page-chat .chat-project-filter:hover .chat-project-filter-select .ant-select-suffix {
+  display: inline-flex;
+}
+
+.page-chat .chat-project-filter-select .ant-select-content {
+  margin-inline-end: 0 !important;
+}
+
+/* 幽灵图标按钮：无边框、透明底、28px、焦点环都来自 .btn-icon.btn-sm.btn-ghost；
+   这里只把默认色再压一档（与分组标题同层），悬停淡底 + 强调色。
+   选择器多带一层 .chat-side-viewbar，是为了压过 theme.css 里深色主题的 :root[data-theme] .btn-ghost。 */
+.page-chat .chat-side-viewbar .btn.chat-side-viewbar-btn {
+  color: var(--text-4);
+}
+
+.page-chat .chat-side-viewbar .btn.chat-side-viewbar-btn:hover {
+  background: var(--surface-hover);
+  color: var(--accent-ink);
+}
+
+.page-chat .chat-search {
+  padding: 8px 10px 6px;
+}
+
+.page-chat .chat-session-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 2px 6px 10px;
+  overflow: auto;
+}
+
+.page-chat .chat-session-group-label {
+  gap: 5px;
+  padding: 8px 10px 4px;
+  letter-spacing: 0.04em;
+}
+
+
+.page-chat .chat-main-session-slot {
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--border-soft);
+  padding: 6px 4px;
+}
+
+.page-chat .chat-session-row--main {
+  border: 1px solid var(--border-soft);
+  background: var(--surface-soft);
+}
+
+.page-chat .chat-session-row--main.active {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--border-soft));
+  background: var(--accent-soft-2);
+}
+
+.page-chat .chat-main-icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  color: var(--accent);
+}
+
+.page-chat .chat-main-icon .ic {
+  width: 12px;
+  height: 12px;
+}
+
+.page-chat .chat-head-proactive-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  height: 17px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.page-chat .chat-head-title-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-chat .chat-unread-badge {
+  flex: 0 0 auto;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 系统执行会话行标题前的来源徽标（与未读角标同高） */
+.page-chat .chat-system-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-soft);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.page-chat .chat-head-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-chat .chat-session-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 2px;
+  border-radius: 8px;
+  transition: background-color 0.14s ease;
+}
+
+.page-chat .chat-session-row:hover {
+  background: var(--surface-hover);
+}
+
+.page-chat .chat-session-row.active {
+  background: var(--accent-soft-2);
+}
+
+.page-chat .chat-session-row .session-item {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-start;
+  gap: 7px;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-1);
+  text-align: left;
+  cursor: pointer;
+}
+
+.page-chat .session-item:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+/* 标题一行 + 副标题一行：纵向排列（与快捷对话抽屉的会话列表同规格） */
+.page-chat .session-item .session-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.page-chat .session-item .session-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.page-chat .session-item .session-title-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-chat .chat-session-live-dot {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--btn-primary-bg, var(--accent));
+  animation: chat-live-dot-pulse 1.3s ease-in-out infinite;
+}
+
+@keyframes chat-live-dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(0.82);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-chat .chat-session-live-dot {
+    animation: none;
+  }
+
+  .chat-view-menu {
+    animation: none;
+  }
+
+  .chat-view-option {
+    transition: none;
+  }
+}
+
+.page-chat .session-item .session-sub {
+  margin-top: 0;
+  overflow: hidden;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 带项目标识的副标题：行首一枚「浅底 + 深字」小胶囊（与 .chat-system-badge 同一语言），其后才是触发类型 / 时间 / 条数。
+   行宽不够时项目名先让位（时间比完整项目名更要紧）：胶囊的收缩权重远大于文字，各自省略号；胶囊保留最小宽度，不会缩成空壳。 */
+.page-chat .session-item .session-sub--project {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.page-chat .session-item .session-sub--project .session-sub-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.page-chat .chat-session-project {
+  flex: 0 1 auto;
+  min-width: 24px;
+  max-width: 60%;
+  height: 16px;
+  overflow: hidden;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.02em;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-chat .session-sub--project .chat-session-project {
+  flex-shrink: 999;
+}
+
+.page-chat .session-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0;
+  padding-right: 0;
+  max-width: 0;
+  overflow: hidden;
+  transition: max-width 0.15s ease, padding-right 0.15s ease;
+}
+
+.page-chat .chat-session-row:hover .session-actions,
+.page-chat .chat-session-row:focus-within .session-actions,
+.page-chat .chat-session-row.active .session-actions {
+  max-width: 110px;
+  padding-right: 4px;
+}
+
+.page-chat .session-actions .btn {
+  width: 22px;
+  height: 22px;
+}
+
+.page-chat .session-actions .ic {
+  width: 12px;
+  height: 12px;
+}
+
+.page-chat .chat-danger-icon {
+  color: var(--danger);
+}
+
+.page-chat .chat-danger-icon:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.page-chat .chat-side-empty {
+  padding: 20px 10px;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+  text-align: center;
+}
+
+.page-chat .chat-side-empty--no-match {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.page-chat .chat-side-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 6px;
+  padding: 8px 10px;
+  border: 1px solid rgba(var(--danger-rgb), 0.22);
+  border-radius: 7px;
+  background: var(--danger-soft);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+}
+
+.page-chat .chat-side-skeleton {
+  padding: 4px 4px;
+}
+
+.page-chat .chat-side-skeleton-row {
+  display: flex;
+  padding: 8px 6px;
+}
+
+.page-chat .chat-side-skeleton-title {
+  height: 9px;
+  width: 74%;
+}
+
+.page-chat .chat-side-skeleton-sub {
+  height: 7px;
+  width: 42%;
+}
+
+.page-chat .chat-usage {
+  flex: 0 0 auto;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.page-chat .chat-usage-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+}
+
+/* ---------------- 会话视图设置浮层（portal 到 body，定位由组件 inline style 计算；此处只保留外观） ---------------- */
+.chat-view-menu {
+  display: flex;
+  flex-direction: column;
+  width: min(248px, calc(100vw - 32px));
+  /* 三段（分组 / 排序 / 筛选）连标题约需 500px：上限给到 640px，整份浮层尽量可见；内容更多时内部滚动。 */
+  max-height: min(640px, calc(100vh - 32px));
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  animation: chat-view-in 120ms ease-out;
+}
+
+.chat-view-section {
+  padding: 4px 0;
+}
+
+.chat-view-section + .chat-view-section {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.chat-view-section-title {
+  padding: 2px 10px 4px;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.chat-view-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.chat-view-option:hover {
+  background: var(--surface-hover);
+  color: var(--text-1);
+}
+
+.chat-view-option.is-checked {
+  color: var(--text-1);
+}
+
+/* 原生单选只保留可聚焦的 1px 盒：视觉由行与勾选标记承担 */
+.chat-view-option input {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.chat-view-option:focus-within {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+.chat-view-option input:focus-visible {
+  outline: none;
+}
+
+.chat-view-option-label {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-view-check {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  visibility: hidden;
+}
+
+.chat-view-option.is-checked .chat-view-check {
+  visibility: visible;
+}
+
+@keyframes chat-view-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------------- 通用反馈 ---------------- */
+.page-chat .chat-callout {
+  margin: 4px 0 10px;
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+}
+
+.page-chat .chat-callout-detail {
+  margin-top: 2px;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+}
+
+.page-chat .chat-confirm-text {
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+}
+
+.page-chat .chat-confirm-error {
+  margin-top: 10px;
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+}
+
+/* ---------------- 窄屏收窄三栏，不出现页面级横向滚动 ---------------- */
+@media (max-width: 1280px) {
+  .page-chat.page--flush {
+    grid-template-columns: 220px minmax(0, 1fr) 276px;
+  }
+
+  .page-chat.page--flush[data-context-open='false'] {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1024px) {
+  .page-chat.page--flush {
+    grid-template-columns: 196px minmax(0, 1fr) 248px;
+  }
+
+  .page-chat.page--flush[data-context-open='false'] {
+    grid-template-columns: 196px minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,1834 @@
+/* 模型配置（settings-models）页面私有样式：只补布局，颜色全部取自 theme.css token。 */
+
+.mcfg {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mcfg .page-head {
+  margin-bottom: 0;
+}
+
+/* 页面按内容自然增高（.page 自身可滚动），避免 flex 收缩把模型卡压到下一块面板底下。 */
+.mcfg > * {
+  flex: 0 0 auto;
+}
+
+.mcfg-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: var(--fs-sm);
+  color: var(--brand) !important;
+  padding: 4px 12px !important;
+}
+
+/* ---- 模型池 ---- */
+/* 默认标记（WHTEST-1229）：默认模型行与默认服务商共用。品牌实底 + 反白字——与主按钮同一组 Token，
+   是页面上唯一一处「实底选中」语言，和浅底的 tag--accent（强调）拉开一档，收起时也一眼可见。
+   theme.css 的基础 .tag 在样式表里排在本页之后，同特异度时基础规则反而生效，所以带上 .tag 压一头。 */
+.tag.mcfg-default-tag {
+  flex: 0 0 auto;
+  gap: 4px;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  font-weight: 500;
+}
+
+.mcfg-pool .panel-header {
+  gap: 10px;
+}
+
+.mcfg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mcfg-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.mcfg-card:hover {
+  box-shadow: var(--shadow-hover);
+}
+
+.mcfg-card.is-default {
+  border-color: var(--accent-border);
+  background: var(--accent-soft-2);
+}
+
+.mcfg-card--skeleton {
+  gap: 10px;
+}
+
+.mcfg-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mcfg-logo {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.mcfg-logo--muted {
+  background: var(--surface-muted);
+  color: var(--text-4);
+}
+
+.mcfg-card-title {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.mcfg-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-1);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.mcfg-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 最大输出超出 models.dev 推荐值：名称行的小标签 + 卡片内的醒目提示（只提示、不夹不拦，WHTEST-816） */
+.mcfg-overflow-tag {
+  flex: 0 0 auto;
+  height: 17px;
+  font-size: var(--fs-sm);
+}
+
+.mcfg-overflow-warning {
+  padding: 7px 10px;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.mcfg-sub {
+  overflow: hidden;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mcfg-state-tag {
+  flex: 0 0 auto;
+}
+
+.mcfg-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-soft);
+}
+
+.mcfg-meta div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mcfg-meta dt {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+}
+
+.mcfg-meta dd {
+  overflow: hidden;
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mcfg-meta dd.mcfg-meta-warn {
+  color: var(--warning);
+}
+
+.mcfg-meta dd.mcfg-meta-url {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.mcfg-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-soft);
+}
+
+.mcfg-test-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: var(--fs-sm);
+}
+
+.mcfg-test-idle {
+  color: var(--text-4);
+}
+
+.mcfg-test-ok {
+  color: var(--success);
+}
+
+.mcfg-test-fail {
+  color: var(--danger);
+}
+
+.mcfg-card-actions {
+  flex: 0 0 auto;
+}
+
+.mcfg-ghost-danger {
+  color: var(--danger);
+}
+
+.mcfg-ghost-danger:hover {
+  background: var(--danger-soft);
+}
+
+.mcfg-skel-line {
+  display: block;
+  height: 10px;
+  border-radius: var(--radius-xs);
+}
+
+.mcfg-skel-logo {
+  display: block;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+}
+
+.mcfg-custom-provider {
+  margin-top: 6px;
+}
+
+/* ---- 模块路由 ---- */
+.mcfg-routing-table td {
+  vertical-align: middle;
+}
+
+.mcfg-routing-desc {
+  color: var(--text-2);
+  font-size: var(--fs-md);
+}
+
+.mcfg-effective {
+  display: block;
+  color: var(--text-2);
+}
+
+.mcfg-last-called {
+  display: block;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+}
+
+/* ---- 编辑弹窗 ---- */
+.mcfg-sr-only {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+.app-dialog:has(.mcfg-editor-form) .modal-body {
+  scrollbar-gutter: stable;
+}
+
+.mcfg-editor-form .input,
+.mcfg-editor-form .select {
+  height: 34px;
+}
+
+.mcfg-editor-grid {
+  gap: 14px 16px;
+}
+
+/* 服务商同行展示自定义名称，避免右侧增高导致左侧留白 */
+.mcfg-provider-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mcfg-provider-row .mcfg-provider-select-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mcfg-provider-row.is-custom .mcfg-provider-select-wrap {
+  flex: 0 0 112px;
+}
+
+.mcfg-provider-custom-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* 等高独立输入框 + 操作按钮（替代会与 .btn-sm 胶囊圆角冲突的 .input-group） */
+.mcfg-addon-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mcfg-addon-row .input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mcfg-editor-form .btn.mcfg-addon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 12px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* 内嵌显隐图标的密钥输入框 */
+.mcfg-secret-box {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--input-border);
+  border-radius: 6px;
+  background: var(--input-bg);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.mcfg-secret-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+.mcfg-secret-box.is-invalid {
+  border-color: var(--danger);
+}
+.mcfg-secret-box .ant-input::placeholder {
+  color: var(--text-ph);
+}
+
+.mcfg-secret-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  outline: none;
+}
+
+.mcfg-secret-field-input {
+  border: 0;
+  padding-left: 0;
+}
+
+.mcfg-secret-field-input:focus {
+  box-shadow: none;
+}
+
+.mcfg-secret-field::placeholder {
+  color: var(--text-ph);
+}
+
+.mcfg-secret-eye {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-4);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.mcfg-secret-eye:hover {
+  background: var(--surface-soft);
+  color: var(--text-1);
+}
+
+.mcfg-secret-eye:active {
+  transform: scale(0.9);
+}
+
+.mcfg-secret-eye:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mcfg-secret-eye .ic {
+  width: 14px;
+  height: 14px;
+}
+
+/* 推理档位：头部同行右置默认档位 + 下方 7 档等宽芯片栏 */
+.mcfg-levels-field {
+  gap: 8px;
+}
+
+.mcfg-levels-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mcfg-level-default {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mcfg-level-default-label {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.mcfg-level-default-wrap {
+  min-width: 84px;
+}
+
+.mcfg-editor-form .mcfg-level-default-select {
+  height: 28px;
+  padding-block: 0;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.mcfg-level-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mcfg-level-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.mcfg-level-chip:hover {
+  border-color: var(--input-border);
+  background: var(--surface-hover);
+  color: var(--text-1);
+}
+
+.mcfg-level-chip.is-on {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.mcfg-level-chip:has(:focus-visible) {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mcfg-chip-check {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 auto;
+}
+
+/* 模型类型：分段控制器（填满列宽、与 34px 输入框视觉等高） */
+.mcfg-segmented {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  height: 34px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+}
+
+.mcfg-seg-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.mcfg-seg-item:hover {
+  color: var(--text-1);
+}
+
+.mcfg-seg-item.is-active {
+  background: var(--surface);
+  color: var(--text-1);
+  font-weight: 500;
+  box-shadow: var(--shadow-card);
+}
+
+.mcfg-seg-item:has(:focus-visible) {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* 状态 & 模型能力：等宽胶囊开关卡片 */
+.mcfg-toggle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mcfg-cap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mcfg-toggle-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.mcfg-toggle-tile:hover:not(.is-disabled) {
+  border-color: var(--input-border);
+  color: var(--text-1);
+}
+
+/* 开启态 hover 保留品牌边（hover 中性边不得覆盖选中态） */
+.mcfg-toggle-tile.is-on:hover:not(.is-disabled) {
+  border-color: var(--accent-border);
+}
+
+.mcfg-toggle-tile.is-on {
+  border-color: var(--accent-border);
+  color: var(--text-1);
+}
+
+.mcfg-toggle-tile.is-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mcfg-toggle-tile:has(:focus-visible) {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mcfg-pill-switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.mcfg-pill-switch::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  transition: transform 0.18s ease;
+}
+
+.mcfg-pill-switch.is-on {
+  border-color: transparent;
+  background: var(--accent);
+}
+
+.mcfg-pill-switch.is-on::after {
+  transform: translateX(12px);
+}
+
+.mcfg-remote-hint {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mcfg-remote-select {
+  width: 100%;
+}
+
+.mcfg-catalog-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-top: 2px;
+}
+
+.mcfg-catalog-text {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+}
+
+.mcfg-catalog-apply {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.mcfg-catalog-apply:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft-2);
+}
+
+.mcfg-catalog-apply:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* models.dev 推荐值自动填充 / 应用后的微弱高亮（仅用 theme token，手改后立即恢复常态） */
+@keyframes mcfg-autofill-glow {
+  0% {
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.24);
+  }
+  100% {
+    box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.11);
+  }
+}
+
+.mcfg-editor-form .input.is-autofilled:not([aria-invalid="true"]) {
+  border-color: var(--accent-border);
+  background-color: var(--accent-soft-2);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.11);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: mcfg-autofill-glow 0.7s ease-out 1;
+  }
+}
+
+.mcfg-editor-form .input.is-autofilled:not([aria-invalid="true"]):focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.16);
+}
+
+.mcfg-toggle-tile.is-autofilled {
+  border-color: var(--accent-border);
+  background-color: var(--accent-soft-2);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.11);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.15s ease,
+    box-shadow 0.2s ease;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: mcfg-autofill-glow 0.7s ease-out 1;
+  }
+}
+
+.mcfg-segmented.is-autofilled {
+  border-color: var(--accent-border);
+  background-color: var(--accent-soft-2);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.11);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: mcfg-autofill-glow 0.7s ease-out 1;
+  }
+}
+
+.mcfg-levels-field.is-autofilled .mcfg-level-chip.is-on,
+.mcfg-levels-field.is-autofilled .mcfg-level-default-select {
+  border-color: var(--accent-border);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.11);
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: mcfg-autofill-glow 0.7s ease-out 1;
+  }
+}
+
+.mcfg-advanced.is-autofilled {
+  border-color: var(--accent-border);
+  background-color: var(--accent-soft-2);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.09);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: mcfg-autofill-glow 0.7s ease-out 1;
+  }
+}
+
+.mcfg-dialog-error {
+  margin-bottom: 12px;
+  font-size: 12px;
+}
+
+.mcfg-test-result {
+  margin-bottom: 12px;
+  font-size: 12px;
+}
+
+.mcfg-editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.mcfg-editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---- 高级参数折叠区（原生 <details>，默认收起） ---- */
+.mcfg-advanced {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  transition: border-color 0.15s ease;
+}
+
+.mcfg-advanced:hover {
+  border-color: var(--input-border);
+}
+
+.mcfg-advanced-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 13px;
+  list-style: none;
+  cursor: pointer;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  user-select: none;
+}
+
+.mcfg-advanced-summary::-webkit-details-marker {
+  display: none;
+}
+
+.mcfg-advanced-summary::before {
+  content: "";
+  inline-size: 12px;
+  block-size: 12px;
+  flex-shrink: 0;
+  background-color: var(--text-4);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25 6 7.75l3.5-3.5' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat center / contain;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25 6 7.75l3.5-3.5' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat center / contain;
+  rotate: -90deg;
+}
+
+.mcfg-advanced[open] > .mcfg-advanced-summary::before {
+  rotate: 0deg;
+}
+
+.mcfg-advanced-summary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: 12px;
+}
+
+.mcfg-advanced-title {
+  color: var(--text-1);
+}
+
+.mcfg-advanced-badge {
+  height: 18px;
+  font-size: var(--fs-sm);
+}
+
+.mcfg-advanced::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.mcfg-advanced:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mcfg-advanced-summary::before {
+    transition: rotate 0.18s ease;
+  }
+
+  .mcfg-advanced::details-content {
+    transition:
+      block-size 0.22s ease,
+      content-visibility 0.22s ease;
+    transition-behavior: allow-discrete;
+  }
+}
+
+.mcfg-advanced-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 14px;
+  border-top: 1px solid var(--border-soft);
+}
+
+/* 采样与输出 / 步数、超时与并发：同一套 3 列网格（≤680px 随下方媒体查询降为 1 列）。 */
+.mcfg-sampling-grid,
+.mcfg-advanced-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+
+.mcfg-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  margin-top: 14px;
+}
+
+.mcfg-legend {
+  padding: 0;
+  margin-bottom: 6px;
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  letter-spacing: 0.02em;
+}
+
+.mcfg-fallback-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mcfg-fallback-select {
+  max-width: 340px;
+}
+
+.mcfg-system-prompt {
+  min-height: 76px;
+  resize: vertical;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.mcfg-headers-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mcfg-editor-form .btn.mcfg-add-header-btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: var(--fs-sm);
+}
+
+.mcfg-headers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mcfg-header-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.mcfg-editor-form .btn.mcfg-header-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+
+.mcfg-editor-form input[aria-invalid="true"],
+.mcfg-editor-form select[aria-invalid="true"],
+.mcfg-editor-form textarea[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+@media (max-width: 680px) {
+  .mcfg-level-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .mcfg-sampling-grid,
+  .mcfg-advanced-grid,
+  .mcfg-cap-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mcfg-header-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.mcfg-confirm-text {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  line-height: 1.6;
+}
+
+.mcfg-confirm-detail {
+  max-height: 180px;
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 1280px) {
+  .mcfg-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .mcfg-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- 服务商卡片 → 可展开模型行（模型池两级结构） ---- */
+.mcfg-pvdr-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mcfg-pvdr {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.mcfg-pvdr:hover {
+  /* border-color: var(--input-border); */
+  box-shadow: var(--shadow-hover);
+}
+
+/* antd Card 作服务商卡片外壳时沿用 .mcfg-pvdr 的盒子（边框/圆角/阴影），body 不再产生一层盒子。 */
+.mcfg-pvdr.ant-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.mcfg-pvdr.ant-card:hover {
+  border-color: var(--input-border);
+}
+
+.mcfg-pvdr.ant-card > .ant-card-body {
+  display: contents;
+}
+
+.mcfg-pvdr.is-open {
+  /* border-color: var(--accent-border); */
+  box-shadow: var(--shadow-hover);
+}
+
+.mcfg-pvdr.is-off {
+  background: var(--surface-muted);
+}
+
+.mcfg-pvdr.is-off .mcfg-pvdr-name {
+  color: var(--text-2);
+}
+
+.mcfg-pvdr--skeleton .mcfg-pvdr-head {
+  gap: 10px;
+}
+
+.mcfg-pvdr-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px;
+}
+
+.mcfg-pvdr-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  max-width: 42%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-1);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+
+.mcfg-pvdr-toggle:focus-visible {
+  outline: none;
+  border-radius: var(--radius-xs);
+  box-shadow: var(--focus-ring);
+}
+
+.mcfg-pvdr-name {
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mcfg-pvdr-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mcfg-pvdr-url {
+  overflow: hidden;
+  max-width: 30%;
+  color: var(--text-4);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+}
+
+.mcfg-pvdr-key {
+  color: var(--text-4);
+}
+
+.mcfg-pvdr-probe {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.mcfg-pvdr-probe.is-ok {
+  color: var(--success);
+}
+
+.mcfg-pvdr-probe.is-fail {
+  color: var(--danger);
+}
+
+.mcfg-pvdr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.mcfg-pvdr-offline {
+  margin: 0;
+  padding: 0 12px 8px;
+  color: var(--warning);
+  font-size: var(--fs-sm);
+}
+
+.mcfg-pvdr-body {
+  padding: 0 12px 10px;
+  border-top: 1px solid var(--border-soft);
+  margin-left: 4px;
+}
+
+.mcfg-pvdr-body:not(:first-child) {
+  padding-top: 8px;
+}
+
+.mcfg-routing-ambiguous {
+  color: var(--warning);
+  font-size: var(--fs-sm);
+}
+
+.mcfg-pvdr-form {
+  gap: 14px;
+}
+
+.mcfg-pvdr-clear-key {
+  margin-top: 8px;
+}
+
+/* ---- 默认高亮（WHTEST-1229）：默认模型行 + 它所属的服务商 ---- */
+/* 默认服务商：品牌描边 + 左侧品牌竖条，比「展开」态的浅描边重一档；悬停与展开都保持这一档。 */
+.mcfg-pvdr.is-default,
+.mcfg-pvdr.is-default:hover,
+.mcfg-pvdr.is-default.is-open {
+  border-color: var(--accent);
+}
+
+.mcfg-pvdr.is-default {
+  box-shadow:
+    inset 3px 0 0 var(--btn-primary-bg),
+    var(--shadow-card);
+}
+
+.mcfg-pvdr.is-default:hover,
+.mcfg-pvdr.is-default.is-open {
+  box-shadow:
+    inset 3px 0 0 var(--btn-primary-bg),
+    var(--shadow-hover);
+}
+
+/* 默认模型行：只保留品牌浅描边与品牌名称色，不再铺品牌浅底；展开态用中性浅底。 */
+.mcfg-row.is-default {
+  border-color: var(--accent-border);
+  background: var(--surface);
+}
+
+.mcfg-row.is-default:hover {
+  border-color: var(--accent-border);
+  background: var(--surface-soft);
+}
+
+.mcfg-row.is-default.is-open {
+  border-color: var(--accent-border);
+  background: var(--surface-muted);
+}
+
+.mcfg-row.is-default .mcfg-row-name {
+  color: var(--accent-ink);
+}
+
+.mcfg-row.is-default.is-off .mcfg-row-name {
+  color: var(--text-2);
+}
+
+/* ---- 模型行 ---- */
+.mcfg-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  /* margin-top: 10px; */
+}
+
+.mcfg-row {
+  min-width: 0;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.mcfg-row:hover {
+  /* border-color: var(--input-border); */
+  background: var(--surface-soft);
+}
+
+.mcfg-row.is-open {
+  /* border-color: var(--accent-border); */
+  background: var(--surface-muted);
+}
+
+.mcfg-row.is-off .mcfg-row-name {
+  color: var(--text-2);
+}
+
+.mcfg-row-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 5px 10px;
+}
+
+.mcfg-row-toggle {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-1);
+  cursor: pointer;
+  text-align: left;
+}
+
+.mcfg-row-toggle.is-static {
+  cursor: default;
+}
+
+.mcfg-row-toggle:focus-visible {
+  outline: none;
+  border-radius: var(--radius-xs);
+  box-shadow: var(--focus-ring);
+}
+
+.mcfg-row-name {
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mcfg-row-id {
+  overflow: hidden;
+  max-width: 160px;
+  color: var(--text-4);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mcfg-row-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mcfg-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+/* 折叠箭头：两个态都用同一段 mask 图形，靠 rotate 表达展开 / 收起（服务商行与模型行共用）。 */
+.mcfg-row-chevron {
+  flex: 0 0 auto;
+  inline-size: 12px;
+  block-size: 12px;
+  background-color: var(--text-4);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25 6 7.75l3.5-3.5' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat center / contain;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.25 6 7.75l3.5-3.5' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat center / contain;
+  rotate: -90deg;
+}
+
+[aria-expanded="true"] > .mcfg-row-chevron {
+  rotate: 0deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mcfg-row-chevron {
+    transition: rotate 0.18s ease;
+  }
+}
+
+.mcfg-row-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px 8px;
+  border-top: 1px solid var(--border-soft);
+}
+
+/* 包住整张行内表单的 fieldset：只借它的 disabled 语义（只读用户可看不可改），不画浏览器默认的边框与内边距；
+   内部分组的间距与可编辑态一致。 */
+.mcfg-row-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 8px 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mcfg-row-fields > .mcfg-row-grid,
+.mcfg-row-fields > .mcfg-cap-grid,
+.mcfg-row-fields > .mcfg-levels-field,
+.mcfg-row-fields > .field {
+  grid-column: 1 / -1;
+}
+
+.mcfg-row-form .field {
+  gap: 3px;
+}
+
+.mcfg-row-form .field-label {
+  font-size: var(--fs-sm);
+}
+
+.mcfg-row-form .input,
+.mcfg-row-form .select {
+  height: 30px;
+}
+
+.mcfg-row-form .mcfg-fieldset {
+  margin-top: 0;
+  gap: 6px;
+}
+
+.mcfg-row-form .mcfg-legend {
+  margin-bottom: 0;
+  font-size: var(--fs-sm);
+}
+
+.mcfg-row-form .mcfg-levels-field {
+  gap: 6px;
+}
+
+.mcfg-row-form .mcfg-level-chip {
+  height: 28px;
+  font-size: var(--fs-sm);
+}
+
+.mcfg-row-form .mcfg-row-map {
+  gap: 6px 10px;
+}
+
+.mcfg-row-form .mcfg-sampling-grid {
+  gap: 8px 12px;
+}
+
+.mcfg-row-form .mcfg-advanced-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+.mcfg-row-form .mcfg-cap-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px 8px;
+}
+
+.mcfg-row-form .mcfg-system-prompt {
+  min-height: 54px;
+}
+
+.mcfg-row-form .mcfg-fallback-row {
+  gap: 6px;
+}
+
+.mcfg-row-form .mcfg-row-foot {
+  padding-top: 8px;
+}
+
+.mcfg-row-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+.mcfg-row-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-soft);
+}
+
+.mcfg-row-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px 12px;
+}
+
+.mcfg-row-map-field {
+  min-width: 0;
+}
+
+/* ---- 远端模型多选 / 已选芯片 ---- */
+.mcfg-remote-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+  max-height: 260px;
+  overflow: auto;
+  padding: 2px;
+}
+
+.mcfg-remote-item {
+  display: flex;
+  /* flex-direction: column; */
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.mcfg-remote-item:hover {
+  border-color: var(--input-border);
+  background: var(--surface-hover);
+}
+
+.mcfg-remote-item.is-on {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.mcfg-remote-item:has(:focus-visible) {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mcfg-remote-name {
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mcfg-remote-id {
+  overflow: hidden;
+  color: var(--text-4);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mcfg-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.mcfg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 9px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.mcfg-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.mcfg-chip-remove:hover {
+  background: var(--accent-soft-2);
+}
+
+.mcfg-chip-remove:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@media (max-width: 1280px) {
+  .mcfg-row-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mcfg-pvdr-url {
+    max-width: 26%;
+  }
+}
+
+/* 1024 档桌面：模型行单行放不下「名称 + 标签 + 测试 / 设为默认 / 启停 / 删除」，模型名会被挤成一个字；
+   服务商头部多了「默认服务商」标记后，事实区也被挤成窄窄一列。两者都让动作折到第二行右对齐，
+   名称 / 标记 / 事实占满第一行（860 以下沿用原有的整行头折行）。 */
+@media (max-width: 1100px) {
+  .mcfg-pvdr-head,
+  .mcfg-row-head {
+    flex-wrap: wrap;
+  }
+
+  .mcfg-pvdr-actions,
+  .mcfg-row-actions {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 860px) {
+  .mcfg-pvdr-head,
+  .mcfg-row-head {
+    flex-wrap: wrap;
+  }
+
+  .mcfg-pvdr-toggle {
+    max-width: 100%;
+  }
+
+  .mcfg-pvdr-actions {
+    justify-content: flex-start;
+    flex: 1 1 100%;
+  }
+
+  .mcfg-row-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mcfg-row-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mcfg-row-form .mcfg-cap-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mcfg-row-form .mcfg-sampling-grid,
+  .mcfg-row-form .mcfg-advanced-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 未归属服务商的历史模型分组：只读展示，视觉上明确区分于真实服务商。 */
+.mcfg-pvdr--orphan {
+  border-style: dashed;
+}
+
+.mcfg-pvdr--orphan .mcfg-pvdr-name {
+  color: var(--text-2);
+}
+
+/* ---- WHTEST-1264：项目编辑页「可用大模型范围 · 指定可用模型」的服务商分组勾选树 ---- */
+/* 复用 .mcfg-pvdr 的卡片与展开骨架；分组头只有展开开关与数量，二级是纯勾选模型行。 */
+.mcfg-check-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mcfg-check-tree .mcfg-pvdr-toggle {
+  max-width: 60%;
+}
+
+.mcfg-check-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.mcfg-check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.mcfg-check-row:hover {
+  border-color: var(--input-border);
+}
+
+.mcfg-check-row:focus-within {
+  outline: none;
+  border-color: var(--accent-border);
+  box-shadow: var(--focus-ring);
+}
+
+.mcfg-check-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mcfg-check-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mcfg-check-name {
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mcfg-check-row.is-off .mcfg-check-name {
+  color: var(--text-2);
+}
+
+.mcfg-check-sub {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+}
+
+/* ---- WHTEST-1323: 服务商下批量删除模型弹窗 ---- */
+.mcfg-batch-provider {
+  margin: 0 0 4px;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+
+.mcfg-batch-hint {
+  margin: 0 0 10px;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.mcfg-batch-empty {
+  padding: 14px;
+  border: 1px dashed var(--border-soft);
+  border-radius: var(--radius-sm);
+  color: var(--text-4);
+  font-size: var(--fs-md);
+  text-align: center;
+}
+
+.mcfg-batch-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.mcfg-batch-count {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+}
+
+.mcfg-batch-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-block-size: 320px;
+  overflow-y: auto;
+}
+
+.mcfg-batch-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.mcfg-batch-row.is-off {
+  opacity: 0.72;
+}
+
+.mcfg-batch-row:focus-within {
+  outline: none;
+  border-color: var(--accent-border);
+  box-shadow: var(--focus-ring);
+}
+
+.mcfg-batch-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mcfg-batch-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+
+.mcfg-batch-sub {
+  overflow: hidden;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mcfg-batch-error {
+  margin-top: 10px;
+}

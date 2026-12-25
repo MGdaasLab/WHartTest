@@ -1,0 +1,31 @@
+/* =============================================================================
+   项目配置三页（基本信息 / 成员与角色 / 策略配置）共用的页框样式
+   -----------------------------------------------------------------------------
+   1. 根类 .project-config-page.pc-form-page：固定列（页头 / 内滚内容区 / 保存条），页面本身不滚；
+   2. 面板、页签与保存条的形态来自项目管理弹框的共用样式表（pages/projects/ProjectsPage.drawer.css 的 .prj-* 类），这里只补
+      页面级的对齐：弹框里这些条带自带 22px 水平留白，页面的留白已由 .page 给出，这里归零让它们与内容对齐；
+      内容区不限宽，与同组的版本控制 / 代码仓库 / 凭据配置同宽（.pc-form-content 只是结构钩子，铺满 .page-body）；
+   3. 颜色一律走 theme.css token，不写明暗专属色值。
+   ============================================================================= */
+
+.project-config-page.pc-form-page .pc-form-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: 12px;
+}
+
+/* 分段控件（策略配置页）沿用项目弹框的 .prj-dialog-tabs */
+.project-config-page .pc-form-tabbar {
+  padding-inline: 0;
+}
+
+/* 保存条上方的错误（保存失败） */
+.project-config-page .pc-form-error {
+  margin: 0 0 10px;
+}
+
+/* 保存条沿用 .prj-drawer-foot */
+.project-config-page .pc-form-foot {
+  flex: 0 0 auto;
+  padding-inline: 0;
+}

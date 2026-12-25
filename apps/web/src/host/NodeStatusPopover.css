@@ -1,0 +1,93 @@
+/* 侧栏底部「节点」入口的在线状态浮层：颜色全部走语义 Token（--success 在线绿），不写死色值。 */
+
+/* 绿点锚定在 30px 图标入口右上角；layer-back--icon 当前只有节点入口一处使用，局部加定位不影响其它 layer-back。
+   包含块必须是触发器 a 本身：app.scss 里 .sider-footer .layer-back（width: 100%）与 --icon 修饰类（width: 30px）
+   同优先级且更晚出现，30px 会被整行宽覆盖，绿点因此飘到图标右上外侧——
+   这里用 .app-shell 前缀 + a 标签选择器抬高优先级把触发器钉回 30px 方形，
+   绿点贴住图标右上角，不随侧栏宽度 / 分组 / 展开收起偏移。 */
+.sider-footer .layer-back--icon,
+.app-shell .sider-footer a.layer-back--icon {
+  position: relative;
+  inline-size: 30px;
+  block-size: 30px;
+}
+
+/* 在线状态指示点：纯视觉（aria-hidden），在线数量已写进触发器 aria-label。 */
+.nodes-online-dot {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 1.5px var(--surface);
+}
+
+/* 固定定位浮层（经 portal 挂 body）：锚定在视口左下、触发图标的右上方——
+   inline-start 清开侧栏宽度，block-end 高于底部图标，内容变高时向上生长，任何视口都不贴边。
+   浮层底色 / 圆角 / 阴影沿用 antd 浮层惯例的语义 Token（--surface / --radius-sm / --shadow-pop），
+   内边距沿用 antd Popover 内衬的 12px 16px 口径；固定定位无需指向，不画箭头。 */
+.nodes-status-panel {
+  position: fixed;
+  inset-inline-start: 88px;
+  inset-block-end: 48px;
+  inline-size: 240px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-pop);
+  z-index: var(--z-popover);
+}
+
+.nodes-status-head {
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  color: var(--text-5);
+}
+
+.nodes-status-list {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  max-block-size: 220px;
+  overflow-block: auto;
+}
+
+.nodes-status-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 3px;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  color: var(--text-2);
+}
+
+.nodes-status-item-name {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nodes-status-item .status {
+  flex: 0 0 auto;
+}
+
+.nodes-status-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: 6px;
+  padding-block-start: 6px;
+  border-block-start: 1px solid var(--border-soft);
+}
+
+@media (forced-colors: active) {
+  .nodes-online-dot {
+    background: Highlight;
+    box-shadow: none;
+  }
+}

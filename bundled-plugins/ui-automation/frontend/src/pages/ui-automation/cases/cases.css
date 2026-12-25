@@ -1,0 +1,371 @@
+/*
+ * 用例页签切片样式（仅用宿主经桥推送的设计变量 / theme token，禁写品牌色与明暗色字面量）。
+ */
+
+/* ---------- 面板布局：左侧模块列表 + 右侧主区 ---------- */
+
+/* 面板两栏（对齐 test-cases .tc-body 口径）：240px 树卡 + 自适应内容卡，左右间距 12px；
+ * 内边距由右侧内容卡承担（t-1292 卡片下放到页签内容根容器）。 */
+.ua-cases-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 12px;
+}
+
+/* .tc-tree 逐条复制（t-1287）：240px 定宽侧栏容器（窄屏 180px 下限）。 */
+.ua-cases-side {
+  width: 240px;
+  min-width: 180px;
+  flex-shrink: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  padding: 0;
+}
+
+/* .tc-tree > [role="navigation"] 逐条复制：树与滚动容器撑满侧栏列。 */
+.ua-cases-side > [role="navigation"] {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ua-cases-side-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* 目录树（t-1270 视觉对齐；t-1287 逐条照抄 test-cases 树样式）：树节点套用全局 .app-tree
+ * 契约（两插件 _ant.scss 逐字一致），这里只补 tc-tree 同款的单行节奏（38px）与窄屏折叠。 */
+.ua-cases-side .app-tree .ant-tree-treenode {
+  min-height: 38px;
+}
+
+@media (max-width: 768px) {
+  .ua-cases-side {
+    display: none;
+  }
+}
+
+/* .tc-tree-all-title 逐条复制：「全部用例」图标领头锚点行；图标随节点选中态继承全局
+ * .app-tree 的高亮色，文字保持单行截断。 */
+.ua-cases-mod-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ua-cases-mod-all > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 树节点标题行（.tc-tree-row 逐条复制）：名称 flex:1 顶到行右；行内文字继承
+ * .app-tree 契约（14px / var(--text-1)），与 test-cases 树行同字号同色。 */
+.ua-cases-mod {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* .tc-tree-name 逐条复制。 */
+.ua-cases-mod-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 组头加号按钮（t-1308，照抄 test-cases .tc-tree-actions / .tc-tree-action 口径）：
+ * 常驻行右、窄触发器固定行高；组行 hover 时可见由树行本身承载。 */
+.ua-cases-mod-acts {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  margin-left: auto;
+}
+
+.ua-cases-mod-act {
+  flex: 0 0 auto;
+  width: 16px;
+  min-width: 16px;
+  height: 26px;
+  padding: 0;
+}
+
+.ua-cases-tree .ant-btn.ua-cases-mod-act:not(:disabled):hover {
+  background: transparent;
+}
+
+/* 计数徽标（.tc-req-count 逐条复制：quiet 数字、名称省略时仍可见、钉在行右）；
+ * is-zero 弱化为 ui-automation 业务保留（空模块 / 未关联 0 也可见）。 */
+.ua-cases-mod-count {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* 0 与非 0 同样式（t-1297：去掉 is-zero 弱化，计数 0 正常显示）。 */
+
+.ua-cases-mod:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* 模块新建弹窗：名称输入 + 上级模块下拉纵向排列（t-1242）。 */
+.ua-cases-mod-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---------- 主区：工具条 / 批量条 / 表格 / 分页 ---------- */
+
+/* 右侧内容卡（t-1292）：卡片规格逐条对齐 api-testing .at-panel，内边距沿用其
+ * 工具条口径 10px 16px 12px；左侧树卡（.ua-cases-side）与本卡并列。 */
+.ua-cases-main {
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.ua-cases-toolbar {
+  display: flex;
+  align-items: center;
+  /* 搜索框 → 优先级下拉挨着在左，右侧按钮组用 margin-left:auto 推到行尾（t-1269，
+   * 对齐 test-cases 工具条布局）；space-between 会把优先级均匀分布到行中间。 */
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.ua-cases-prio {
+  min-width: 128px;
+}
+
+.ua-cases-toolbar-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.ua-cases-batch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+}
+
+/* 表格横向滚动容器（t-1331，对齐 test-cases .tc-table-scroll 口径）：窄容器下列宽不被
+ * 压瘪（scroll x = max-content），由容器出横向滚动条，表头与数据行保持同一张表对齐。 */
+.ua-cases-tablewrap {
+  flex: 1 1 auto;
+  min-height: 140px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.ua-cases-tablewrap .ant-table-content {
+  overflow: visible !important;
+}
+
+.ua-cases-code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--fs-sm);
+}
+
+.ua-cases-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ua-cases-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+
+/* ---------- AI 生成弹窗 ---------- */
+
+.ua-cases-ai-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* AI 生成弹窗 · 可选测试文件（upload 步骤来源） */
+.ua-cases-ai-files {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ua-cases-ai-files-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.ua-cases-ai-files-hint {
+  font-size: var(--fs-xs);
+  color: var(--text-4);
+}
+
+.ua-cases-ai-files-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface);
+}
+
+.ua-cases-ai-file {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.ua-cases-ai-file-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 导入来源清单 */
+.ua-cases-import {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ua-cases-import-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.ua-cases-import-title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.ua-cases-loaded {
+  font-size: var(--fs-xs);
+  color: var(--text-4);
+}
+
+.ua-cases-import-list {
+  max-height: 208px;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ua-cases-import-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 2px;
+  min-width: 0;
+  color: var(--text-1);
+  cursor: pointer;
+}
+
+.ua-cases-import-code {
+  flex: 0 0 auto;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+/* 全部版本范围下清单叶子的版本标签（WHTEST-2402）：安静次要信息，行内可截断。 */
+.ua-cases-version {
+  flex: 0 1 auto;
+  max-width: 30%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+}
+
+/* 导入清单树（文档 → 模块 → 用例叶子）：行密度 / 缩进 / 折叠箭头沿用模块树的
+ * .ua-cases-tree 契约，组行标题与计数复用 .ua-cases-mod 系列，叶子行编号复用
+ * .ua-cases-import-code；这里只补树在清单容器内的铺满与叶子名称的占宽。 */
+.ua-cases-import-tree {
+  background: transparent;
+}
+
+.ua-cases-import-tree .ant-tree-treenode {
+  width: 100%;
+}
+
+.ua-cases-import-tree .ua-ellipsis {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--fs-sm);
+}
+
+.ua-cases-import-alert {
+  margin: 0;
+}
+
+.ua-cases-muted {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+}
+
+.ua-cases-status {
+  margin: 0;
+}

@@ -1,0 +1,471 @@
+/* 对话形象（账号设置弹窗 →「对话形象」分区，路由 settings-quickchat）私有样式：只补布局，颜色一律走 theme.css token。
+   设置行本身的排版（标签在左、控件靠右、行间细线）来自弹窗共享的 .ps-row。 */
+.qc {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 弹窗底部动作（未保存标记 / 恢复默认 / 保存设置，经 portal 渲染到弹窗底部） */
+.qc-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qc .btn .ic {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- 结果反馈 ---------- */
+
+.qc-feedback-close:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.qc-feedback-close:active {
+  transform: scale(0.9);
+}
+
+/* ---------- 主布局（设置列表跟着弹窗右侧内容区一起滚动，自己不再滚） ---------- */
+.qc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.qc-hint {
+  margin: 10px 0 0;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+}
+
+/* ---------- 入口位置：两张选项卡整宽并排（标签占第一行） ---------- */
+.qc-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.qc-mode.ant-radio-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.qc-mode.ant-radio-wrapper .ant-radio-label{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.qc-mode.ant-radio-wrapper:not(.ant-radio-wrapper-disabled):hover {
+  border-color: rgba(var(--accent-rgb), 0.35);
+  background: var(--surface-hover);
+}
+
+.qc-mode.is-active {
+  border-color: rgba(var(--accent-rgb), 0.5);
+  background: var(--accent-soft-2);
+}
+
+/* 选中项 hover 保留品牌浅底，仅加深一档，不被中性灰洗掉 */
+.qc-mode.ant-radio-wrapper.is-active:not(.ant-radio-wrapper-disabled):hover {
+  border-color: rgba(var(--accent-rgb), 0.6);
+  background: rgba(var(--accent-rgb), 0.14);
+}
+
+/* 键盘焦点环：antd Radio 的原生 input 被视觉隐藏但仍可聚焦，用 :has 挂到卡片外壳上 */
+.qc-mode.ant-radio-wrapper:has(.ant-radio-input:focus-visible) {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.qc-mode.ant-radio-wrapper:not(.ant-radio-wrapper-disabled):active {
+  transform: translateY(0.5px);
+}
+
+.qc-mode.ant-radio-wrapper-disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.qc-mode-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-soft);
+  color: var(--text-2);
+}
+
+.qc-mode-icon .ic {
+  width: 16px;
+  height: 16px;
+}
+
+.qc-mode.is-active .qc-mode-icon {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.qc-mode .ant-radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.qc-mode > span:not(.ant-radio) {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.qc-mode-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  padding-right: 14px;
+}
+
+.qc-mode-copy strong {
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+
+.qc-mode-copy small {
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.qc-mode-check {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 15px;
+  /* width: 13px;
+  height: 13px; */
+  color: var(--accent);
+  opacity: 0;
+}
+
+.qc-mode.is-active .qc-mode-check {
+  opacity: 1;
+}
+
+/* ---------- 形象选择（整宽的卡片网格） ---------- */
+.qc-avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 8px;
+}
+
+.qc-avatar-card {
+  position: relative;
+  display: flex;
+  min-width: 0;
+}
+
+.qc-avatar-option.ant-radio-wrapper {
+  flex: 1 1 auto;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 26px 8px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.qc-avatar-option.ant-radio-wrapper .ant-radio-label{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.qc-avatar-option--custom {
+  padding-right: 46px;
+}
+
+.qc-avatar-actions {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+
+.qc-avatar-card.is-active .qc-avatar-actions {
+  opacity: 0.6;
+}
+
+.qc-avatar-card:hover .qc-avatar-actions,
+.qc-avatar-card:focus-within .qc-avatar-actions {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .qc-avatar-actions {
+    opacity: 0.85;
+  }
+}
+
+.qc-avatar-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.qc-avatar-action .ic {
+  width: 12px;
+  height: 12px;
+}
+
+.qc-avatar-edit:hover:not(:disabled) {
+  background: var(--surface-soft);
+  color: var(--accent);
+}
+
+.qc-avatar-delete:hover:not(:disabled) {
+  background: var(--surface-soft);
+  color: var(--danger);
+}
+
+.qc-avatar-action:focus-visible:not(:disabled) {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.qc-avatar-action:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+.qc-avatar-action:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.qc-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.qc-avatar-option.ant-radio-wrapper:not(.ant-radio-wrapper-disabled):hover {
+  border-color: rgba(var(--accent-rgb), 0.35);
+  background: var(--surface-hover);
+}
+
+.qc-avatar-option.is-active {
+  border-color: rgba(var(--accent-rgb), 0.5);
+  background: var(--accent-soft-2);
+}
+
+/* 选中项 hover 保留品牌浅底，仅加深一档 */
+.qc-avatar-option.ant-radio-wrapper.is-active:not(.ant-radio-wrapper-disabled):hover {
+  border-color: rgba(var(--accent-rgb), 0.6);
+  background: rgba(var(--accent-rgb), 0.14);
+}
+
+.qc-avatar-option.ant-radio-wrapper:has(.ant-radio-input:focus-visible) {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.qc-avatar-option.ant-radio-wrapper:not(.ant-radio-wrapper-disabled):active {
+  transform: translateY(0.5px);
+}
+
+.qc-avatar-option.ant-radio-wrapper-disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.qc-avatar-option .ant-radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.qc-avatar-option > span:not(.ant-radio) {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+}
+
+.qc-avatar-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.qc-avatar-copy strong {
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.qc-avatar-copy small {
+  overflow: hidden;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.qc-avatar-check {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 15px;
+  /* width: 12px;
+  height: 12px; */
+  color: var(--accent);
+  opacity: 0;
+}
+
+.qc-avatar-option.is-active .qc-avatar-check {
+  opacity: 1;
+}
+
+/* ---------- 骨架屏（与设置行同形：标签条 + 控件条） ---------- */
+.qc-skel-line {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+}
+
+.qc-skel-label {
+  display: block;
+  width: 92px;
+  height: 12px;
+  border-radius: 6px;
+}
+
+.qc-skel-control {
+  display: block;
+  width: 120px;
+  height: 32px;
+  margin-left: auto;
+  border-radius: 8px;
+}
+
+.qc-skeleton-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.qc-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 8px;
+}
+
+.qc-skel-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.qc-skel-card {
+  display: block;
+  height: 52px;
+  border-radius: var(--radius-sm);
+}
+
+.qc-skel-avatar {
+  display: block;
+  height: 46px;
+  border-radius: var(--radius-xs);
+}
+
+.qc-skel-stage {
+  display: block;
+  height: 240px;
+  border-radius: var(--radius-xs);
+}
+
+/* ---------- 加载失败（EmptyData 需要父级给高度并居中） ---------- */
+.qc-fallback {
+  display: flex;
+  min-height: 240px;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- 二次确认弹窗 ---------- */
+.qc-confirm-text {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  line-height: 1.65;
+}
+
+.qc-confirm-detail {
+  margin: 10px 0 0;
+  padding: 10px 12px 10px 26px;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  background: var(--surface-muted);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+}
+
+.qc-confirm-error {
+  margin-top: 10px;
+}

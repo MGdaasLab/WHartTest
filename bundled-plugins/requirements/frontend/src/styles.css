@@ -1,0 +1,12 @@
+/* Requirements plugin styles consume host-pushed design tokens only.
+ * Shared base / antd / common layers first, legacy page css last so its
+ * page-specific overrides keep winning (body line-height, palette aliases). */
+@import "./_base.scss";
+@import "./_ant.scss";
+@import "./_common.scss";
+@import "./styles/requirements.css";
+
+.requirements-root {
+  height: 100%;
+  min-height: 0;
+}

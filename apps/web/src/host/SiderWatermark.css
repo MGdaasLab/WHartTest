@@ -1,0 +1,37 @@
+/* 平台层侧栏底部品牌水印（仅平台层渲染）：单色 currentColor 自动适配明暗主题，零硬编码色值。 */
+
+.app-shell .sider .sider-footer.sider-footer--watermark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  inline-size: 100%;
+  padding: 8px 0 14px;
+  border-top: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.app-shell .sider .sider-watermark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  overflow: hidden;
+  color: var(--text-1);
+  opacity: 0.09;
+}
+
+:root[data-theme='dark'] .app-shell .sider .sider-watermark {
+  opacity: 0.12;
+}
+
+.app-shell .sider .sider-watermark-logo {
+  display: block;
+  flex: none;
+  inline-size: 19px;
+  block-size: 20px;
+}

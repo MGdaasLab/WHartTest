@@ -1,0 +1,48 @@
+/* 快捷对话只读模型卡片。 */
+
+/* ---------- 只读模型卡片 ---------- */
+.qc-kv {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 9px 10px;
+  margin: 0;
+  font-size: var(--fs-xs);
+}
+
+.qc-kv dt {
+  color: var(--text-4);
+}
+
+.qc-kv dd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-1);
+}
+
+.qc-kv-tag {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.qc-prompt {
+  display: -webkit-box;
+  align-items: flex-start;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--text-2);
+  line-height: 1.6;
+}
+
+.qc-model-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--danger);
+  font-size: var(--fs-xs);
+}
+

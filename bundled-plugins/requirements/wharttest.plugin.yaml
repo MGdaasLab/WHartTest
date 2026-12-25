@@ -1,0 +1,911 @@
+manifestVersion: 1
+id: com.wharttest.requirements
+name: 需求管理
+nameEn: Requirements
+version: 0.1.0
+apiVersion: "1.x"
+kind: module
+tier: T1
+distribution: source
+description: 项目级需求文档与需求条目管理：支持 .docx/.pdf/.md/.txt 真实解析、文档版本历史与 Diff、项目版本关联、AI 拆分模块与文档评审。
+descriptionEn: "Project-level requirement documents and requirement items: parses .docx/.pdf/.md/.txt files, keeps version history and diffs, binds project versions, and supports AI module splitting and document review."
+publisher:
+  id: com.wharttest
+  name: WHartTest Official
+  verified: true
+source:
+  repo: https://github.com/wharttest/wharttest-plugins
+  ref: requirements-v0.1.0
+  lockfile: uv.lock
+  build: source
+  license: WHartTest Open Source License
+  checksum: sha256:0000000000000000000000000000000000000000000000000000000000000000
+entry:
+  transport: jsonrpc
+  command:
+    - python
+    - -u
+    - backend/worker.py
+  timeout: 60
+  actionPermissions:
+    index: project.view
+    status: project.view
+    overview: project.view
+    overview/metric: project.view
+    overview/counts: project.view
+    documents/list: project.view
+    documents/get: project.view
+    documents/outline: project.view
+    documents/search: project.view
+    documents/read-section: project.view
+    documents/versions: project.view
+    documents/diff: project.view
+    documents/download: project.view
+    documents/media: project.view
+    documents/detect-preview: project.view
+    documents/review/get: project.view
+    documents/review/export: project.view
+    documents/import: plugin.data.write
+    documents/upload-version: plugin.data.write
+    documents/update: plugin.data.write
+    documents/delete: plugin.data.write
+    documents/version-delete: plugin.data.write
+    documents/review/apply-ai: plugin.data.write
+    ai/parse-doc-dedupe: plugin.data.write
+    documents/review/issue-update: plugin.data.write
+    documents/review/issue-to-req: plugin.data.write
+    modules/create: plugin.data.write
+    modules/update: plugin.data.write
+    modules/delete: plugin.data.write
+    modules/apply-ai-split: plugin.data.write
+    requirements/list: project.view
+    requirements/get: project.view
+    requirements/source-text: project.view
+    requirements/coords: project.view
+    requirements/ack-changes: plugin.data.write
+    requirements/create: plugin.data.write
+    requirements/update: plugin.data.write
+    requirements/archive: plugin.data.write
+    requirements/restore: plugin.data.write
+    requirements/delete: plugin.data.write
+    requirements/batch: plugin.data.write
+    reviews/issues/list: project.view
+    reviews/issues/update: plugin.data.write
+    review-dimensions/list: project.view
+    review-dimensions/create: plugin.data.write
+    review-dimensions/update: plugin.data.write
+    review-dimensions/delete: plugin.data.write
+    review-dimensions/reset: plugin.data.write
+    review-dimensions/set-config: plugin.data.write
+    ai/prepare-split: project.view
+    ai/page-runs: project.view
+    ai/page-run-save: project.view
+    ai/page-run-delete: project.view
+    # 转交回合结束时由平台调用：按转交 id 收口这次转交登记的占位行（对话面板里停掉转交会话后
+    # 「AI 拆解中 / AI 审核中」不再等租期）。页面自己也可调用，只动本发起人的行。
+    ai/page-run-settle: project.view
+    ai/prepare-doc-review: project.view
+    ai/prepare-doc-dedupe: project.view
+    ai/prepare-detect: project.view
+    ai/prepare-req-code-compare: project.view
+    ai/prepare-doc-diff-analysis: project.view
+    ai/prepare-generate-cases: project.view
+    compare/align/get: project.view
+    compare/align/save: plugin.data.write
+    compare/doc-diff/get: project.view
+    compare/doc-diff/save: project.view
+    ai/prepare-commit-impact: project.view
+    code/commit-impact/save: project.view
+requires:
+  python: ">=3.12"
+  platform: ">=3.0 <4"
+provides:
+  - requirements.documents
+  - requirements.items
+  - requirements.review
+permissions:
+  - project.view
+  - plugin.data.write
+capabilities:
+  - data:store:requirements
+license:
+  free: true
+  editions:
+    - community
+    - pro
+    - enterprise
+data:
+  class: none
+# 弱依赖：需求点 → 生成用例后，由页面经 host.plugin.call 写入测试用例插件并建立可追溯关联；
+# 反向再按需求批量读回关联用例，需求列表与需求详情才能显示「这条需求生成 / 关联了哪些用例」。
+# 提供方未安装 / 停用 / 项目策略未授权时本插件照常工作，只是「生成用例」入口关闭并给出可读原因、关联用例列不显示。
+optionalConsumes:
+  - pluginId: com.wharttest.test-cases
+    export: cases.create@1
+    mode: write
+    reason: 需求点生成用例后写入测试用例插件并关联来源需求；提供方未安装、停用或项目未授权时本插件照常工作，只是不能生成用例。
+    reasonEn: Generated cases are written into Test Cases and linked back to their source requirement; when the provider is missing, disabled, or not authorized for the project, this plugin keeps working and only case generation is unavailable.
+  - pluginId: com.wharttest.test-cases
+    export: cases.list_by_requirements@1
+    mode: read
+    reason: 需求列表与需求详情显示每条需求生成 / 关联了哪些用例（一页需求一次批量查询）；提供方未安装、停用或项目未授权时本插件照常工作，只是不显示关联用例。
+    reasonEn: The requirement list and detail view show which cases were generated from or linked to each requirement (one batch query per page); when the provider is missing, disabled, or not authorized for the project, this plugin keeps working and only hides linked cases.
+  - pluginId: com.wharttest.test-cases
+    export: cases.notify_requirement_change@1
+    mode: write
+    reason: 需求被修改 / 删除或需求文档更新后，通知测试用例插件给关联用例打上变更标记并带上变更原因；提供方未安装、停用或项目未授权时需求侧照常工作，只是不再打标。
+    reasonEn: After a requirement is edited / deleted or its document is updated, tell Test Cases to mark the linked cases as changed with the reason; when the provider is missing, disabled, or not authorized for the project, Requirements keeps working and simply stops marking.
+  # 「关联用例」的第二组数据源：需求列表与需求详情在功能用例之外，同屏展示关联的 UI 自动化用例。
+  - pluginId: com.wharttest.ui-automation
+    export: cases.list@1
+    mode: read
+    reason: 需求列表与需求详情的关联用例同时展示 UI 自动化用例组（一页需求一次 requirementIds 批量筛选）；提供方未安装、停用或项目未授权时本插件照常工作，只显示功能用例组。
+    reasonEn: The linked-cases block of the requirement list and detail also shows the UI automation group (one requirementIds batch filter per page); when the provider is missing, disabled, or not authorized for the project, this plugin keeps working and only shows the functional group.
+client:
+  runtime: iframe
+  entry: frontend/dist/index.html
+  sdk: "^2.0"
+  scope: project
+  placement:
+    mode: standalone
+    order: 20
+    icon: clipboard-check
+  apiAllowlist:
+    - host.context
+    # 弹窗 / 抽屉蒙版经桥延伸到宿主壳层。
+    - host.modal.mask
+    - host.download
+    - host.ai.complete
+    - host.openChat
+    - host.openChatSession
+    - host.project.changeset
+    - host.project.changeDoc
+    - plugin.invoke
+    - host.plugin.listAvailable
+    - host.plugin.call
+    - host.navigate
+  slots:
+    - slot: project.nav.item
+      id: com.wharttest.requirements.nav
+      label: 需求管理
+      order: 20
+      path: /requirements
+      permission: project.view
+      contract: project.nav.item@1
+      icon: clipboard-check
+      data:
+        labelEn: Requirements
+        shortLabelEn: Reqs
+    - slot: project.page.route
+      id: com.wharttest.requirements.page
+      label: 需求管理
+      order: 20
+      path: /requirements
+      permission: project.view
+      contract: project.page.route@1
+      data:
+        labelEn: Requirements
+overview:
+  # 项目概览的指标目录（前端插件契约 §9）：概览图表卡由基座统一绘制，插件只声明并供数。
+  # 目录按《质量指标》清单收口：本插件承担 §3 / §4 / §6 共 3 条。比率类指标 worker 回
+  # 「value = 百分比、total = 100」。
+  # 分组显示名对齐《质量指标》的类型列（前端插件契约 §9.1 overview.name）
+  name: 需求
+  nameEn: Requirements
+  metrics:
+    # 《质量指标》§3 需求总数：全部版本的活跃需求点
+    - id: requirements-total
+      format: number
+      charts: [stat]
+      name: 需求总数
+      nameEn: Total requirements
+    # §4 每个版本的需求数：跨版本 series，宿主注入 _host.projectVersions（从旧到新）供出点标签
+    - id: requirements-by-version
+      format: series
+      charts: [column, bar, line]
+      name: 每个版本的需求数
+      nameEn: Requirements by version
+    # §6 需求变更率（每版本口径）：范围内仍带变更标记（新增 / 修改 / 已删除）的需求点 ÷ 全部版本活跃需求点总数
+    - id: requirement-change-rate
+      format: number
+      charts: [stat, gauge, progress]
+      name: 需求变更率
+      nameEn: Requirement change rate
+aiTools:
+  - name: list_requirement_documents
+    description: 查询当前项目下的需求文档列表（可按项目版本 ID 筛选）
+    action: documents/list
+    mode: read
+    inputSchema:
+      type: object
+      properties:
+        projectVersionId:
+          type: string
+          description: 可选项目版本 ID；留空返回全部版本下的文档
+  - name: get_document_outline
+    description: 获取指定需求文档的完整章节目录（含章节ID、层级、标题、行范围、字数预览）与已拆分模块列表，用于在拆分或评审时快速定位关联章节
+    action: documents/outline
+    mode: read
+    inputSchema:
+      type: object
+      required:
+        - documentId
+      properties:
+        documentId:
+          type: string
+          description: 需求文档 ID
+        versionId:
+          type: string
+          description: 可选文档版本 ID，留空默认最新版本
+  - name: search_document_content
+    description: 按关键词检索整份需求文档正文，返回命中片段及所属章节标题与行号，用于查找跨模块的公共规则、术语定义、状态流转或关联约束
+    action: documents/search
+    mode: read
+    inputSchema:
+      type: object
+      required:
+        - documentId
+        - query
+      properties:
+        documentId:
+          type: string
+          description: 需求文档 ID
+        query:
+          type: string
+          description: 检索关键词（支持空格分隔多个词）
+        maxMatches:
+          type: integer
+          description: 最多返回片段数，默认 8，上限 20
+        contextLines:
+          type: integer
+          description: 每个命中点上下附带的上下文行数，默认 3
+  - name: read_document_section
+    description: 读取需求文档中指定章节（按 sectionId 或 sectionTitle）或指定行范围（lineStart/lineEnd）的完整原文，用于查看目标模块之外的关联背景与约束
+    action: documents/read-section
+    mode: read
+    inputSchema:
+      type: object
+      required:
+        - documentId
+      properties:
+        documentId:
+          type: string
+          description: 需求文档 ID
+        sectionId:
+          type: string
+          description: 目录中的章节 ID，例如 sec-4
+        sectionTitle:
+          type: string
+          description: 章节标题（精确或子串匹配）
+        lineStart:
+          type: integer
+          description: 起始行号（从 1 开始），与 lineEnd 搭配按行段读取
+        lineEnd:
+          type: integer
+          description: 结束行号（含）
+        maxChars:
+          type: integer
+          description: 单次返回最大字符数，默认 8000，上限 14000
+  - name: list_requirements
+    description: 查询当前项目下的需求条目列表（支持按项目版本、文档、模块、优先级、评审状态和关键词筛选）
+    action: requirements/list
+    mode: read
+    inputSchema:
+      type: object
+      properties:
+        projectVersionId:
+          type: string
+          description: 可选项目版本 ID
+        documentId:
+          type: string
+          description: 可选需求文档 ID
+        priority:
+          type: string
+          description: 优先级筛选（P0 / P1 / P2）
+        reviewStatus:
+          type: string
+          description: 评审状态筛选（approved / pending / needs_improvement）
+        keyword:
+          type: string
+          description: 按编号或标题搜索
+        page:
+          type: integer
+          description: 页码，默认 1
+        pageSize:
+          type: integer
+          description: 每页条数，默认 20
+        sortBy:
+          type: string
+          description: 排序列（白名单：code / title / module / priority / owner / updated / docver / ver）
+        sortDir:
+          type: string
+          enum:
+            - asc
+            - desc
+          description: 排序方向（asc / desc）
+  - name: get_requirement_detail
+    description: 按需求 ID 或需求编号（如 REQ-2026-0001）查询需求详情、验收标准与评审问题
+    action: requirements/get
+    mode: read
+    inputSchema:
+      type: object
+      properties:
+        id:
+          type: string
+          description: 需求 ID
+        code:
+          type: string
+          description: 需求编号，例如 REQ-2026-0001
+  - name: create_requirement
+    description: 在当前项目下新建需求条目；新建前先用 list_requirements / get_requirement_detail 查重，避免重复创建。
+    action: requirements/create
+    mode: write
+    inputSchema:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string, description: "需求标题" }
+        description: { type: string, description: "需求描述" }
+        acceptanceCriteria: { type: array, items: { type: string }, description: "验收标准列表" }
+        priority: { type: string, enum: [P0, P1, P2], description: "优先级，默认 P1" }
+        owner: { type: string, description: "负责人" }
+        documentId: { type: string, description: "关联需求文档 ID" }
+        moduleId: { type: string, description: "所属模块 ID" }
+        projectVersionId: { type: string, description: "项目版本 ID" }
+        tags: { type: array, items: { type: string }, description: "标签" }
+  - name: update_requirement
+    description: 按需求 ID 更新需求条目（只修改给出的字段）；更新前先用 get_requirement_detail 确认目标。
+    action: requirements/update
+    mode: write
+    inputSchema:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, description: "需求 ID" }
+        title: { type: string, description: "需求标题" }
+        description: { type: string, description: "需求描述" }
+        acceptanceCriteria: { type: array, items: { type: string }, description: "验收标准列表" }
+        priority: { type: string, enum: [P0, P1, P2], description: "优先级" }
+        owner: { type: string, description: "负责人" }
+        moduleId: { type: string, description: "所属模块 ID" }
+        changeTag: { type: string, description: "修订标记：new / modified / deleted / 空串" }
+        tags: { type: array, items: { type: string }, description: "标签" }
+  - name: delete_requirement
+    description: 按需求 ID 删除一个需求条目（不可恢复）；删除前先用 list_requirements / get_requirement_detail 确认目标，关联测试用例的变更标记由平台联动处理。
+    action: requirements/delete
+    mode: write
+    inputSchema:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, description: "需求 ID" }
+  - name: create_module
+    description: 在指定需求文档下新建需求模块（同名模块已存在时报错）；新建前先用 get_document_outline 核对已有模块。
+    action: modules/create
+    mode: write
+    inputSchema:
+      type: object
+      required: [documentId, name]
+      properties:
+        documentId: { type: string, description: "目标需求文档 ID" }
+        name: { type: string, maxLength: 60, description: "模块名称" }
+        description: { type: string, description: "模块说明（可选）" }
+exports:
+  - name: documents.list@1
+    kind: data
+    mode: read
+    title: 查询需求文档列表
+    titleEn: List Requirement Documents
+    description: 查询当前项目下已导入的需求文档及版本概览，支持按项目版本 ID 筛选；withRequirements 为真时每个模块附带活跃需求点（id / code / title / changeTag，供测试用例等插件按需求侧真实结构整棵展示）。
+    descriptionEn: List imported requirement documents in the current project, optionally filtered by projectVersionId; with withRequirements each module also carries its live requirement points (id / code / title / changeTag) so consumers such as Test Cases can render the requirement-side structure in full.
+    action: documents/list
+    permission: project.view
+    scope: project
+    inputSchema:
+      type: object
+      properties:
+        projectVersionId:
+          type: string
+          description: 可选项目版本 ID
+        withRequirements:
+          type: boolean
+          description: 模块附带活跃需求点（id / code / title / changeTag）
+    outputSchema:
+      type: object
+      required:
+        - ok
+        - items
+        - total
+      properties:
+        ok:
+          type: boolean
+        items:
+          type: array
+        total:
+          type: integer
+  - name: documents.outline@1
+    kind: data
+    mode: read
+    title: 获取需求文档目录
+    titleEn: Get Document Outline
+    description: 返回指定需求文档的章节目录（最多 200 节）与已拆分模块列表。
+    descriptionEn: Return structured section outline (up to 200 sections) and split modules of a requirement document.
+    action: documents/outline
+    permission: project.view
+    scope: project
+    inputSchema:
+      type: object
+      required:
+        - documentId
+      properties:
+        documentId:
+          type: string
+          description: 需求文档 ID
+        versionId:
+          type: string
+          description: 可选文档版本 ID，留空取最新版本
+    outputSchema:
+      type: object
+      required:
+        - ok
+        - documentId
+        - documentName
+        - sections
+        - modules
+      properties:
+        ok:
+          type: boolean
+        documentId:
+          type: string
+        documentName:
+          type: string
+        docType:
+          type: string
+        currentVersion:
+          type: string
+        totalChars:
+          type: integer
+        totalLines:
+          type: integer
+        modules:
+          type: array
+        sections:
+          type: array
+  - name: documents.read_section@1
+    kind: data
+    mode: read
+    title: 读取需求文档章节原文
+    titleEn: Read Document Section
+    description: 按章节 ID、标题或行号读取文档指定段落原文（字符数 500–14000，支持返回 nextLineStart 续读）。
+    descriptionEn: Read a section or line range from a requirement document (500-14000 chars, with truncated and nextLineStart pagination).
+    action: documents/read-section
+    permission: project.view
+    scope: project
+    inputSchema:
+      type: object
+      required:
+        - documentId
+      properties:
+        documentId:
+          type: string
+          description: 需求文档 ID
+        versionId:
+          type: string
+          description: 可选文档版本 ID
+        sectionId:
+          type: string
+          description: 目录中的章节 ID
+        sectionTitle:
+          type: string
+          description: 章节标题（精确或子串匹配）
+        lineStart:
+          type: integer
+          minimum: 1
+        lineEnd:
+          type: integer
+          minimum: 1
+        maxChars:
+          type: integer
+          minimum: 500
+          maximum: 14000
+          default: 8000
+    outputSchema:
+      type: object
+      required:
+        - ok
+        - documentId
+        - sectionTitle
+        - lineStart
+        - lineEnd
+        - totalLines
+        - truncated
+        - content
+      properties:
+        ok:
+          type: boolean
+        documentId:
+          type: string
+        documentName:
+          type: string
+        sectionId:
+          type: string
+        sectionTitle:
+          type: string
+        lineStart:
+          type: integer
+        lineEnd:
+          type: integer
+        totalLines:
+          type: integer
+        truncated:
+          type: boolean
+        nextLineStart:
+          type:
+            - integer
+            - "null"
+        content:
+          type: string
+  - name: requirements.list@1
+    kind: data
+    mode: read
+    title: 分页查询需求条目
+    titleEn: List Requirements
+    description: 按项目版本、文档、模块、优先级、评审状态、变更标签与关键词分页查询需求条目（默认每页 10 条）；传 ids 则按需求 ID 批量取（每批最多 100 个，等价于批量 get，一页取完请同时给 pageSize）。
+    descriptionEn: Paginated list of requirements filtered by version, document, module, priority, review status, change tag, and keyword (default pageSize 10); pass ids to fetch specific requirements in batches of up to 100 (a batched get — set pageSize to match to get them in one page).
+    action: requirements/list
+    permission: project.view
+    scope: project
+    inputSchema:
+      type: object
+      properties:
+        ids:
+          type: array
+          description: 按需求 ID 批量取（1–100 个，去重）。与其它筛选条件取交集；不叠加归档可见性，已归档的行照常返回，看行上的 archived。要一页取完请同时给 pageSize。
+          items:
+            type: string
+            minLength: 1
+            maxLength: 128
+        projectVersionId:
+          type: string
+        documentId:
+          type: string
+        moduleId:
+          type: string
+        priority:
+          type: string
+          enum:
+            - P0
+            - P1
+            - P2
+        reviewStatus:
+          type: string
+          enum:
+            - pending
+            - approved
+            - needs_improvement
+        changeTag:
+          type: string
+        keyword:
+          type: string
+        archived:
+          type: boolean
+          default: false
+        page:
+          type: integer
+          minimum: 1
+          default: 1
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 10
+        sortBy:
+          type: string
+          description: 排序列（白名单：code / title / module / priority / owner / updated / docver / ver）
+        sortDir:
+          type: string
+          enum:
+            - asc
+            - desc
+          description: 排序方向（asc / desc）
+    outputSchema:
+      type: object
+      required:
+        - ok
+        - items
+        - total
+        - page
+        - pageSize
+      properties:
+        ok:
+          type: boolean
+        items:
+          type: array
+        total:
+          type: integer
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        stats:
+          type: object
+  - name: requirements.get@1
+    kind: data
+    mode: read
+    title: 获取需求详情
+    titleEn: Get Requirement Detail
+    description: 按需求 ID（id）或需求编号（code，如 REQ-2026-0001）获取完整需求描述、验收标准与评审记录；id 与 code 至少提供其一。
+    descriptionEn: Fetch full requirement detail, acceptance criteria, and review records by id or code (at least one required).
+    action: requirements/get
+    permission: project.view
+    scope: project
+    inputSchema:
+      type: object
+      anyOf:
+        - required:
+            - id
+        - required:
+            - code
+      properties:
+        id:
+          type: string
+          description: 需求 ID
+        code:
+          type: string
+          description: 需求编号，如 REQ-2026-0001
+    outputSchema:
+      type: object
+      required:
+        - ok
+        - requirement
+      properties:
+        ok:
+          type: boolean
+        requirement:
+          type: object
+  - name: requirements.source_text@1
+    kind: data
+    mode: read
+    title: 批量读取需求原文摘录
+    titleEn: Read Requirement Source Excerpts
+    description: 按需求 ID（1–50 个）批量返回每条需求在来源文档中的原文摘录（章节标题、行范围、是否截断与原文内容，单条默认 3000 字、上限 6000 字）；手工创建、已无文档或定位不到来源章节的需求列在 missing。供测试用例等插件在生成时补充文档上下文，一次调用代替逐条读章节。
+    descriptionEn: Return, for 1-50 requirement ids, the original document excerpt behind each requirement (section title, line range, truncated flag, content; default 3000 and max 6000 chars per requirement). Requirements that are manual, have no document, or whose source section cannot be located are listed in missing. Lets plugins such as Test Cases add document context in one batched call instead of reading sections one by one.
+    action: requirements/source-text
+    permission: project.view
+    scope: project
+    inputSchema:
+      type: object
+      required:
+        - requirementIds
+      properties:
+        requirementIds:
+          type: array
+          description: 需求 ID 列表（1–50 个，重复的只算一次）
+          items:
+            type: string
+            minLength: 1
+            maxLength: 128
+        maxCharsPerRequirement:
+          type: integer
+          minimum: 300
+          maximum: 6000
+          default: 3000
+          description: 每条需求返回的最大字符数
+    outputSchema:
+      type: object
+      required:
+        - ok
+        - items
+        - missing
+      properties:
+        ok:
+          type: boolean
+        items:
+          type: array
+          description: 成功定位到来源原文的需求摘录
+          items:
+            type: object
+            required:
+              - requirementId
+              - documentId
+              - documentName
+              - documentVersion
+              - sectionTitle
+              - lineStart
+              - lineEnd
+              - truncated
+              - content
+            properties:
+              requirementId:
+                type: string
+              documentId:
+                type: string
+              documentName:
+                type: string
+              documentVersion:
+                type: string
+              sectionTitle:
+                type: string
+              lineStart:
+                type: integer
+              lineEnd:
+                type: integer
+              truncated:
+                type: boolean
+              content:
+                type: string
+        missing:
+          type: array
+          description: 无来源原文的需求 ID（手工创建 / 无文档 / 定位失败 / 不属于本项目）
+          items:
+            type: string
+  - name: requirements.coords@1
+    kind: data
+    mode: read
+    title: 批量查询需求坐标
+    titleEn: Batch Requirement Coordinates
+    description: 按需求 ID（1–200 个）批量返回每条需求所属的文档与模块（id 与名称）、归档状态与修订标记（changeTag）；手工需求没有文档 / 模块，未知或不属于本项目的 ID 列在 missing。供测试用例等插件按「文档 → 模块 → 需求」展示关联需求并显示新增 / 修改标签。
+    descriptionEn: Return, for 1-200 requirement ids, the document and module each requirement belongs to (ids and names), its archived flag and revision tag (changeTag). Manual requirements carry no document / module; unknown ids and ids of another project are listed in missing. Lets plugins such as Test Cases show linked requirements as document -> module -> requirement with their new / modified tags.
+    action: requirements/coords
+    permission: project.view
+    scope: project
+    inputSchema:
+      type: object
+      required:
+        - requirementIds
+      properties:
+        requirementIds:
+          type: array
+          description: 需求 ID 列表（1–200 个，重复的只算一次）
+          items:
+            type: string
+            minLength: 1
+            maxLength: 128
+    outputSchema:
+      type: object
+      required:
+        - ok
+        - items
+        - missing
+      properties:
+        ok:
+          type: boolean
+        items:
+          type: array
+          description: 查询到的需求坐标（按请求顺序）
+          items:
+            type: object
+            required:
+              - id
+              - code
+              - title
+              - documentId
+              - documentName
+              - moduleId
+              - moduleName
+              - archived
+            properties:
+              id:
+                type: string
+              code:
+                type: string
+              title:
+                type: string
+              documentId:
+                type: string
+              documentName:
+                type: string
+              moduleId:
+                type: string
+              moduleName:
+                type: string
+              archived:
+                type: boolean
+              changeTag:
+                type: string
+                description: 需求修订标记（new / modified / deleted / 空串），测试用例左侧树据此显示「新增 / 修改」标签并隐藏已删除需求
+        missing:
+          type: array
+          description: 不存在或不属于本项目的需求 ID
+          items:
+            type: string
+  - name: requirements.acknowledge_changes@1
+    kind: action
+    mode: write
+    title: 确认需求变更（清除修订标记）
+    titleEn: Acknowledge Requirement Changes
+    description: 按需求 ID（1–200 个）批量清除 new / modified 修订标记（changeTag 置空）：消费方为其（重新）生成过用例后调用，变更标记即「待处理」提示，已处理的停止提示。deleted 标记与归档行不受影响，未知或不属于本项目的 ID 列在 missing。
+    descriptionEn: Clear the new / modified revision tags (changeTag) of 1-200 requirement ids in one batch, called after a consumer has (re)generated cases for them — the mark is a to-handle hint and handled ones stop pointing at stale work. deleted marks and archived rows stay; unknown ids and ids of another project are listed in missing.
+    action: requirements/ack-changes
+    permission: plugin.data.write
+    scope: project
+    inputSchema:
+      type: object
+      required:
+        - requirementIds
+      properties:
+        requirementIds:
+          type: array
+          description: 需求 ID 列表（1–200 个，重复的只算一次）
+          items:
+            type: string
+            minLength: 1
+            maxLength: 128
+    outputSchema:
+      type: object
+      required:
+        - ok
+        - cleared
+        - missing
+      properties:
+        ok:
+          type: boolean
+        cleared:
+          type: integer
+          description: 清除标记的需求条数
+        missing:
+          type: array
+          description: 不存在或不属于本项目的需求 ID
+          items:
+            type: string
+  - name: requirements.create@1
+    kind: action
+    mode: write
+    title: 创建需求条目
+    titleEn: Create Requirement
+    description: 在当前项目下新建一条需求条目（受控写操作，需 plugin.data.write 权限并记审计日志）。
+    descriptionEn: Create a new requirement item in the current project (controlled write operation requiring plugin.data.write and audited).
+    action: requirements/create
+    permission: plugin.data.write
+    scope: project
+    inputSchema:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        priority:
+          type: string
+          enum:
+            - P0
+            - P1
+            - P2
+          default: P1
+        owner:
+          type: string
+        documentId:
+          type: string
+        moduleId:
+          type: string
+        projectVersionId:
+          type: string
+        projectVersionName:
+          type: string
+        sourceRef:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        acceptanceCriteria:
+          type: array
+          items:
+            type: string
+    outputSchema:
+      type: object
+      required:
+        - ok
+        - requirement
+      properties:
+        ok:
+          type: boolean
+        requirement:
+          type: object
+compatibility:
+  kernel: ">=3.0 <4"
+  protocol: wharttest.rpc/1
+  sdk: "^2.0"

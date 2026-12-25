@@ -1,0 +1,38 @@
+manifestVersion: 1
+id: com.partner.quality-board
+name: 质量趨勢看板（T2 Iframe）
+version: 0.9.2
+apiVersion: "1.x"
+kind: ui
+tier: T2
+distribution: source
+source:
+  repo: https://github.com/partner/quality-board
+  ref: v0.9.2
+  lockfile: pnpm-lock.yaml
+  build: vite
+  license: MIT
+  checksum: sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+permissions:
+  - dashboard.view
+capabilities:
+  - event:subscribe:execution.finished@1
+license:
+  free: true
+  editions:
+    - community
+data:
+  class: none
+client:
+  runtime: iframe
+  entry: https://plugin-quality.example.com/index.html
+  sdk: "^2.0"
+  # External http(s) T2 entries share the opaque "null" sandbox origin and do not receive host RPC.
+  apiAllowlist: []
+  slots:
+    - slot: dashboard.card
+      id: quality-board.card
+      label: 质量趋势看板
+      order: 50
+      permission: dashboard.view
+      contract: dashboard.card@1

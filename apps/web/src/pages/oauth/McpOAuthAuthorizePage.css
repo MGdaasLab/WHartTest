@@ -1,0 +1,425 @@
+/* 平台 MCP OAuth 2.1 浏览器授权确认页（独立居中卡片，零硬编码色值）。 */
+
+.mcp-auth-shell {
+  min-block-size: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: var(--bg);
+  color: var(--text-1);
+  box-sizing: border-box;
+}
+
+.mcp-auth-card {
+  inline-size: 100%;
+  max-inline-size: 720px;
+  padding: 24px;
+  border: 1px solid var(--apple-card-border-outer, var(--border));
+  border-radius: var(--radius-sm);
+  background: var(--apple-card-bg-solid, var(--surface));
+  box-shadow: var(--shadow-pop);
+}
+
+.mcp-auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block-end: 16px;
+}
+
+.mcp-auth-logo {
+  inline-size: 28px;
+  block-size: 28px;
+  flex: 0 0 auto;
+}
+
+.mcp-auth-brand-name {
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.mcp-auth-title {
+  margin: 0;
+  color: var(--text-1);
+  font-size: var(--fs-lg);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+.mcp-auth-sub {
+  margin: 6px 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+.mcp-auth-client-name {
+  color: var(--text-1);
+  font-weight: 500;
+}
+
+.mcp-auth-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block-start: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.mcp-auth-account-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-inline-size: 0;
+}
+
+.mcp-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-block-start: 18px;
+}
+
+.mcp-auth-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mcp-auth-legend {
+  margin-block-end: 8px;
+  padding: 0;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.mcp-auth-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mcp-auth-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.mcp-auth-option:hover:not(:has(input:disabled)) {
+  border-color: var(--border);
+  background: var(--surface-soft);
+}
+
+.mcp-auth-option:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft-2);
+}
+
+/* 键盘焦点：卡片级品牌软环（原生 radio 本体另有全局焦点环） */
+.mcp-auth-option:has(input:focus-visible) {
+  outline: none;
+  border-color: var(--accent-border);
+  box-shadow: var(--focus-ring);
+}
+
+/* 提交中（input disabled）：整卡降级，不响应悬停 */
+.mcp-auth-option:has(input:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mcp-auth-option:active:not(:has(input:disabled)) {
+  transform: translateY(0.5px);
+}
+
+.mcp-auth-option input[type='radio'] {
+  flex: 0 0 auto;
+  margin: 2px 0 0;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+.mcp-auth-option:has(input:disabled) input[type='radio'],
+.mcp-auth-option:has(input:disabled) .mcp-auth-option-label {
+  cursor: not-allowed;
+}
+
+.mcp-auth-option-label {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+}
+
+.mcp-auth-option-title {
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.mcp-auth-option-desc {
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+
+.mcp-auth-tools-hint {
+  margin: 0 0 8px;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+
+.mcp-auth-tools-batch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-block-end: 8px;
+}
+
+.mcp-auth-tools-batch-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.mcp-auth-tools-batch-count {
+  color: var(--text-4);
+  font-family: var(--font-mono);
+  font-weight: 400;
+}
+
+.mcp-auth-tools-batch-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mcp-auth-module-list {
+  display: flex;
+  flex-direction: column;
+  max-block-size: 190px;
+  overflow-y: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.mcp-auth-module {
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.mcp-auth-module:last-child {
+  border-bottom: 0;
+}
+
+.mcp-auth-module-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--surface-muted);
+}
+
+.mcp-auth-module-toggle.ant-btn {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-inline-size: 0;
+  block-size: auto;
+  padding: 0;
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  text-align: left;
+}
+
+.mcp-auth-module-toggle .mcp-chevron {
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+  color: var(--text-4);
+  transition: transform 0.16s ease;
+}
+
+.mcp-auth-module-toggle .mcp-chevron.is-open {
+  transform: rotate(90deg);
+}
+
+.mcp-auth-tool-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 2px 10px 6px 32px;
+}
+
+.mcp-auth-tool-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+  cursor: pointer;
+}
+
+.mcp-auth-tool-row:has(input:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mcp-auth-tool-name {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+.mcp-auth-tool-mode {
+  flex: none;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+}
+
+.mcp-auth-module-row:hover {
+  background: var(--surface-soft);
+}
+
+.mcp-auth-module-name {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+}
+
+.mcp-auth-module-count {
+  flex: none;
+  color: var(--text-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+.mcp-auth-ttl-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mcp-auth-ttl-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-block-size: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-1);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.mcp-auth-ttl-pill:hover:not(:has(input:disabled)) {
+  border-color: var(--border);
+  background: var(--surface-soft);
+}
+
+.mcp-auth-ttl-pill:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft-2);
+  color: var(--accent-ink);
+}
+
+.mcp-auth-ttl-pill:has(input:focus-visible) {
+  outline: none;
+  border-color: var(--accent-border);
+  box-shadow: var(--focus-ring);
+}
+
+.mcp-auth-ttl-pill:has(input:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.mcp-auth-ttl-pill:active:not(:has(input:disabled)) {
+  transform: translateY(0.5px);
+}
+
+.mcp-auth-ttl-pill input[type='radio'] {
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+.mcp-auth-ttl-pill:has(input:disabled) input[type='radio'] {
+  cursor: not-allowed;
+}
+
+.mcp-auth-redirect {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.mcp-auth-redirect code {
+  color: var(--text-2);
+  font-family: var(--font-mono);
+}
+
+.mcp-auth-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-block-start: 4px;
+}
+
+.mcp-auth-state {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-block-start: 14px;
+}
+
+@media (max-width: 480px) {
+  .mcp-auth-ttl-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mcp-auth-option,
+  .mcp-auth-ttl-pill {
+    transition: none;
+  }
+}

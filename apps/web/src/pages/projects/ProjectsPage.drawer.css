@@ -1,0 +1,678 @@
+/* 项目新建 / 编辑弹框与项目层配置页共用的分栏表单样式（AppDialog + theme.css token，零硬编码明暗色值）。 */
+
+.prj-dialog-form {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.prj-dialog-tabs.ant-segmented {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin-block-end: 14px;
+}
+
+/* 分段内容由 ProjectDialog 自己按 activeKey 渲染；窄屏换行，不出现横向滚动。 */
+.prj-dialog-tabs .ant-segmented-group {
+  flex-wrap: wrap;
+}
+
+.prj-drawer-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin-inline: -6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.prj-drawer-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/* WHTEST-1320: 编辑弹窗按视口限高，内容区（含指定模型列表等服务商分组树）内部滚动，
+   不再因内容过长撑出视口而无法下滑。 */
+.prj-dialog.ant-modal.app-dialog {
+  max-height: calc(100dvh - 48px);
+}
+
+.prj-dialog .prj-dialog-form {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.prj-dialog-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  /* padding: 14px; */
+  /* border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--bg); */
+}
+
+.prj-pane-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.prj-section-card.ant-card > .ant-card-body {
+  display: contents;
+}
+
+.prj-section-card {
+  padding: 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.prj-drawer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: 0 0 auto;
+  padding: 14px 22px;
+  border-block-start: 1px solid var(--border-soft);
+  background: var(--surface);
+}
+
+.prj-drawer-foot .btn {
+  min-block-size: 34px;
+  padding: 0 16px;
+  font-size: 12.5px;
+}
+
+.prj-drawer-foot-note {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  color: var(--text-4);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+/* AppDialog 页脚内的项目表单操作条。 */
+.prj-dialog-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.prj-dialog-foot .btn {
+  min-block-size: 34px;
+  padding: 0 16px;
+  font-size: 12.5px;
+}
+
+.prj-dialog-foot-note {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  color: var(--text-4);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+/* ---- 项目表单统一控件质感 ---- */
+.prj-dialog .input,
+.prj-dialog .select {
+  min-block-size: 36px;
+  border-radius: var(--radius-xs);
+}
+
+.prj-dialog .textarea {
+  min-block-size: 88px;
+  padding: 9px 12px;
+  border-radius: var(--radius-xs);
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.prj-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-block-end: 18px;
+}
+
+.prj-field:last-child {
+  margin-block-end: 0;
+}
+
+fieldset.prj-field {
+  border: 0;
+  padding: 0;
+  margin: 0 0 18px;
+  min-inline-size: 0;
+}
+
+fieldset.prj-field:last-child {
+  margin-block-end: 0;
+}
+
+fieldset.prj-field > legend {
+  padding: 0;
+  margin-block-end: 8px;
+}
+
+.prj-field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+}
+
+.prj-field-hint {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.prj-field-hint--spaced {
+  margin: 8px 0 0;
+}
+
+/* 状态单选卡片：保留原生 radio 语义，通过 :has(input:checked) 呈现清晰选中态 */
+.prj-status-radios {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.prj-radio-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-muted);
+  color: var(--text-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 0.14s ease,
+    background-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.prj-radio-label:hover {
+  border-color: var(--input-border);
+  background: var(--surface-hover);
+  color: var(--text-1);
+}
+
+.prj-radio-label:has(input:checked) {
+  border-color: rgba(var(--accent-rgb), 0.42);
+  background: var(--accent-soft-2);
+  color: var(--text-1);
+  font-weight: 500;
+}
+
+.prj-radio-label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.prj-radio-label:has(input:disabled) {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.prj-radio-label input[type='radio'] {
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* 只读状态（没有 project.archive）：沿用状态卡片的圆点与文案，但不可点、不响应悬停 */
+.prj-radio-label--static,
+.prj-radio-label--static:hover {
+  border-color: var(--border);
+  background: var(--surface-muted);
+  color: var(--text-1);
+  font-weight: 500;
+  cursor: default;
+}
+
+.prj-status-dot {
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.prj-status-dot--active {
+  background: var(--success);
+}
+
+.prj-status-dot--archived {
+  background: var(--text-4);
+}
+
+.prj-drawer-error,
+.prj-dialog-error {
+  margin-block-start: 14px;
+  font-size: 12px;
+}
+
+/* ---- 成员管理分栏 ---- */
+.prj-members-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-block-end: 12px;
+}
+
+.prj-members-count {
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.prj-members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.prj-member-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  background: var(--surface-muted);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.prj-member-row:hover {
+  border-color: var(--border);
+}
+
+.prj-member-name {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prj-member-role-select {
+  inline-size: 96px;
+  flex: 0 0 auto;
+}
+
+.prj-member-role-select .select {
+  min-block-size: 30px;
+  block-size: 30px;
+  font-size: 11.5px;
+}
+
+.prj-member-add-card {
+  padding: 14px 16px;
+}
+
+.prj-member-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 104px auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.prj-member-add .input,
+.prj-member-add .select,
+.prj-member-add .btn {
+  min-block-size: 36px;
+  block-size: 36px;
+}
+
+.prj-empty-box {
+  padding: 22px 16px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background: var(--surface-muted);
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ---- 精细化策略区块 ---- */
+.prj-policy-block {
+  margin: 0;
+}
+
+.prj-policy-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block-end: 12px;
+}
+
+.prj-policy-head:last-child {
+  margin-block-end: 0;
+}
+
+.prj-policy-head--compact {
+  margin-block-end: 8px;
+}
+
+.prj-policy-title {
+  margin: 0;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.prj-policy-note {
+  margin: 0 0 12px;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+.prj-subtoolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-end: 10px;
+}
+
+.prj-subtoolbar--compact {
+  margin-block-start: 10px;
+  margin-block-end: 0;
+}
+
+/* 出网白名单：提示文案紧贴输入行时，聚焦环（3px）会压住上一行文字，留出呼吸空间。 */
+.prj-subtoolbar--outbound {
+  margin-block-start: 10px;
+}
+
+.prj-subtoolbar .input {
+  flex: 1 1 180px;
+  min-block-size: 32px;
+  block-size: 32px;
+  font-size: 12px;
+}
+
+.prj-subtoolbar-actions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+  gap: 4px;
+}
+
+.prj-subtoolbar-actions .btn,
+.prj-member-row .btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.prj-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cwbmd-card{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.prj-rule-card.ant-card > .ant-card-body {
+  display: contents;
+}
+
+.prj-rule-card {
+  padding: 11px 13px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.prj-rule-card:has(.prj-rule-check input:checked) {
+  border-color: rgba(var(--accent-rgb), 0.34);
+  background: var(--accent-soft-2);
+}
+
+/* 保持左侧标题描述与右侧 segmented 模式切换同行垂直居中，避免长描述把切换器挤落到下一行。 */
+.prj-rule-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 12px;
+}
+
+.prj-rule-card-head > .prj-segmented.ant-segmented {
+  flex: 0 0 auto;
+  align-self: center;
+}
+
+.prj-rule-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  cursor: pointer;
+}
+
+.prj-rule-check input[type='checkbox'] {
+  margin: 0;
+  accent-color: var(--accent);
+  flex: 0 0 auto;
+}
+
+.prj-rule-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-inline-size: 0;
+}
+
+.prj-rule-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.prj-rule-sub {
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* 插件管理子页的规则行副行单行省略：插件 ID 在前始终可见，长描述超宽以 … 截断（描述 span 带 title 悬浮看全量）；其余 pane 共用的 prj-rule-sub 保持折行不变。 */
+.prj-plugin-list .prj-rule-sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.prj-mono {
+  font-family: var(--font-mono);
+}
+
+.prj-tool-sublist {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px 10px;
+  margin-block-start: 10px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid var(--border-soft);
+}
+
+.prj-tool-subitem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+  color: var(--text-2);
+  font-size: 11.5px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.prj-tool-subitem input[type='checkbox'] {
+  margin: 0;
+  accent-color: var(--accent);
+  flex: 0 0 auto;
+}
+
+.prj-tool-subname {
+  min-inline-size: 0;
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.prj-platform-section {
+  margin-block-start: 14px;
+  padding: 12px 13px;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  background: var(--surface-muted);
+}
+
+.prj-options-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-block-end: 12px;
+  font-size: 12px;
+}
+
+.prj-policy-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.prj-custom-model-card.is-disabled {
+  opacity: 0.72;
+}
+
+.prj-custom-model-head {
+  align-items: center;
+  gap: 12px;
+}
+
+.prj-custom-model-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.prj-switch.ant-switch {
+  margin-inline-end: 4px;
+}
+
+.prj-switch.ant-switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.prj-btn-danger-text:hover:not(:disabled) {
+  color: var(--danger);
+}
+
+.prj-custom-model-status {
+  margin-block-start: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.prj-custom-model-status.is-ok {
+  background: var(--surface-soft);
+  color: var(--text-2);
+}
+
+.prj-custom-model-status.is-error {
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+  color: var(--danger);
+}
+
+.prj-delete-confirm-desc {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.prj-delete-confirm-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prj-switch-track,
+  .prj-switch-track::after {
+    transition: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .prj-status-radios,
+  .prj-member-add {
+    grid-template-columns: 1fr;
+  }
+  .prj-rule-card-head {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 720px) {
+  .prj-dialog-foot {
+    flex-wrap: wrap;
+  }
+
+  .prj-dialog-foot-note {
+    flex-basis: 100%;
+  }
+
+  .prj-dialog-foot .btn {
+    flex: 1 1 auto;
+  }
+}

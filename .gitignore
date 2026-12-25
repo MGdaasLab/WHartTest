@@ -1,0 +1,55 @@
+.venv/
+.python-version
+mise.toml
+__pycache__/
+*.py[cod]
+.pytest_cache/
+pytest-of-*/
+.ruff_cache/
+.mypy_cache/
+dist/
+# wharttest-node 全平台预编译产物入库（测试人员直接下载，无需本地编译）
+!apps/node/dist/
+# 插件前端 dist 不入库：由镜像构建时在 web 阶段生成（见 Dockerfile），本地构建产物只留在工作区
+# 本地 make build 单机产物不入库（全平台预编译产物仍入库，见上）
+apps/node/dist/wharttest-node
+build/
+*.egg-info/
+node_modules/
+*.tsbuildinfo
+.server.log
+.web-dev.log
+.server.out.log
+.web-dev.out.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+data/
+shots/
+
+# 本地启动配置（不入库）
+run-local.cmd
+.env
+.env.*
+!.env.example
+.claude/
+.guardian-meta.md
+
+# 绿盾透明加密产生的影子副本（不入库）
+*.ldenc
+
+# 本地临时 / 历史工具产物（不入库）
+.history
+.tmp
+tmp-*
+*.codex-backup
+.history/
+
+# 插件 worker 未拿到 WHARTTEST_PLUGIN_DATA_DIR 时的相对路径数据目录（不入库）
+.requirements_data/
+.api_testing_data/
+.ui-automation-data/
+
+# 部署清单与部署脚本（不随源码入库）
+deploy/

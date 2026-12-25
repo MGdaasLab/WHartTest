@@ -1,0 +1,373 @@
+.project-config-page.envs-page .envs-panel {
+  margin-top: 14px;
+  overflow: hidden;
+}
+
+.project-config-page .envs-global {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 0;
+  padding: 16px 18px;
+}
+
+.project-config-page .envs-global-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.project-config-page .envs-global-title {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: var(--lh-md);
+}
+
+.project-config-page .envs-global-hint {
+  margin: 4px 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-xs);
+}
+
+.project-config-page .envs-global-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.project-config-page .envs-table {
+  min-width: 0;
+}
+
+.project-config-page .envs-col-name {
+  min-width: 170px;
+}
+
+.project-config-page .envs-col-url {
+  max-width: 0;
+  width: 100%;
+}
+
+.project-config-page .envs-col-actions {
+  width: 1px;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.project-config-page .envs-table th.envs-col-actions {
+  text-align: center;
+}
+
+.project-config-page .envs-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.project-config-page .envs-name-text {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-config-page .envs-url {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Base URL 右侧的出网白名单提示图标（配置时判定，见 PROJECT-CONFIG §15） */
+.project-config-page .envs-url-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.project-config-page .envs-url {
+  flex: 1 1 auto;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-config-page .envs-url-warn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 16px;
+  block-size: 16px;
+  border-radius: var(--radius-sm);
+  color: var(--warning);
+  cursor: help;
+}
+
+.project-config-page .envs-url-warn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.envs-url-warn-tooltip div + div {
+  margin-top: 4px;
+}
+/* 弹窗里的出网提示：callout 默认是横排 flex，这里改回竖排让引导句在上、逐条提示在下 */
+.envs-dialog .envs-warn {
+  display: block;
+}
+
+.envs-dialog .envs-warn-lines p {
+  margin: 4px 0 0;
+}
+
+.project-config-page .envs-db-cell {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.project-config-page .envs-muted,
+.envs-dialog .envs-muted {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+}
+
+.project-config-page .envs-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.project-config-page .envs-danger {
+  color: var(--danger);
+}
+
+.project-config-page .envs-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.project-config-page .envs-skeleton-row {
+  height: 42px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-soft);
+  animation: envs-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes envs-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* ---------- 弹窗表单 ----------
+   AppDialog（antd Modal）是 portal 渲染，弹窗内容不在 .project-config-page 之内；
+   弹窗内的排版一律挂在面板类 .envs-dialog 下（AppDialog className 透传到 Modal 面板）。 */
+
+/* 模块字阶与页面侧保持一致（shared.css 的覆盖作用于 .project-config-page，portal 里要单独带一份） */
+.envs-dialog {
+  --fs-xs: 13px;
+  --fs-sm: 14px;
+}
+
+/* 名称 / Base URL 两列 */
+.envs-dialog .envs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 14px;
+}
+
+/* 复选框行（antd Checkbox 自带文案，不再自绘 label） */
+.envs-dialog .envs-check-row {
+  margin-bottom: 14px;
+}
+
+/* 区块：变量 / 请求头 / 函数 / 数据库 */
+.envs-dialog .envs-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.envs-dialog .envs-section-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* 数据库区块的开关在区头右侧：标题基线对齐，开关垂直居中不被基线拉低 */
+.envs-dialog .envs-section-head .ant-switch {
+  margin-left: auto;
+  align-self: center;
+}
+
+.envs-dialog .envs-section-head h3 {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: var(--lh-sm);
+}
+
+.envs-dialog .envs-section-head span {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-xs);
+}
+
+/* 键值行编辑器 */
+.envs-dialog .envs-kv {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.envs-dialog .envs-kv-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 28px;
+  gap: 8px;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+}
+
+.envs-dialog .envs-kv-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 28px;
+  gap: 8px;
+  align-items: center;
+}
+
+/* 测试账号行：账号 / 密码 / 角色 三列 */
+.envs-dialog .envs-accounts-head,
+.envs-dialog .envs-accounts-row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 0.9fr) 28px;
+}
+
+.envs-dialog .envs-functions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.envs-dialog .envs-function {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+}
+
+.envs-dialog .envs-function-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 28px;
+  gap: 8px;
+  align-items: center;
+}
+
+.envs-dialog .envs-code {
+  min-height: 96px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+/* 数据库连接字段：目标一行（类型 / 主机 / 端口），库名与 Schema 一行，凭证整行，末行是测试连接。
+   行距走 antd Form.Item 的 itemMarginBottom。 */
+.envs-dialog .envs-db-grid {
+  display: flex;
+  flex-direction: column;
+}
+
+.envs-dialog .envs-db-row {
+  display: grid;
+  column-gap: 14px;
+}
+
+.envs-dialog .envs-db-row--target {
+  grid-template-columns: 132px minmax(0, 1fr) 112px;
+}
+
+.envs-dialog .envs-db-row--name {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* 测试连接：按钮 + 行内结论；结论只对当时的配置有效，改动字段即作废（dialogs 里清 state）。 */
+.envs-dialog .envs-db-test {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.envs-dialog .envs-db-test-result {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-xs);
+}
+
+.envs-dialog .envs-db-test-ok {
+  color: var(--success);
+}
+
+.envs-dialog .envs-db-test-fail {
+  color: var(--danger);
+}
+
+.envs-dialog .envs-db-test-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.envs-dialog .envs-db-test-detail {
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  overflow-wrap: anywhere;
+}
+
+/* 窄屏收成单列：连接目标与库名两行各占整行，不再挤三列。 */
+@media (max-width: 640px) {
+  .envs-dialog .envs-db-row--target,
+  .envs-dialog .envs-db-row--name {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 弹窗底部错误提示 */
+.envs-dialog .envs-alert {
+  margin-top: 12px;
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 1180px) {
+  .project-config-page .envs-col-url {
+    max-width: 260px;
+  }
+}
+
+@media (max-width: 1024px) {
+  /* 隐藏函数与测试账号两个数量列（第 5 / 6 列），保住窄屏不横向滚动 */
+  .project-config-page .envs-table th:nth-child(5),
+  .project-config-page .envs-table td:nth-child(5),
+  .project-config-page .envs-table th:nth-child(6),
+  .project-config-page .envs-table td:nth-child(6) {
+    display: none;
+  }
+}

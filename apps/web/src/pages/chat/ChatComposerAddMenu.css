@@ -1,0 +1,164 @@
+/* 对话输入区左下方「+」菜单（完整对话页 + 快捷对话抽屉共用），全部使用 _theme.scss 语义 Token。 */
+
+.chat-add-menu-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+/* 保持 antd Upload 挂载在菜单外部，但不占视觉空间 */
+.chat-add-menu-upload-host {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.chat-add-menu-trigger[aria-expanded='true'] {
+  background: var(--surface-soft);
+  color: var(--text-1);
+}
+
+.chat-add-menu-trigger.is-builder-active {
+  color: var(--accent);
+}
+
+.chat-add-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: calc(100vw - 32px);
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  animation: chat-add-menu-in 120ms ease-out;
+}
+
+.chat-add-menu-head {
+  padding: 6px 12px 4px;
+  color: var(--text-5);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: var(--lh-xs);
+}
+
+.chat-add-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ant-btn.chat-add-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  height: auto;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: var(--lh-md);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ant-btn.chat-add-menu-item:hover:not(:disabled),
+.ant-btn.chat-add-menu-item:focus-visible {
+  border-color: transparent !important;
+  background: var(--surface-hover) !important;
+  color: var(--text-1) !important;
+  outline: none;
+}
+
+.ant-btn.chat-add-menu-item:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.ant-btn.chat-add-menu-item.is-selected {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.ant-btn.chat-add-menu-item.is-selected:hover:not(:disabled),
+.ant-btn.chat-add-menu-item.is-selected:focus-visible {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+}
+
+.chat-add-menu-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  color: var(--text-2);
+}
+
+.ant-btn.chat-add-menu-item.is-selected .chat-add-menu-item-icon {
+  color: var(--accent);
+}
+
+.chat-add-menu-item-label {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.chat-add-menu-item-desc {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: var(--lh-xs);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ant-btn.chat-add-menu-item.is-selected .chat-add-menu-item-desc {
+  color: var(--accent);
+}
+
+.chat-add-menu-item-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+
+@media (forced-colors: active) {
+  .chat-add-menu-trigger:focus-visible,
+  .ant-btn.chat-add-menu-item:focus-visible {
+    outline: 2px solid ButtonText;
+    outline-offset: 2px;
+  }
+}
+
+@keyframes chat-add-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-add-menu {
+    animation: none;
+  }
+}

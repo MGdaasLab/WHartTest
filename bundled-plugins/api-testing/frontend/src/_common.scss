@@ -1,0 +1,124 @@
+/* Shared panel, tag and status primitives aligned with the host design system.
+   Colors and type scale come straight from the host semantic tokens. */
+.panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--text-2) 8%, transparent);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tag--accent {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent-ink);
+}
+
+.tag--success,
+.status--success {
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  color: var(--success-ink);
+}
+
+.tag--warning,
+.status--warning {
+  background: color-mix(in srgb, var(--warning) 10%, transparent);
+  color: var(--warning-ink);
+}
+
+.tag--danger,
+.status--danger {
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--danger);
+}
+
+.tag--purple,
+.status--purple {
+  background: color-mix(in srgb, var(--purple) 10%, transparent);
+  color: var(--purple);
+}
+
+.tag--outline {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-2);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--text-2) 8%, transparent);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.status.no-circle::before {
+  display: none;
+}
+
+.status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 15%, transparent);
+  flex: 0 0 auto;
+}
+
+.status--accent {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent-ink);
+}
+
+.status--idle {
+  background: color-mix(in srgb, var(--text-2) 8%, transparent);
+  color: var(--text-4);
+}
+
+.status--default {
+  background: color-mix(in srgb, var(--text-2) 8%, transparent);
+  color: var(--text-2);
+}
+
+.status--sm {
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--radius-xs);
+  font-size: var(--fs-sm);
+}
+
+.status--xs {
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--radius-xs);
+  font-size: var(--fs-sm);
+}
+
+/* Page-level title: the single large heading for a plugin page (AntDesign.md §4.1). */
+.page-title {
+  margin: 0;
+  color: var(--text-1);
+  font-size: var(--fs-xl);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}

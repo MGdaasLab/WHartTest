@@ -1,0 +1,575 @@
+/* =============================================================================
+   项目管理页（/app/projects）私有样式 — 3 列卡片网格布局。
+   全部颜色 / 圆角 / 语义色复用 theme.css token，零硬编码明暗色值，深色主题自动跟随。
+   ============================================================================= */
+
+.page-projects .page-sub {
+  margin-top: 4px;
+  color: var(--text-4);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 工具条：左侧分段状态筛选 + 右侧搜索框 ---- */
+.page-projects .projects-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.projects-toolbar .actions{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ---- 页头与筛选工具条吸顶冻结（ONES WHTEST-762）----
+   内容上滑时标题与筛选框冻结在顶部。theme.css 通用规则已让 .page-head sticky，但 12-04 全站视觉打磨
+   （3e1b881）移除了它的实底，滚动时卡片从标题底下透出（同概览页 WHTEST-1091）；筛选工具条则从未吸顶。
+   本页 .page 是白卡滚动容器，--main-grad 起始色在浅 / 深主题下都等于 --surface：
+   两段吸顶自带 --surface 实底即可无缝盖住滚上来的内容，静止与滚动都没有接缝。
+   页头下间距 14px 并入 padding-bottom、margin 归零（总高不变）：实底一直盖到工具条上缘，两段吸顶之间不透缝。
+   工具条吸在页头之下：top 64px = 页头 padding-top 18 + 按钮行 32 + padding-bottom 14。
+   scroll-padding-top 对齐两段吸顶实高 96px（64 + 工具条行 32），向上聚焦 / 锚点滚动时控件停在实底之下
+   （WHTEST-786 同理）；通用值是 60px 且特异性更高，这里用与概览页相同的 .app-shell 选择器压过它。 */
+.app-shell .content .page.page-projects {
+  scroll-padding-top: 96px;
+}
+
+.page-projects > .page-head {
+  padding-bottom: 14px;
+  margin-bottom: 0;
+  background: var(--surface);
+}
+
+.page-projects .projects-toolbar {
+  position: sticky;
+  top: 64px;
+  z-index: 30;
+  background: var(--surface);
+}
+
+.page-projects .projects-segmented.ant-segmented {
+  flex: 0 0 auto;
+}
+
+.page-projects .projects-seg-cnt {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-projects .projects-search {
+  position: relative;
+  width: 320px;
+  max-width: 100%;
+  flex: 0 1 320px;
+}
+
+.page-projects .projects-search-ic {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 15px;
+  height: 15px;
+  transform: translateY(-50%);
+  color: var(--text-4);
+  pointer-events: none;
+}
+
+/* ---- 视图切换（卡片 / 列表）与列表视图 ---- */
+/* 工具条三个元素：状态筛选与视图切换靠左成组，搜索框由 auto margin 推到右侧。 */
+.page-projects .projects-toolbar .projects-search {
+  margin-left: auto;
+}
+
+.page-projects .projects-view-toggle.ant-segmented {
+  flex: 0 0 auto;
+}
+
+.projects-view-toggle .ant-segmented-item-label span{
+  display: flex;
+}
+
+.page-projects .projects-list-table {
+  min-width: 0;
+}
+
+/* 排序图标紧跟字段名：antd 默认 .ant-table-column-sorters 是 space-between，
+   且 .ant-table-column-title 自带 flex: 1 会把标题撑满整列——宽列（「项目」）时
+   图标被推到列头最右侧、与标题分离。仅本页收拢：标题收缩为内容宽、排序组左对齐，
+   sorters 容器保留 antd 的 flex: auto（::after 全列头点击热区不变）。 */
+.page-projects .projects-list-table .ant-table-column-sorters {
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+.page-projects .projects-list-table .ant-table-column-sorters .ant-table-column-title {
+  flex: none;
+}
+
+/* ---- 列表视图表头吸顶（上滑冻结）：走 antd 官方 sticky（ProjectsPage.list.tsx 的
+   sticky={{ offsetHeader: 96 }}），吸顶落在 rc-table 拆出的 .ant-table-header 容器 div 上，
+   实底与 z-index 由 antd 的 .ant-table-sticky-holder 规则给出。
+   禁止改回纯 CSS 的 th { position: sticky }：antd6 / Chromium 下 sticky 表格内部元素会把
+   表头位移 top 值（未滚动即错位到数据行下方，返工 t-1266 的根因）。 ---- */
+
+/* ---- 两视图共用的分页条（固定每页 20 条，ProjectsPage.listing）：----
+   只补页级占位间距；底色、边线与总数文案的视觉规格统一在 components/pagination/Pagination.css。 */
+.page-projects .projects-pagination {
+  margin-top: 12px;
+}
+
+.page-projects .projects-list-name {
+  flex-wrap: wrap;
+}
+
+.page-projects .projects-list-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.page-projects .projects-list-owner .projects-owner-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-projects .projects-list-time {
+  color: var(--text-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.page-projects .projects-list-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ---- 3 列卡片网格 ---- */
+.page-projects .projects-grid-section {
+  min-width: 0;
+}
+
+.page-projects .projects-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.page-projects .projects-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card-bg);
+  box-shadow: var(--apple-shadow-sm);
+  /* WHTEST-757：整张卡片可点击进入项目，去掉原「进入」按钮。 */
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.page-projects .projects-card .ant-card-body{
+  padding-bottom: 0;
+}
+
+.page-projects .projects-card-head {
+  display: flex;
+  align-items: flex-start;
+  flex: 0 0 auto;
+  min-height: 40px;
+  gap: 12px;
+  margin-bottom: 4px;
+  min-width: 0;
+}
+
+.page-projects .projects-card-ic {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--btn-primary-bg);
+}
+
+.page-projects .projects-card.is-archived .projects-card-ic {
+  background: var(--surface-soft);
+  color: var(--text-4);
+}
+
+.page-projects .projects-card-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-projects .projects-card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.page-projects .projects-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+  color: var(--text-1);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.page-projects .projects-name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 项目名称链接：作为进入项目的主入口，用品牌色高亮，悬停时加深并可点击感更明确。 */
+.page-projects .projects-name-link {
+  display: block;
+  padding: 1px 5px;
+  margin: -1px -2px -1px -5px;
+  border-radius: var(--radius-xs);
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page-projects .projects-name-link:hover:not([aria-disabled='true']) {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+.page-projects .projects-name-link:active:not([aria-disabled='true']) {
+  color: var(--accent-active);
+}
+
+.page-projects .projects-name-link:focus-visible {
+  outline: none;
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.page-projects .projects-name-link[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (forced-colors: active) {
+  .page-projects .projects-name-link {
+    color: LinkText;
+    text-decoration: underline;
+    text-decoration-color: LinkText;
+  }
+}
+
+.page-projects .projects-name .tag {
+  flex: 0 0 auto;
+  height: 19px;
+  padding: 0 5px;
+  font-size: 10.5px;
+  border-radius: 4px;
+}
+
+.page-projects .projects-card-status {
+  flex: 0 0 auto;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.page-projects .projects-card-status.ant-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-end: 0;
+  border: 0;
+}
+
+.page-projects .projects-card-status.is-on {
+  background: var(--success-soft);
+  color: var(--success-ink);
+}
+
+.page-projects .projects-card-status.is-off {
+  background: var(--surface-soft);
+  color: var(--text-4);
+}
+
+.page-projects .projects-card-desc {
+  margin: 0;
+  min-height: 20px;
+  font-size: 13px;
+  color: var(--text-4);
+  line-height: 20px;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ---- 3 列指标条 ---- */
+.page-projects .projects-card-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px;
+  background: var(--surface-muted);
+  border-radius: var(--radius-xs);
+}
+
+.page-projects .projects-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 4px;
+  border-radius: 5px;
+  text-align: center;
+}
+
+.page-projects .projects-stat--btn {
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.page-projects .projects-stat--btn:hover {
+  background: var(--surface-hover);
+}
+
+.page-projects .projects-stat--btn:hover .projects-stat-lb,
+.page-projects .projects-stat--btn:hover .projects-stat-val {
+  color: var(--accent-ink);
+}
+
+.page-projects .projects-stat--btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.page-projects .projects-stat--btn:active {
+  transform: translateY(0.5px);
+}
+
+.page-projects .projects-stat-lb {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-4);
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.page-projects .projects-stat-lb svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+.page-projects .projects-stat-val {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--text-1);
+  line-height: 26px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 负责人与更新时间行 ---- */
+.page-projects .projects-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  margin-bottom: 2px;
+  min-width: 0;
+}
+
+.page-projects .projects-card-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.page-projects .projects-owner-avatar {
+  inline-size: 22px;
+  block-size: 22px;
+}
+
+.page-projects .projects-owner-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 22px;
+}
+
+.page-projects .projects-owner-role {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--text-4);
+  white-space: nowrap;
+}
+
+.page-projects .projects-card-time {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-4);
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.page-projects .projects-card-time svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+/* ---- 加载 / 空 / 错误态 ---- */
+.page-projects .projects-panel {
+  overflow: hidden;
+}
+
+.page-projects .projects-skeleton {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.projects-skeleton-card.ant-card > .ant-card-body {
+  display: contents;
+}
+
+.page-projects .projects-skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card-bg);
+}
+
+.page-projects .projects-skeleton-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.page-projects .projects-skeleton-ic {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  flex: 0 0 auto;
+}
+
+.page-projects .projects-skeleton-meta {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.page-projects .projects-skeleton-name {
+  width: 68%;
+  height: 16px;
+}
+
+.page-projects .projects-skeleton-desc {
+  width: 92%;
+  height: 12px;
+}
+
+.page-projects .projects-skeleton-stats {
+  width: 100%;
+  height: 68px;
+  border-radius: var(--radius-xs);
+}
+
+.page-projects .projects-skeleton-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.page-projects .projects-skeleton-chip {
+  width: 78px;
+  height: 14px;
+}
+
+.page-projects .projects-callout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.page-projects .projects-callout-text {
+  margin-top: 2px;
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ---- 二次确认弹窗 ---- */
+.page-projects .projects-confirm-text {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+/* ---- 响应式断点 ---- */
+@media (max-width: 1240px) {
+  .page-projects .projects-grid,
+  .page-projects .projects-skeleton {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .page-projects .projects-search {
+    width: 100%;
+    flex: 1 1 220px;
+  }
+  .page-projects .projects-grid,
+  .page-projects .projects-skeleton {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

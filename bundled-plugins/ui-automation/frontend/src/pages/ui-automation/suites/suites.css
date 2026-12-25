@@ -1,0 +1,133 @@
+/* 测试套件切片样式：只用宿主推送的设计变量，不写明暗色值（AGENTS §4/D31）。 */
+
+/* 已选顺序列表（t-1285）：勾选顺序即执行顺序，行 = 顺序号 + 编号 + 名称 + 上移/下移/删除。 */
+.ua-suites-picked {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ua-suites-picked .ua-suites-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ua-suites-picked .ua-suites-no {
+  flex: 0 0 18px;
+  text-align: center;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.ua-suites-picked .ua-suites-code {
+  flex: 0 0 auto;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+.ua-suites-picked .ua-suites-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+}
+
+.ua-suites-picked .ua-suites-acts {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* 工具条：搜索框在左、新建套件在后（t-1267，搜索框从页头下沉到页签工具条）。 */
+.ua-suites-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.ua-suites-pool {
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ua-suites-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* 复选框 + 顺序号 + 编号 + 名称在同一个 label（antd Checkbox 的 className 落在 label 上）；
+ * 操作按钮在 label 外（HTML 不允许 label 内嵌 button）。 */
+label.ua-suites-check {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  margin-inline-start: 0;
+}
+
+label.ua-suites-check > span:last-of-type {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 顺序号槽位：未选行留空占位，保证已选 / 未选行的编号列对齐。 */
+.ua-suites-no {
+  flex: none;
+  width: 22px;
+  text-align: center;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.ua-suites-code {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+.ua-suites-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ua-suites-acts {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+}
+
+.ua-suites-pool-empty {
+  padding: 8px 4px;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}

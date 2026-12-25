@@ -1,0 +1,256 @@
+/* 对话输入栏 · 会话工具权限选择器（完整对话页 + 快捷对话抽屉共用），全部使用 _theme.scss 语义 Token。 */
+
+.chat-approval-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+/* 触发胶囊：浅灰底、盾牌图标 + 权限名 + 下拉箭头（对齐参考图 [🛡 完全权限 ⌄] 样式） */
+:where(.toolbar-flow) .chat-approval-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-block-size: 28px;
+  height: 28px;
+  padding: 0 6px 0 9px;
+  border: 1px solid transparent !important;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: none !important;
+}
+
+@media (hover: hover) {
+  :where(.toolbar-flow) .chat-approval-trigger:hover:not(:disabled) {
+    background: var(--surface-hover);
+    color: var(--text-1);
+  }
+}
+
+:where(.toolbar-flow) .chat-approval-trigger[aria-expanded='true'] {
+  background: var(--surface-hover);
+  color: var(--text-1);
+}
+
+.chat-approval-trigger-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  color: var(--text-2);
+}
+
+.chat-approval-trigger.is-full-access .chat-approval-trigger-icon {
+  color: var(--text-1);
+}
+
+/* 覆盖 .toolbar-flow .chat-toolbar-btn svg 的 20px 统一规则，使盾牌与箭头维持精致比例 */
+.toolbar-flow .chat-approval-trigger .chat-approval-trigger-icon svg,
+.toolbar-flow .chat-approval-trigger .chat-approval-trigger-caret svg {
+  width: 15px;
+  height: 15px;
+}
+
+.chat-approval-trigger-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+}
+
+.chat-approval-trigger-caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  color: var(--text-4);
+  transition: transform 0.14s ease;
+}
+
+.chat-approval-trigger[aria-expanded='true'] .chat-approval-trigger-caret {
+  transform: rotate(180deg);
+}
+
+.chat-approval-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: calc(100vw - 32px);
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  animation: chat-approval-in 120ms ease-out;
+}
+
+.chat-approval-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px 4px;
+  color: var(--text-5);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: var(--lh-xs);
+}
+
+.chat-approval-menu-badge {
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.chat-approval-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ant-btn.chat-approval-option {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  height: auto;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-1);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ant-btn.chat-approval-option:hover:not(:disabled),
+.ant-btn.chat-approval-option:focus-visible {
+  border-color: transparent !important;
+  background: var(--surface-hover) !important;
+  color: var(--text-1) !important;
+  outline: none;
+}
+
+.ant-btn.chat-approval-option:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.ant-btn.chat-approval-option.is-selected {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.ant-btn.chat-approval-option.is-selected:hover:not(:disabled),
+.ant-btn.chat-approval-option.is-selected:focus-visible {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+}
+
+.chat-approval-option-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  color: var(--text-2);
+}
+
+.ant-btn.chat-approval-option.is-selected .chat-approval-option-icon {
+  color: var(--accent);
+}
+
+.ant-btn.chat-approval-option.is-full-access:not(.is-selected) .chat-approval-option-icon {
+  color: var(--warning);
+}
+
+.chat-approval-option-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: var(--lh-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ant-btn.chat-approval-option.is-selected .chat-approval-option-label {
+  color: var(--accent);
+}
+
+.chat-approval-option-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+
+.chat-approval-menu-foot {
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.ant-btn.chat-approval-reset {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  height: auto;
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-align: left;
+}
+
+.ant-btn.chat-approval-reset:hover:not(:disabled),
+.ant-btn.chat-approval-reset:focus-visible {
+  border-color: transparent !important;
+  background: var(--surface-hover) !important;
+  color: var(--text-1) !important;
+  outline: none;
+}
+
+@media (forced-colors: active) {
+  .chat-approval-trigger:focus-visible,
+  .ant-btn.chat-approval-option:focus-visible,
+  .ant-btn.chat-approval-reset:focus-visible {
+    outline: 2px solid ButtonText;
+    outline-offset: 2px;
+  }
+}
+
+@keyframes chat-approval-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-approval-menu,
+  .chat-approval-trigger-caret {
+    animation: none;
+    transition: none;
+  }
+}

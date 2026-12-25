@@ -1,0 +1,343 @@
+/* 模型 / 推理等级：内容自适应的胶囊触发器 + portal 到 body 的配置卡片（快捷对话抽屉与完整对话页共用；触发器位于发送键左侧）
+ * 弹层定位（position: fixed / left / top / z-index）全部由组件 inline style 计算，此处只保留外观。 */
+
+.qc-config {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.qc-config-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 0 6px 0 10px !important;
+  border-color: transparent !important;
+  border-radius: 8px;
+  overflow: hidden;
+  /* background: var(--surface-muted); */
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: var(--lh-xl);
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease;
+  box-shadow: none !important;
+}
+
+.qc-config-trigger:hover:not(:disabled),
+.qc-config-trigger[aria-expanded="true"] {
+  background: var(--surface-soft);
+  border-color: transparent !important;
+  color: var(--text-1);
+}
+
+.qc-config-trigger:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.qc-config-trigger:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.qc-config-trigger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.qc-config-model {
+  flex: 0 1 auto;
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+}
+
+.qc-config-level {
+  flex: 0 0 auto;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+}
+
+.qc-config-caret {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--text-4);
+  transform: rotate(180deg);
+  transition: transform 0.14s ease;
+}
+
+.qc-config-trigger[aria-expanded="true"] .qc-config-caret {
+  transform: rotate(0deg);
+}
+
+.qc-config-caret .ic {
+  width: 16px;
+  height: 16px;
+}
+
+.qc-config-menu-row .ic {
+  width: 12px;
+  height: 12px;
+}
+
+.qc-config-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: min(320px, calc(100vw - 32px));
+  /* WHTEST-1235：模型按服务商分组后条目变多，浮层给到 420px；超出部分在列表内滚动，不裁掉。 */
+  max-height: min(420px, calc(100vh - 32px));
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  animation: qc-config-in 120ms ease-out;
+}
+
+.qc-config-menu-row {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.qc-config-menu-row:hover,
+.qc-config-menu-row:focus-visible {
+  background: var(--surface-hover);
+  outline: none;
+  border: 1px solid transparent !important;
+}
+
+.qc-config-menu-label {
+  flex: 0 0 auto;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.qc-config-menu-value {
+  flex: 1 1 auto;
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.qc-config-menu-row .ic {
+  flex: 0 0 auto;
+  color: var(--text-4);
+  transform: rotate(-90deg);
+}
+
+/* 模型列表顶部的搜索框：固定在列表上方不随滚动；输入即按模型名过滤（大小写不敏感），清空恢复全量。 */
+.qc-config-search {
+  flex: 0 0 auto;
+  padding: 2px 4px 4px;
+}
+
+/* 服务商小节标题行：浅灰细字占一行，把模型按服务商分开（单层平铺里不再是嵌套子级、不可点）。 */
+.qc-config-group-label {
+  flex: 0 0 auto;
+  overflow: hidden;
+  padding: 6px 10px 2px;
+  color: var(--text-5);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  line-height: var(--lh-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 搜索无结果：复用 EmptyData（plain），浮层内收紧留白、标题降到次要信息档。 */
+.qc-config-menu .empty-data--plain .empty-data__body {
+  padding: 12px 10px;
+}
+
+.qc-config-menu .empty-data--plain .empty-data__title {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  line-height: var(--lh-sm);
+}
+
+.qc-config-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+/* 模型行常态文字用主文本色 + 正文档字号（--fs-sm/--text-2 偏浅，用户反馈「字体黑一点、大一号」）；
+ * hover / 选中态沿用下方既有规则不动，服务商小节标题（--text-5/--fs-xs）保持浅灰细字。 */
+.qc-config-option {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 38px;
+  padding: 4px 10px;
+  border: 1px solid transparent !important;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  line-height: var(--lh-md);
+  text-align: left;
+  cursor: pointer;
+}
+
+.qc-config-option:hover,
+.qc-config-option:focus-visible {
+  background: var(--surface-hover);
+  color: var(--text-1);
+  outline: none;
+}
+
+/* 选中项用品牌浅底，与 hover 的中性底明确区分（附 ✓ 标记，见 tsx） */
+.qc-config-option.is-selected {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* 模型名与上游模型 id 上下两行：名称可能是自动生成的序号，上游 id 才好认。 */
+.qc-config-option-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.qc-config-option-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 推理等级行的 label 是 .qc-config-option 的直接子元素（模型行的 label 在 .qc-config-option-copy 内，
+   不命中此规则）：没有 copy 层撑开时 antd Button 默认内容居中，看起来整行居中；
+   flex 撑满剩余宽度后等级名居左、选中 ✓ 被推到最右，与模型行同一左右布局。 */
+.qc-config-option > .qc-config-option-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.qc-config-scope-tag.ant-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-end: 0;
+  border: 0;
+}
+
+.qc-config-option-sub {
+  overflow: hidden;
+  color: var(--text-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.qc-config-option.is-selected .qc-config-option-sub {
+  color: var(--accent);
+}
+
+/* 项目策略只开放了部分模型（WHTEST-1235）：一句说明 + 去策略配置的入口，不再静默少掉几项。 */
+.qc-config-policy-note {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--border-soft);
+  color: var(--text-4);
+  font-size: 11.5px;
+  line-height: 17px;
+}
+
+.qc-config-policy-link {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.qc-config-policy-link:hover {
+  color: var(--btn-primary-bg);
+}
+
+.qc-config-policy-link:focus-visible {
+  outline: none;
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.qc-config-scope-tag {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.qc-config-check {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+}
+
+/* ⓘ 说明：悬停 / 键盘聚焦时浮出，点击不切换开关 */
+
+/* 覆盖工具行图标的 -90° 旋转，信息图标保持正立 */
+
+@keyframes qc-config-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qc-config-menu {
+    animation: none;
+  }
+}

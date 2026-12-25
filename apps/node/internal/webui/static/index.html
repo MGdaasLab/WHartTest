@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>WHartTest Execution Node</title>
+  <style>
+    :root {
+      --bg-light: #f7f8fa;
+      --bg-dark: #111317;
+      --surface-light: #ffffff;
+      --surface-dark: #191c22;
+      --surface-alt-light: #f1f3f6;
+      --surface-alt-dark: #21252d;
+      --border-light: #e2e5ea;
+      --border-dark: #2c313b;
+      --text-light: #111827;
+      --text-dark: #f3f4f6;
+      --muted-light: #5c6470;
+      --muted-dark: #9ca3af;
+      --brand-light: #2563eb;
+      --brand-dark: #60a5fa;
+      --brand-text-light: #ffffff;
+      --brand-text-dark: #0b1220;
+      --ok-light: #0d7a47;
+      --ok-dark: #34d399;
+      --warn-light: #b45309;
+      --warn-dark: #fbbf24;
+      --danger-light: #b91c1c;
+      --danger-dark: #f87171;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --brand: var(--brand-light);
+      --brand-text: var(--brand-text-light);
+      --ok: var(--ok-light);
+      --warn: var(--warn-light);
+      --danger: var(--danger-light);
+
+      color-scheme: light dark;
+      accent-color: var(--brand);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --brand: var(--brand-dark);
+        --brand-text: var(--brand-text-dark);
+        --ok: var(--ok-dark);
+        --warn: var(--warn-dark);
+        --danger: var(--danger-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --brand: light-dark(var(--brand-light), var(--brand-dark));
+        --brand-text: light-dark(var(--brand-text-light), var(--brand-text-dark));
+        --ok: light-dark(var(--ok-light), var(--ok-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+        --danger: light-dark(var(--danger-light), var(--danger-dark));
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 桌面端宽容器双列（左：连接配置 / 右：节点状态 + 日志），窄屏回落单列。 */
+    .shell {
+      max-width: 1480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 22px 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      color: var(--brand);
+      background: color-mix(in srgb, var(--brand) 10%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--brand) 22%, var(--border));
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.3;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.35;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .badge::before {
+      content: "";
+      flex: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .badge[data-status="online"] {
+      color: var(--ok);
+      border-color: color-mix(in srgb, var(--ok) 35%, var(--border));
+      background: color-mix(in srgb, var(--ok) 8%, var(--surface));
+    }
+    .badge[data-status="connecting"],
+    .badge[data-status="reconnecting"],
+    .badge[data-status="replaced"] {
+      color: var(--warn);
+      border-color: color-mix(in srgb, var(--warn) 35%, var(--border));
+      background: color-mix(in srgb, var(--warn) 8%, var(--surface));
+    }
+    .badge[data-status="unauthorized"] {
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+      background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow:
+        0 1px 2px color-mix(in srgb, var(--text) 4%, transparent),
+        0 10px 28px -22px color-mix(in srgb, var(--text) 40%, transparent);
+    }
+
+    .alert {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid color-mix(in srgb, var(--danger) 40%, var(--border));
+      background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+      color: var(--danger);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+    .alert[hidden] { display: none; }
+
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 600px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+    .card-form { align-self: start; }
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 16px;
+    }
+    .form-section {
+      display: grid;
+      gap: 14px;
+    }
+    .form-section + .form-section {
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    label.lbl {
+      font-size: 12px;
+      line-height: 1.4;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .input, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input::placeholder, textarea::placeholder {
+      color: color-mix(in srgb, var(--muted) 70%, transparent);
+    }
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+    }
+    /* 目录字段（WHTEST-1056）：长路径不折行截断，横向滚动看全；高度随内容自适应，
+       目录条数超过高度上限时仍可纵向滚动看全（不裁掉后面的目录）。 */
+    #f-roots {
+      white-space: pre;
+      overflow-wrap: normal;
+      overflow-x: auto;
+      overflow-y: auto;
+    }
+    .input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
+    }
+
+    .cred-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .cred-bar[hidden] { display: none; }
+    .cred-bar > span { flex: 1 1 200px; min-width: 0; }
+    #reset-btn { flex: none; }
+    .cred-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text);
+    }
+
+    .checks {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      cursor: pointer;
+      user-select: none;
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--text);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .check-item input {
+      flex: none;
+      margin: 0;
+    }
+    .check-item:has(input:checked) {
+      border-color: color-mix(in srgb, var(--brand) 45%, var(--border));
+      background: color-mix(in srgb, var(--brand) 8%, var(--surface));
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .spacer { flex: 1; }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, filter 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      padding: 8px 18px;
+      background: var(--brand);
+      color: var(--brand-text);
+      border-color: transparent;
+      font-weight: 600;
+      box-shadow: 0 1px 2px color-mix(in srgb, var(--brand) 30%, transparent);
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(0.95); background: var(--brand); }
+    .btn-danger { color: var(--danger); }
+    .btn-danger:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+      border-color: color-mix(in srgb, var(--danger) 30%, var(--border));
+    }
+
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .meta-strip > div {
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+    }
+    .meta-strip > div > span {
+      display: block;
+      font-size: 12px;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+    .meta-strip strong {
+      display: block;
+      margin-top: 4px;
+      color: var(--text);
+      font-weight: 500;
+      font-size: 12px;
+      line-height: 1.45;
+      /* 目录 / 路径字段（WHTEST-1056）：完整展示，长路径在词内换行，不再中段省略。 */
+      white-space: normal;
+      overflow-wrap: anywhere;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .card-logs {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 320px;
+      padding: 18px;
+    }
+    .logs-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    #lbl-logs {
+      flex: none;
+      font-weight: 600;
+      color: var(--text);
+    }
+    #status-detail {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    pre.log-box {
+      flex: 1 1 0;
+      min-height: 240px;
+      margin: 0;
+      padding: 12px 14px;
+      border: 1px solid #1c222d;
+      border-radius: 10px;
+      background: #0d1016;
+      color: #d1d5db;
+      color-scheme: dark;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      scrollbar-color: #374151 transparent;
+    }
+
+    @media (max-width: 900px) {
+      .shell {
+        padding: 16px 16px 24px;
+      }
+      .workspace { grid-template-columns: 1fr; }
+      .card-form { align-self: stretch; }
+      .card-logs { min-height: 0; }
+      pre.log-box {
+        flex: none;
+        height: 280px;
+        min-height: 0;
+      }
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 17px; }
+      .card { padding: 16px; border-radius: 10px; }
+      .row-2 { grid-template-columns: 1fr; }
+      .checks { grid-template-columns: 1fr; }
+      .meta-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="title-group">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"></rect><rect x="3" y="13" width="18" height="7" rx="2"></rect><path d="M7 7.5h.01M7 16.5h.01"></path></svg>
+        </span>
+        <h1 id="ui-title">WHartTest 执行节点</h1>
+        <span id="status-badge" class="badge" data-status="unconfigured">—</span>
+      </div>
+      <button id="lang-btn" type="button" class="btn">EN</button>
+    </header>
+
+    <div id="alert-box" class="alert" role="alert" hidden></div>
+
+    <div class="workspace">
+      <section class="card card-form">
+        <form id="node-form" class="form-grid">
+          <div id="saved-cred-bar" class="cred-bar" hidden>
+            <span><span id="lbl-saved">已保存节点凭证</span>：<code id="saved-node-id" class="cred-id"></code></span>
+            <button id="reset-btn" type="button" class="btn btn-danger"></button>
+          </div>
+
+          <div class="form-section">
+            <div class="row-2">
+              <div class="field">
+                <label id="lbl-server" class="lbl" for="f-server"></label>
+                <input id="f-server" name="server" type="url" class="input" required placeholder="http://127.0.0.1:8080">
+              </div>
+              <div class="field">
+                <label id="lbl-name" class="lbl" for="f-name"></label>
+                <input id="f-name" name="name" type="text" class="input" placeholder="win-workstation-01">
+              </div>
+            </div>
+
+            <div class="field">
+              <label id="lbl-token" class="lbl" for="f-token"></label>
+              <input id="f-token" name="registrationToken" type="text" class="input" autocomplete="off" spellcheck="false" placeholder="wht_reg_...">
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="field">
+              <label id="lbl-roots" class="lbl" for="f-roots"></label>
+              <textarea id="f-roots" name="allowedRoots" required spellcheck="false"></textarea>
+            </div>
+
+            <div class="checks">
+              <label class="check-item">
+                <input id="f-readonly" name="readOnly" type="checkbox">
+                <span id="lbl-readonly"></span>
+              </label>
+              <label class="check-item">
+                <input id="f-shell" name="allowShell" type="checkbox">
+                <span id="lbl-shell"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="connect-btn" type="submit" class="btn btn-primary"></button>
+            <button id="disconnect-btn" type="button" class="btn"></button>
+            <span class="spacer"></span>
+            <button id="quit-btn" type="button" class="btn btn-danger"></button>
+          </div>
+        </form>
+      </section>
+
+      <div class="side-column">
+        <section class="card card-meta">
+          <div class="meta-strip">
+            <div><span id="m-os-lbl"></span><strong id="m-os">—</strong></div>
+            <div><span id="m-workdir-lbl"></span><strong id="m-workdir">—</strong></div>
+            <div><span id="m-policy-lbl"></span><strong id="m-policy">—</strong></div>
+            <div><span id="m-state-lbl"></span><strong id="m-state">—</strong></div>
+          </div>
+        </section>
+
+        <section class="card card-logs">
+          <div class="logs-head">
+            <span id="lbl-logs"></span>
+            <span id="status-detail"></span>
+          </div>
+          <pre id="log-box" class="log-box" tabindex="0"></pre>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const COPY = {
+        zh: {
+          title: 'WHartTest 执行节点',
+          langSwitch: 'EN',
+          savedPrefix: '已保存节点凭证（留空令牌可直接重连）',
+          resetBtn: '清除凭证',
+          serverLbl: '控制面地址 (Server URL)',
+          nameLbl: '节点名称（可选）',
+          tokenLbl: '一次性注册令牌（来自平台「执行节点 → 接入节点」）',
+          tokenPlaceholderSaved: '留空复用已保存凭证，或粘贴新令牌重新注册',
+          tokenPlaceholderFresh: 'wht_reg_...',
+          rootsLbl: '允许访问目录（allowedRoots，每行一个本地目录）',
+          readOnlyLbl: '只读模式（禁止写入与执行 Shell）',
+          shellLbl: '允许执行 Shell（Bash / PowerShell）',
+          connectBtn: '保存并连接',
+          connectingBtn: '连接中…',
+          disconnectBtn: '断开连接',
+          quitBtn: '退出进程',
+          osLbl: '宿主环境',
+          workdirLbl: '默认工作目录',
+          policyLbl: '策略文件',
+          stateLbl: '凭证文件',
+          logsLbl: '运行日志',
+          statuses: {
+            unconfigured: '未配置',
+            connecting: '连接中',
+            online: '已在线',
+            reconnecting: '重连中',
+            stopped: '已断开',
+            unauthorized: '凭证失效',
+            replaced: '已被新连接取代',
+          },
+          shutdownMsg: '节点进程已退出，可以关闭此页面。',
+        },
+        en: {
+          title: 'WHartTest Execution Node',
+          langSwitch: '中文',
+          savedPrefix: 'Saved credential ready (leave token blank to reconnect)',
+          resetBtn: 'Reset Credential',
+          serverLbl: 'Control Plane URL',
+          nameLbl: 'Node label (optional)',
+          tokenLbl: 'One-time registration token (from Nodes → Connect Node)',
+          tokenPlaceholderSaved: 'Leave blank to reuse saved credential, or paste a new token',
+          tokenPlaceholderFresh: 'wht_reg_...',
+          rootsLbl: 'Allowed workspace roots (one path per line)',
+          readOnlyLbl: 'Read-only mode (block Write/Delete/Shell)',
+          shellLbl: 'Allow Shell execution (Bash / PowerShell)',
+          connectBtn: 'Save & Connect',
+          connectingBtn: 'Connecting…',
+          disconnectBtn: 'Disconnect',
+          quitBtn: 'Quit Node',
+          osLbl: 'Host Environment',
+          workdirLbl: 'Working Directory',
+          policyLbl: 'Policy File',
+          stateLbl: 'State File',
+          logsLbl: 'Runtime Logs',
+          statuses: {
+            unconfigured: 'Unconfigured',
+            connecting: 'Connecting',
+            online: 'Online',
+            reconnecting: 'Reconnecting',
+            stopped: 'Stopped',
+            unauthorized: 'Unauthorized',
+            replaced: 'Replaced by newer connection',
+          },
+          shutdownMsg: 'Node daemon exited. You may close this tab.',
+        },
+      };
+
+      let lang = navigator.language && navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+      let dirty = false;
+      let busy = false;
+      let stoppedApp = false;
+      let latest = null;
+
+      const $ = (id) => document.getElementById(id);
+      const form = $('node-form');
+      const alertBox = $('alert-box');
+      const fServer = $('f-server');
+      const fName = $('f-name');
+      const fToken = $('f-token');
+      const fRoots = $('f-roots');
+      const fReadOnly = $('f-readonly');
+      const fShell = $('f-shell');
+      const connectBtn = $('connect-btn');
+      const disconnectBtn = $('disconnect-btn');
+      const resetBtn = $('reset-btn');
+      const quitBtn = $('quit-btn');
+      const logBox = $('log-box');
+
+      for (const el of [fServer, fName, fToken, fRoots, fReadOnly, fShell]) {
+        el.addEventListener('input', () => { dirty = true; });
+        el.addEventListener('change', () => { dirty = true; });
+      }
+      fReadOnly.addEventListener('change', () => {
+        if (fReadOnly.checked) fShell.checked = false;
+      });
+      // WHTEST-1048：只读模式下 Shell 复选框不再禁用——勾选 Shell 即一键退出只读，
+      // 省去先手动勾掉只读模式的步骤；两个模式保持互斥。
+      fShell.addEventListener('change', () => {
+        if (fShell.checked && fReadOnly.checked) fReadOnly.checked = false;
+      });
+      // WHTEST-1056：目录框高度随内容自适应（76–320px），几条目录一眼看全。scrollHeight 不含边框与
+      // 横向滚动条，补上两者占的高度（offsetHeight − clientHeight），避免刚好差一行而多出纵向滚动条；
+      // 条数更多时高度封顶，靠纵向滚动看全。
+      const fitRoots = () => {
+        fRoots.style.height = 'auto';
+        const frame = (fRoots.offsetHeight || fRoots.clientHeight) - fRoots.clientHeight;
+        const fit = fRoots.scrollHeight + Math.max(0, frame);
+        fRoots.style.height = Math.min(320, Math.max(76, fit)) + 'px';
+      };
+      fRoots.addEventListener('input', fitRoots);
+
+      function showError(msg) {
+        if (!msg) {
+          alertBox.hidden = true;
+          alertBox.textContent = '';
+          return;
+        }
+        alertBox.textContent = msg;
+        alertBox.hidden = false;
+      }
+
+      function applyText() {
+        const c = COPY[lang];
+        document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+        $('ui-title').textContent = c.title;
+        $('lang-btn').textContent = c.langSwitch;
+        $('lbl-saved').textContent = c.savedPrefix;
+        resetBtn.textContent = c.resetBtn;
+        $('lbl-server').textContent = c.serverLbl;
+        $('lbl-name').textContent = c.nameLbl;
+        $('lbl-token').textContent = c.tokenLbl;
+        $('lbl-roots').textContent = c.rootsLbl;
+        $('lbl-readonly').textContent = c.readOnlyLbl;
+        $('lbl-shell').textContent = c.shellLbl;
+        connectBtn.textContent = busy ? c.connectingBtn : c.connectBtn;
+        disconnectBtn.textContent = c.disconnectBtn;
+        quitBtn.textContent = c.quitBtn;
+        $('m-os-lbl').textContent = c.osLbl;
+        $('m-workdir-lbl').textContent = c.workdirLbl;
+        $('m-policy-lbl').textContent = c.policyLbl;
+        $('m-state-lbl').textContent = c.stateLbl;
+        $('lbl-logs').textContent = c.logsLbl;
+        if (latest) render(latest, false);
+      }
+
+      function render(snap, syncForm) {
+        latest = snap;
+        const c = COPY[lang];
+        const badge = $('status-badge');
+        badge.setAttribute('data-status', snap.status || 'unconfigured');
+        badge.textContent = c.statuses[snap.status] || snap.status;
+        $('status-detail').textContent = snap.statusDetail || '';
+
+        const savedBar = $('saved-cred-bar');
+        savedBar.hidden = !snap.hasSavedCredential;
+        $('saved-node-id').textContent = snap.nodeId || '';
+        fToken.placeholder = snap.hasSavedCredential ? c.tokenPlaceholderSaved : c.tokenPlaceholderFresh;
+        disconnectBtn.disabled = busy || snap.status === 'unconfigured' || snap.status === 'stopped';
+
+        $('m-os').textContent = `${snap.distro || snap.osName} (${snap.arch})`;
+        $('m-workdir').textContent = snap.workdir || '—';
+        $('m-workdir').title = snap.workdir || '';
+        $('m-policy').textContent = snap.policyFile || '—';
+        $('m-policy').title = snap.policyFile || '';
+        $('m-state').textContent = snap.stateFile || '—';
+        $('m-state').title = snap.stateFile || '';
+
+        if (syncForm && !dirty) {
+          fServer.value = snap.server || 'http://127.0.0.1:8080';
+          fName.value = snap.name || '';
+          fRoots.value = (snap.allowedRoots || []).join('\n');
+          fReadOnly.checked = !!snap.readOnly;
+          fShell.checked = !snap.readOnly && !!snap.allowShell;
+          fitRoots();
+        }
+
+        const lines = snap.logs || [];
+        const atBottom = logBox.scrollHeight - logBox.scrollTop - logBox.clientHeight < 24;
+        logBox.textContent = lines.join('\n');
+        if (atBottom) logBox.scrollTop = logBox.scrollHeight;
+      }
+
+      async function api(path, method = 'GET', body = undefined) {
+        const res = await fetch(path, {
+          method,
+          headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+          body: body !== undefined ? JSON.stringify(body) : undefined,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || `HTTP ${res.status}`);
+        }
+        return data;
+      }
+
+      async function poll() {
+        if (stoppedApp || document.hidden) return;
+        try {
+          const snap = await api('/api/status');
+          render(snap, latest === null);
+        } catch (err) {
+          if (!stoppedApp) showError(err.message);
+        }
+      }
+
+      form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        if (busy || stoppedApp) return;
+        busy = true;
+        showError('');
+        applyText();
+        connectBtn.disabled = true;
+        try {
+          const roots = fRoots.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+          const snap = await api('/api/connect', 'POST', {
+            server: fServer.value.trim(),
+            registrationToken: fToken.value.trim(),
+            name: fName.value.trim(),
+            allowedRoots: roots,
+            readOnly: fReadOnly.checked,
+            allowShell: !fReadOnly.checked && fShell.checked,
+          });
+          fToken.value = '';
+          dirty = false;
+          render(snap, true);
+        } catch (err) {
+          showError(err.message);
+        } finally {
+          busy = false;
+          connectBtn.disabled = false;
+          applyText();
+        }
+      });
+
+      disconnectBtn.addEventListener('click', async () => {
+        if (busy || stoppedApp) return;
+        showError('');
+        try {
+          render(await api('/api/disconnect', 'POST', {}), false);
+        } catch (err) {
+          showError(err.message);
+        }
+      });
+
+      resetBtn.addEventListener('click', async () => {
+        if (busy || stoppedApp) return;
+        showError('');
+        try {
+          dirty = false;
+          render(await api('/api/reset', 'POST', {}), true);
+        } catch (err) {
+          showError(err.message);
+        }
+      });
+
+      quitBtn.addEventListener('click', async () => {
+        if (stoppedApp) return;
+        stoppedApp = true;
+        try {
+          await api('/api/shutdown', 'POST', {});
+        } catch {}
+        connectBtn.disabled = true;
+        disconnectBtn.disabled = true;
+        resetBtn.disabled = true;
+        quitBtn.disabled = true;
+        const badge = $('status-badge');
+        badge.setAttribute('data-status', 'stopped');
+        badge.textContent = COPY[lang].shutdownMsg;
+      });
+
+      $('lang-btn').addEventListener('click', () => {
+        lang = lang === 'zh' ? 'en' : 'zh';
+        applyText();
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) void poll();
+      });
+
+      applyText();
+      void poll();
+      window.setInterval(() => { void poll(); }, 1500);
+    })();
+  </script>
+</body>
+</html>

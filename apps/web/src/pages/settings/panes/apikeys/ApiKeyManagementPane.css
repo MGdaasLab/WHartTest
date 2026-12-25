@@ -1,0 +1,241 @@
+/* =============================================================================
+   API 密钥分区私有样式（账号设置弹窗 →「API 密钥」，原 /app/settings/apikeys 页面）
+   -----------------------------------------------------------------------------
+   1. 全部以分区根类 .apikeys-page 作前缀，类名一律带 apikeys- 前缀，与其它设置分区不撞名；
+      CSS 级联顺序是「页面 CSS → theme.css → app.css」，同特异性时页面样式输给 theme.css，前缀既是作用域也是特异性来源。
+   2. 只补布局与信息密度，颜色一律走 theme.css token（var(--…)），不写明暗专属色值。
+   ============================================================================= */
+
+/* 嵌入账号设置弹窗后的根容器：不再借用 .page 的页面骨架（那是一整张带边框阴影的页面卡），自己竖排留档间距。 */
+.apikeys-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.apikeys-page .apikeys-panel {
+  overflow: hidden;
+}
+
+/* ---- 令牌行卡列表：一行一枚令牌，行间细线分隔；撤销固定右侧 ---- */
+.apikeys-page .apikeys-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.apikeys-page .apikeys-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.apikeys-page .apikeys-item + .apikeys-item {
+  border-top: 1px solid var(--border-soft);
+}
+
+.apikeys-page .apikeys-item-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.apikeys-page .apikeys-item-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.apikeys-page .apikeys-item-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: var(--lh-md);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.apikeys-page .apikeys-item-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.apikeys-page .apikeys-item-prefix {
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-muted);
+  color: var(--text-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+.apikeys-page .apikeys-item-scopes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.apikeys-page .apikeys-item-scopes .ant-tag {
+  height: 18px;
+  padding: 0 5px;
+  margin-inline-end: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 18px;
+}
+
+.apikeys-page .apikeys-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.apikeys-page .apikeys-item-ops {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+/* ---- 操作列 ---- */
+/* 按钮尺寸统一走全局 .btn-sm（28px/13px），本页不再手抄 26px 变体 */
+
+/* 撤销是不可逆的危险操作：沿用 --danger token，仅文字与悬停底色区别于普通操作。 */
+.apikeys-page .apikeys-revoke {
+  color: var(--danger);
+}
+
+.apikeys-page .apikeys-revoke:hover:not(:disabled) {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* ---- 加载 / 空 / 错误态 ---- */
+.apikeys-page .apikeys-skeleton {
+  display: flex;
+  flex-direction: column;
+}
+
+.apikeys-page .apikeys-skeleton-name {
+  width: 220px;
+  height: 13px;
+  margin: 0;
+}
+
+.apikeys-page .apikeys-skeleton-chip {
+  width: 64px;
+  height: 12px;
+  margin: 0 0 0 auto;
+}
+
+/* ---- 弹窗：表单 / 已签发 ---- */
+.apikeys-page .apikeys-form,
+.apikeys-page .apikeys-issued {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.apikeys-page .apikeys-form .input:disabled,
+.apikeys-page .apikeys-form .apikeys-tree-checkbox:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.apikeys-page .apikeys-radio-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.apikeys-page .apikeys-radio-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+
+/* 勾选框/单选框视觉统一走 theme.css 全局自绘皮肤（DS 16×16 品牌底白勾），本页不再自定义 */
+
+.apikeys-page .apikeys-field-error {
+  color: var(--danger);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.apikeys-page .apikeys-form-alert {
+  margin-top: 12px;
+  font-size: var(--fs-xs);
+}
+
+.apikeys-page .apikeys-tree-skeleton {
+  height: 150px;
+}
+
+/* 已签发：只读令牌框 + 复制；复制结果在框下用 role="status" 播报，固定占高不跳动 */
+.apikeys-page .apikeys-token-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.apikeys-page .apikeys-token-box .input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+.apikeys-page .apikeys-copy-state {
+  display: block;
+  min-height: 1.5em;
+}
+
+/* ---- 确认框正文 ---- */
+/* ---- 范围复选树（照角色权限页的 role-tree，本页内一份） ---- */
+/* 箭头模式下不再画展开层级竖线。 */
+.apikeys-tree-list .ant-tree-indent-unit {
+  border-inline-end: 0;
+}
+
+.apikeys-tree-list .ant-tree-switcher .anticon {
+  font-size: 12px;
+  line-height: 1;
+}
+
+.apikeys-page .apikeys-tree-list {
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+}
+
+.apikeys-page .apikeys-tree-count {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.apikeys-page .apikeys-tree-checkbox {
+  flex: 0 0 auto;
+}

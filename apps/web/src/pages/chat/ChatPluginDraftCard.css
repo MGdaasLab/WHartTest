@@ -1,0 +1,250 @@
+/* 聊天消息内联插件草稿预览卡（.cpdc-* 作用域前缀，颜色全部复用 theme.css token）。 */
+
+.cpdc-card {
+  margin-top: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.cpdc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  background: var(--surface-soft);
+  flex-wrap: wrap;
+}
+
+.cpdc-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cpdc-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cpdc-name {
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.cpdc-meta {
+  color: var(--text-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+.cpdc-badges {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.cpdc-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cpdc-tab {
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  padding: 4px 9px;
+  cursor: pointer;
+}
+
+.cpdc-tab:hover {
+  background: var(--surface-soft);
+  color: var(--text-1);
+}
+
+.cpdc-tabs.ant-tabs {
+  padding: 6px 12px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.cpdc-tabs .ant-tabs-nav {
+  margin: 0 0 6px;
+}
+
+.cpdc-tabs .ant-tabs-tab {
+  margin: 0;
+  padding: 4px 9px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.cpdc-tabs .ant-tabs-tab + .ant-tabs-tab {
+  margin-left: 4px;
+}
+
+.cpdc-tabs .ant-tabs-tab-active {
+  border-color: var(--border);
+  background: var(--surface);
+}
+
+.cpdc-tabs .ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--text-1);
+}
+
+.cpdc-body {
+  padding: 12px;
+}
+
+.cpdc-errors {
+  margin: 0;
+  padding: 10px 12px 10px 26px;
+  border: 1px solid rgba(var(--danger-rgb), 0.3);
+  border-radius: 8px;
+  background: rgba(var(--danger-rgb), 0.06);
+  color: var(--danger);
+  font-size: var(--fs-xs);
+  line-height: 1.55;
+}
+
+.cpdc-preview-frame {
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.cpdc-empty {
+  padding: 16px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  text-align: center;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+}
+
+.cpdc-files-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cpdc-file-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cpdc-file-pill {
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  background: var(--surface-soft);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  padding: 3px 8px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.cpdc-file-pill:hover:not(.cpdc-file-pill--active) {
+  border-color: var(--border);
+  background: var(--surface-hover);
+  color: var(--text-1);
+}
+
+.cpdc-file-pill:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.cpdc-file-pill:active {
+  transform: scale(0.97);
+}
+
+.cpdc-file-pill--active {
+  border-color: rgba(var(--accent-rgb), 0.45);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.cpdc-code {
+  margin: 0;
+  padding: 10px 12px;
+  max-height: 300px;
+  overflow: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--surface-soft);
+  color: var(--text-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  white-space: pre;
+}
+
+.cpdc-manifest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+.cpdc-manifest-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cpdc-manifest-label {
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.cpdc-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cpdc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--surface-soft);
+  flex-wrap: wrap;
+}
+
+.cpdc-foot-status {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+.cpdc-foot-status--err {
+  color: var(--danger);
+}
+
+.cpdc-foot-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}

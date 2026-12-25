@@ -1,0 +1,29 @@
+[project]
+name = "wharttest-plugins"
+version = "1.0.0"
+description = "WHartTest 3.0 L2 plugin market catalog (no bundled module/integration plugins)"
+requires-python = ">=3.12"
+license = { text = "WHartTest Open Source License" }
+dependencies = [
+    "wharttest-contracts",
+    "wharttest-kernel",
+    "wharttest-licensing",
+    "wharttest-services",
+    "pydantic>=2.9",
+]
+
+# 生产基座不再打包任何官方模块/集成插件：市场清单为空，插件通过 install API 入驻。
+# 如需恢复官方插件，在 `[project.entry-points."wharttest.plugins"]` 下重新登记即可。
+
+[tool.uv.sources]
+wharttest-contracts = { workspace = true }
+wharttest-kernel = { workspace = true }
+wharttest-licensing = { workspace = true }
+wharttest-services = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/wharttest_plugins"]

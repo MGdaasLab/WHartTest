@@ -1,0 +1,9 @@
+# 企业全量方案包 (pack-enterprise)
+# 与默认包同构：只有 3 个 L1 核心服务。企业版差异化能力（安全测试、SSO、Jira 同步等）
+# 不再以占位插件形式内置，统一由插件市场按需安装真实插件。
+name: pack-enterprise
+bundles:
+  - id: wharttest.core.identity
+  - id: wharttest.core.approvals
+  - id: wharttest.core.audit
+patches: []

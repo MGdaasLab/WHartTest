@@ -1,0 +1,864 @@
+manifestVersion: 1
+id: com.wharttest.api-testing
+name: 接口测试
+nameEn: API Testing
+version: 0.7.0
+apiVersion: "1.x"
+kind: module
+tier: T1
+distribution: source
+description: 接口定义与接口用例树（接口节点展开即它名下的接口用例，目录支持多级、删除目录连同其中接口与用例一起删除）、从 OpenAPI / Swagger 导入接口与数据模型（definitions / components.schemas）、场景用例编排与 CSV 数据驱动（上传 CSV 按行依次执行场景）、在线调试（支持 multipart/form-data 文件上传请求）、批量执行与执行报告；可用 AI 按测试用例与已导入接口生成接口用例和场景用例——模型先经只读工具调查已有用例与环境配置（基础地址、全局变量与环境变量、测试账号），再按接口的参数面自行决定覆盖面（含必填校验、边界与鉴权），通过本插件开放的保存工具直接写入（引用的每个变量都必须有来源：环境变量或本用例 / 场景步骤的提取），保存后还会用项目环境实际执行自测（与页面「执行」同一条管线、出现在执行记录里），鉴权类自测把登录拿到的令牌经宿主工具写进项目环境变量（与环境配置页同一权限点与审计）后再验证引用 {{token}} 的用例，按失败断言修正并重跑、环境不可达的如实标为未验证；更新已存在的条目保留测试人员手工调整的配置、绝不删除重建；生成记录出现在平台的 AI 对话里，可在同一会话里继续调整；同一批工具也可供其它智能体调用；环境由项目配置统一提供，接口用例与场景用例都可选关联测试用例插件的用例。
+descriptionEn: "API definitions and API case tree (multi-level folders, cascade delete), OpenAPI/Swagger import for APIs and data models, scenario orchestration with CSV data-driven runs, online debugging (including multipart/form-data), batch execution and run reports. AI can generate API and scenario cases from test cases and imported APIs after inspecting existing cases and environment config; saves run real self-tests against the project environment, preserve manual adjustments on updates, and report unverified environments honestly."
+publisher:
+  id: com.wharttest
+  name: WHartTest Official
+  verified: true
+source:
+  repo: https://github.com/wharttest/wharttest-plugins
+  ref: api-testing-v0.6.0
+  lockfile: uv.lock
+  build: source
+  license: WHartTest Open Source License
+  checksum: sha256:0000000000000000000000000000000000000000000000000000000000000000
+entry:
+  transport: jsonrpc
+  command:
+    - python
+    - -u
+    - backend/worker.py
+  timeout: 60
+  actionPermissions:
+    status: project.view
+    overview/metric: project.view
+    # 旧环境数据（升级兼容）：页面不再提供环境管理，新数据由项目配置统一维护。
+    environments/list: project.view
+    environments/get: project.view
+    nodes/list: project.view
+    apis/list: project.view
+    apis/get: project.view
+    debug/draft: project.view
+    apis/import-preview: project.view
+    tests/list: project.view
+    tests/get: project.view
+    tests/linked-case-ids: project.view
+    scenarios/list: project.view
+    scenarios/get: project.view
+    # 场景 CSV 数据集解析预览（不落库，POST 只读动作）。
+    scenarios/parse-dataset: project.view
+    # AI 生成（docs/FRONTEND-PLUGIN-CONTRACT.md §8.4 工具模式）：服务端 runner 驱动 prepare →
+    # 模型回合（模型经下面的读写工具直接落库）→ 以 status: done 调 ai/job-batch 收口；没有 parse / apply。
+    ai/job-create: project.view
+    ai/job-get: project.view
+    ai/job-resume: project.view
+    ai/job-interrupt: project.view
+    ai/job-heartbeat: project.view
+    ai/job-cancel: project.view
+    ai/job-batch: project.view
+    ai/job-discard: project.view
+    ai/prepare-generate: project.view
+    # 智能体工具（清单 aiTools）：读 7 个、自测执行 2 个、写 4 个、宿主实现 1 个（provider: host，
+    # 写路径在宿主 plugin_ai_host_tools）。平台 AI 对话、本插件的生成任务、以后的外部智能体都经
+    # 这同一批动作读写与执行，权限底线与页面动作一致。
+    ai/list-apis: project.view
+    ai/get-api: project.view
+    ai/list-scenarios: project.view
+    ai/get-scenario: project.view
+    ai/list-test-items: project.view
+    ai/get-test-item: project.view
+    ai/get-environment: project.view
+    # 自测执行走页面同一条 runs 管线：发真实请求，按写动作把关（与 runs/start 同级）。
+    ai/run-cases: plugin.data.write
+    ai/get-run: project.view
+    ai/list-runs: project.view
+    ai/save-scenario: plugin.data.write
+    ai/save-test-item: plugin.data.write
+    ai/save-api: plugin.data.write
+    ai/delete-api: plugin.data.write
+    ai/delete-scenario: plugin.data.write
+    ai/delete-test-item: plugin.data.write
+    # 宿主工具（provider: host）：写项目配置域的环境变量，与项目配置页面的环境写路由同一权限点。
+    environment.set-variables: project.environment.manage
+    runs/list: project.view
+    runs/get: project.view
+    exports/run: project.view
+    debug/send: plugin.data.write
+    debug/preview: project.view
+    debug/save-draft: plugin.data.write
+    # form-data 文件字段的本地上传存储（按项目隔离；客户端只得到元数据，字节留在插件库）。
+    files/upload: plugin.data.write
+    environments/create: plugin.data.write
+    environments/update: plugin.data.write
+    environments/delete: plugin.data.write
+    environments/set-default: plugin.data.write
+    apis/apply-import: plugin.data.write
+    apis/import-preview-url: plugin.data.write
+    models/list: project.view
+    models/get: project.view
+    # 文档视图 / 示例生成的按需展开：接口字段行引用的模型批量取字段表（同版本）。
+    models/expand: project.view
+    models/apply-import: plugin.data.write
+    # 页面编辑数据模型（WHTEST-2402）：按 id 改名称 / 说明 / 字段表。
+    models/update: plugin.data.write
+    models/delete: plugin.data.write
+    apis/create: plugin.data.write
+    apis/update: plugin.data.write
+    apis/set-status: plugin.data.write
+    apis/delete: plugin.data.write
+    modules/create: plugin.data.write
+    modules/rename: plugin.data.write
+    modules/delete: plugin.data.write
+    tests/create: plugin.data.write
+    tests/update: plugin.data.write
+    tests/delete: plugin.data.write
+    tests/unlink: plugin.data.write
+    scenarios/create: plugin.data.write
+    scenarios/update: plugin.data.write
+    scenarios/delete: plugin.data.write
+    scenarios/unlink: plugin.data.write
+    # 关联用例的变更通知（测试用例插件经 host.plugin.call 调用）：给关联的接口用例 / 场景用例打变更标记。
+    links/notify-case-change: plugin.data.write
+    runs/start: plugin.data.write
+    runs/cancel: plugin.data.write
+    runs/delete: plugin.data.write
+    suites/list: project.view
+    suites/get: project.view
+    suites/create: plugin.data.write
+    suites/update: plugin.data.write
+    suites/delete: plugin.data.write
+    suites/run: plugin.data.write
+    library/clone-from-version: plugin.data.write
+requires:
+  python: ">=3.12"
+  platform: ">=3.0 <4"
+  packages:
+    - PyYAML>=6.0
+    - regex>=2024.11.6
+    - cryptography>=44
+    - quickjs-ng>=0.18
+    # 数据库钩子的两个驱动（前置 / 后置 SQL）：缺失时执行明确报错，绝不静默跳过。
+    - "psycopg[binary]>=3.2"
+    - PyMySQL>=1.1
+# 服务端驱动生成任务：页面只负责创建 / 观察 / 取消，关页面、切版本、刷新都不再中断任务
+# （docs/FRONTEND-PLUGIN-CONTRACT.md §8.4 工具模式）。模型在每一批的回合里直接调用下面 aiTools
+# 里声明的读写工具落库；runner 逐条核对声明、注册归属、发起人权限与工具审批规则后挂载，
+# 回合结束以 status: done 调 ai/job-batch 收口，没有 parse / apply。
+aiJobs:
+  driver: server
+  # 覆盖要求不设条数上限：一批（≤4 个接口）可能写出几十条接口用例，每条一次保存调用，
+  # 预算按上限 200 给足（契约上限即 200）。
+  maxToolIters: 200
+  tools:
+    - list_apis
+    - get_api
+    - list_scenarios
+    - get_scenario
+    - list_test_items
+    - get_test_item
+    - get_environment
+    - run_cases
+    - get_run
+    - save_scenario
+    - save_test_item
+    - delete_scenario
+    - delete_test_item
+    # set_environment_variables（provider: host）不在此名单：aiJobs.tools 是全有全无的发起人
+    # 预检，宿主工具由 resolve_bridge_job_tools 按发起人权限逐个附加（缺 project.environment.manage
+    # 的用户照常生成、只是拿不到写环境变量这一项）。
+# 智能体工具：平台把它们注册成 wharttest__plugin_com_wharttest_api_testing__<name>，平台 AI 对话、
+# 本插件的生成任务（aiJobs 的回合）与以后经 MCP 接入的外部智能体都调同一批动作。读工具回紧凑的行，
+# 写工具原子校验并去重，拒绝时带上已存在的条目（ok:false + existing），模型据此修正或跳过。
+aiTools:
+  - name: list_apis
+    description: 分页查询当前项目的接口定义（方法、路径、参数、示例请求体；凭据类参数显示为 {{credential}} 占位），返回值附带完整目录列表 modules（含空目录）。设计接口用例、场景步骤或新建目录前用它确认 apiId、参数与已有目录。留空 projectVersionId 查全部版本，每条带 versionId。
+    action: ai/list-apis
+    mode: read
+    inputSchema:
+      type: object
+      properties:
+        projectVersionId: { type: string, description: "可选：项目版本 ID；留空查全部版本" }
+        keyword: { type: string, description: "可选：按编号、名称或路径搜索" }
+        method: { type: string, description: "可选：按 HTTP 方法筛选，如 GET、POST" }
+        module: { type: string, description: "可选：按模块名筛选" }
+        page: { type: integer, minimum: 1, description: "页码，默认 1" }
+        pageSize: { type: integer, minimum: 1, maximum: 50, description: "每页条数，默认 20，上限 50" }
+  - name: get_api
+    description: 按接口 ID 读取一个接口的完整定义：参数（位置、是否必填、示例）、示例请求体与内容类型。写请求前读它，不要凭记忆猜参数。
+    action: ai/get-api
+    mode: read
+    inputSchema:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, description: "接口 ID（list_apis 返回的 id）" }
+  - name: list_scenarios
+    description: 分页查询当前项目的场景用例（编号、名称、关联的测试用例、每一步的名称与调用）。生成或修改场景用例前先查：testCaseId 可直接查某条用例已关联的场景用例；返回已有场景时先用 get_scenario 读出内容，再决定在原场景上更新还是新增，不要重复创建。
+    action: ai/list-scenarios
+    mode: read
+    inputSchema:
+      type: object
+      properties:
+        projectVersionId: { type: string, description: "可选：项目版本 ID；留空查全部版本" }
+        keyword: { type: string, description: "可选：按场景用例编号或名称搜索" }
+        testCaseId: { type: string, description: "可选：只看关联了这条测试用例的场景用例" }
+        page: { type: integer, minimum: 1, description: "页码，默认 1" }
+        pageSize: { type: integer, minimum: 1, maximum: 50, description: "每页条数，默认 20，上限 50" }
+  - name: get_scenario
+    description: 按场景用例 ID 读取一个场景用例及其每一步（步骤 id、名称、请求方法与路径）。修改已有场景或判断该更新还是新增前先读它：更新时带上场景 id 与各步骤 id，未变化的步骤保留原样配置。
+    action: ai/get-scenario
+    mode: read
+    inputSchema:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, description: "场景用例 ID" }
+  - name: list_test_items
+    description: 分页查询当前项目的接口用例（名称、所属接口、请求方法与路径、关联的用例编号、断言数）。可按接口（apiId）查已有接口用例，避免重复设计同一调用。
+    action: ai/list-test-items
+    mode: read
+    inputSchema:
+      type: object
+      properties:
+        projectVersionId: { type: string, description: "可选：项目版本 ID；留空查全部版本" }
+        keyword: { type: string, description: "可选：按名称、关联用例编号或请求路径搜索" }
+        module: { type: string, description: "可选：按模块名筛选" }
+        apiId: { type: string, description: "可选：只看属于该接口的接口用例" }
+        linked: { type: string, description: "可选：linked 只看已关联测试用例的项，local 只看未关联测试用例的项" }
+        page: { type: integer, minimum: 1, description: "页码，默认 1" }
+        pageSize: { type: integer, minimum: 1, maximum: 50, description: "每页条数，默认 20，上限 50" }
+  - name: get_test_item
+    description: 按接口用例 ID 读取完整定义：请求（方法、路径、Query、请求头、请求体）、断言与变量提取。修改前先读它。
+    action: ai/get-test-item
+    mode: read
+    inputSchema:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, description: "接口用例 ID" }
+  - name: get_environment
+    description: 查询项目环境的配置（每个环境的基础地址、变量、请求头名、函数名、数据库密钥引用与测试账号；请求头值、函数内容与数据库账号密码不在摘要里）。写请求体或引用变量前用它：环境变量在请求值里用 {{变量名}} 引用，登录 / 权限类用例的账号密码引用测试账号，不要臆造地址、令牌或账号密码。available=false 表示当前没有注入环境摘要，此时按接口定义本身设计，不要编造。
+    action: ai/get-environment
+    mode: read
+    inputSchema:
+      type: object
+      properties:
+        environmentId: { type: string, description: "可选：环境 ID（返回条目的 id）；留空返回全部环境" }
+  - name: run_cases
+    description: 执行已保存的接口用例 / 场景用例做自测（走与页面「执行」同一条管线，出现在执行记录里，名称带「AI 自测」前缀）。传 projectVersionId 与至少一个 itemIds / scenarioIds；environmentId 优先用任务指定的环境（提示词里给定的 id），否则用 get_environment 返回的环境 id（留空回退默认环境，没有环境会报「请先选择一个执行环境」）。可选 nodeId：省略时由平台服务端发包；指定在线执行节点 ID 时通过该执行节点代发 HTTP 请求（可访问节点本机 127.0.0.1 或内网服务）。同一批用例合并进一次调用（如同一接口的全部用例一次跑完）。调用只启动执行并立即返回 run id，不等待跑完；用 get_run 查询进度与结果。环境连不上或没配环境时不要反复重试，把这几条标为未验证并继续。
+    action: ai/run-cases
+    mode: write
+    inputSchema:
+      type: object
+      required: [projectVersionId]
+      properties:
+        projectVersionId: { type: string, description: "目标项目版本 ID" }
+        itemIds: { type: array, items: { type: string }, description: "要执行的接口用例 ID 列表（save_test_item 返回的 id）" }
+        scenarioIds: { type: array, items: { type: string }, description: "要执行的场景用例 ID 列表（save_scenario 返回的 id）" }
+        environmentId: { type: string, description: "可选：环境 ID（任务指定环境或 get_environment 返回条目的 id）；留空回退默认环境" }
+        nodeId: { type: string, description: "可选：执行节点 ID；省略则由平台服务端发包，传入在线节点 ID 则通过该节点发包（支持测本地 127.0.0.1 或内网环境）" }
+  - name: get_run
+    description: 查询自测执行的进度与结果：runId 或 runIds 二选一（runIds 最多 10 个，一次合并查询多批执行）。立即返回、不等待跑完：已跑完的执行带每条结果的状态、错误、失败断言（凭据已掩码）与每行提取变量的名单（extracts，值是掩码），run 级 extractedVariables 是本轮提取的原始值（登录 token 等，供 set_environment_variables 使用；执行进程重启后会缺失，那时重跑登录用例即可），没跑完的只带进度计数，稍后继续查即可。按失败断言修正用例后重新 run_cases；同一执行查了约 10 轮仍未结束才按未验证处理，不要无限轮询。
+    action: ai/get-run
+    mode: read
+    inputSchema:
+      type: object
+      properties:
+        runId: { type: string, description: "run_cases 返回的执行 ID（run.id）" }
+        runIds: { type: array, items: { type: string }, description: "多个执行 ID（最多 10 个），一次合并查询" }
+  - name: set_environment_variables
+    description: 把运行时值写进指定环境的变量（只写环境级变量；全局变量对 AI 只读）。典型用法——鉴权正向用例需要 {{token}} 时，先 run_cases 跑登录用例 → get_run 的 extractedVariables 拿真实 token → 本工具写入（items 带 {key, value}，environmentId 用任务指定环境或 get_environment 返回的 id）→ 再保存引用 {{token}} 的用例（保存校验变量来源，无来源引用会被拒绝）。已有同名变量不覆盖（返回 variable_exists 与变量名），确要覆盖带 overwrite=true。变量名以字母或下划线开头、只含字母数字点连字符下划线（≤64），值 ≤4096 字符；只写登录态 / 会话类运行时值，业务数据 ID 不要写成环境变量。写入进项目配置的操作日志与版本变更集，写完在生成摘要里向用户说明写了哪个环境的哪些变量、值是登录所得会过期。
+    action: environment.set-variables
+    provider: host
+    mode: write
+    inputSchema:
+      type: object
+      required: [environmentId, items]
+      properties:
+        environmentId: { type: string, description: "目标环境 ID（任务指定环境或 get_environment 返回条目的 id）" }
+        items:
+          type: array
+          minItems: 1
+          maxItems: 20
+          description: "要写入的变量 [{key, value}]；一次最多 20 个"
+          items:
+            type: object
+            required: [key, value]
+            properties:
+              key: { type: string, description: "变量名：字母或下划线开头，≤64 字符" }
+              value: { type: string, description: "变量值：≤4096 字符" }
+        overwrite: { type: boolean, description: "可选：覆盖已存在的同名变量（缺省 false，遇到同名返回 variable_exists）" }
+  - name: save_api
+    description: 新建或更新一个接口定义（带 id 更新；不带 id 新建，此时须提供 projectVersionId / name / method / path）。新建时按 (method, path) 查同版本已有接口，存在则更新该接口而不是重复创建；更新只修改给出的字段并保留其它配置。
+    action: ai/save-api
+    mode: write
+    inputSchema:
+      type: object
+      properties:
+        id: { type: string, description: "接口 ID；带 id 为更新" }
+        projectVersionId: { type: string, description: "新建时的项目版本 ID" }
+        name: { type: string, description: "接口名称" }
+        method: { type: string, description: "HTTP 方法，如 GET / POST" }
+        path: { type: string, description: "接口路径" }
+        module: { type: string, description: "所属模块" }
+        summary: { type: string, description: "接口摘要" }
+        description: { type: string, description: "接口说明" }
+        contentType: { type: string, description: "请求体类型" }
+        bodyExample: { type: string, description: "请求示例" }
+        params: { type: array, items: { type: object }, description: "请求参数定义" }
+        bodyFields: { type: array, items: { type: object }, description: "请求体字段定义" }
+  - name: list_runs
+    description: 查询当前项目的接口测试执行记录（分页），用于开发自测后查看历史执行与最近结果。
+    action: ai/list-runs
+    mode: read
+    inputSchema:
+      type: object
+      properties:
+        projectVersionId: { type: string, description: "可选：项目版本 ID" }
+        page: { type: integer, minimum: 1, description: "页码，默认 1" }
+        pageSize: { type: integer, minimum: 1, maximum: 50, description: "每页条数，默认 20" }
+        sortBy: { type: string, description: "排序列（白名单：code / name / status / createdAt / startedAt）" }
+        sortDir: { type: string, enum: [asc, desc], description: "排序方向（asc / desc）" }
+  - name: save_scenario
+    description: 新建或更新一个场景用例并保存全部步骤（原子：任一步不合法整次拒绝，不会留下半截）。步骤是场景内嵌的调用配置（每步 {name?, apiId, request?, assertions, extracts}，等待步骤为 {type:"wait", ms}（更新场景时保留等待与各步骤启停：省略 enabled 沿用现值），请求缺省按接口定义预填），不再生成接口用例行。新建时必须带 projectVersionId 和 steps；带 id 则更新该场景用例并替换它的步骤列表（步骤带 id 表示修改该步，不带 id 的是新步骤；没出现的旧步骤从场景移除）——更新已存在的场景用例前先用 get_scenario 读出完整步骤，未变的步骤带原步骤 id 与原样配置，保留测试人员手工调整的内容，绝不删掉重建。testCase 填用例快照 { id, code, title, module, priority, status }，名称随用例标题。新建时若用例已关联、或已有名称 / 步骤 / 断言 / 提取都相同的场景用例，返回 ok:false 与已存在的条目——先 get_scenario 读出它，再带它的 id 更新，不要换个名称重建。apiId 必须是接口清单里的接口。
+    action: ai/save-scenario
+    mode: write
+    inputSchema:
+      type: object
+      required: [steps]
+      properties:
+        projectVersionId: { type: string, description: "新建场景用例时必填：目标项目版本 ID" }
+        id: { type: string, description: "可选：场景 ID；给了就是更新这个场景用例" }
+        name: { type: string, description: "场景用例名称（关联了用例时随用例标题，忽略此项）" }
+        description: { type: string, description: "可选：场景用例说明" }
+        testCase:
+          type: object
+          description: "可选：关联的测试用例快照；一条用例在一个项目里最多关联一个接口用例或场景用例"
+          properties:
+            id: { type: string }
+            code: { type: string }
+            title: { type: string }
+            module: { type: string }
+            priority: { type: string, enum: [P0, P1, P2] }
+            status: { type: string, enum: [draft, pending, approved, rejected] }
+        steps:
+          type: array
+          minItems: 1
+          description: "按执行顺序排列的步骤：调用步骤（type 缺省 api）每步一次接口调用、新步骤需要 assertions；等待步骤 type=wait 且带 ms；enabled 省略时更新沿用既有步骤的值"
+          items:
+            type: object
+            properties:
+              id: { type: string, description: "更新场景用例时：这一步对应的已有步骤 ID（get_scenario 的 steps[].id）；新步骤不要带 id" }
+              type: { type: string, enum: [api, wait, case], description: "步骤类型：api 接口调用（缺省）、wait 等待、case 引用 / 副本接口用例（读视图回显 type=case 的步骤带 itemId，按 case 步骤更新）" }
+              name: { type: string, description: "这一步验证点的名称，如「密码错误返回 400」" }
+              enabled: { type: boolean, description: "可选：步骤启停；省略时沿用既有步骤的值（新建默认启用）" }
+              ms: { type: integer, description: "type=wait 时填：等待毫秒（1-60000）" }
+              apiId: { type: string, description: "接口 ID（list_apis 的 id）；只能用接口清单里的；type=api 时必填（场景里已有的 case 步骤用 itemId 更新，不需要 apiId）" }
+              itemId: { type: string, description: "case 步骤（引用 / 副本接口用例）的源用例 ID（get_scenario 的 steps[].itemId）；带 itemId 的步骤按 case 步骤更新，类型与源用例关联保持不变" }
+              request:
+                type: object
+                description: "请求；path、contentType 留空沿用接口定义，query / headers 为 [{key, value}]，body 为字符串；从无请求体补加 body 时会自动推断 bodyType，也可显式指定 bodyType"
+                properties:
+                  path: { type: string }
+                  query: { type: array, items: { type: object, properties: { key: { type: string }, value: { type: string } } } }
+                  headers: { type: array, items: { type: object, properties: { key: { type: string }, value: { type: string } } } }
+                  contentType: { type: string }
+                  bodyType: { type: string, enum: [none, json, form, raw, multipart], description: "可选：请求体类型（留空时新建或从 none 补 body 会自动推断）" }
+                  body: { type: string }
+              assertions:
+                type: array
+                description: "断言（type=api 的新步骤必填，第一条断言 HTTP 状态码 source=status；更新既有步骤可省略）"
+                items:
+                  type: object
+                  required: [source, operator]
+                  properties:
+                    source: { type: string, enum: [status, json, header, text, time] }
+                    property: { type: string, description: "json 用 JSONPath（$.data.id），header 填请求头名，status 留空" }
+                    operator: { type: string, description: "status：eq ne in lt lte gt gte；json：eq ne contains notExists exists gt lt ge le regex type；header：eq contains exists notExists regex；text：eq contains notContains regex；time：lt lte gt ge" }
+                    value: { type: string }
+              extracts:
+                type: array
+                description: "变量提取，后续步骤用 {{变量名}} 引用"
+                items:
+                  type: object
+                  required: [variable]
+                  properties:
+                    variable: { type: string, description: "小写字母 / 下划线 / 数字" }
+                    source: { type: string, enum: [json, header, text, status] }
+                    property: { type: string, description: "JSONPath 或请求头名" }
+  - name: save_test_item
+    description: 新建或更新一个接口用例（接口节点下的正常 / 异常用例；不放进场景用例）。接口用例必须挂在接口下：新建时必须带 projectVersionId、apiId、name 与 assertions，缺 apiId 直接拒绝；带 id 则更新该接口用例（只改给出的字段，没给出的请求字段 / 断言 / 提取保持原样——更新已存在的接口用例前先用 get_test_item 读出完整内容，保留测试人员手工调整的参数、前置 / 后置与断言，不能把接口绑定清空，绝不删掉重建）。去重：同一接口下调用、断言与提取都相同、或名称相同的接口用例已存在时不创建，返回 ok:false 与已存在的条目——要修改就带它的 id 更新，否则跳过。apiId 必须属于目标项目版本。
+    action: ai/save-test-item
+    mode: write
+    inputSchema:
+      type: object
+      required: [assertions]
+      properties:
+        projectVersionId: { type: string, description: "新建接口用例时必填：目标项目版本 ID" }
+        id: { type: string, description: "可选：接口用例 ID；给了就是更新这个接口用例" }
+        name: { type: string, description: "接口用例名称（新建时必填）" }
+        apiId: { type: string, description: "接口 ID（list_apis 的 id）；接口用例必须挂在接口下，新建必填" }
+        request:
+          type: object
+          description: "请求；形状与 save_scenario 的步骤相同（从无请求体补加 body 时会自动推断 bodyType，也可显式指定）"
+          properties:
+            path: { type: string }
+            query: { type: array, items: { type: object, properties: { key: { type: string }, value: { type: string } } } }
+            headers: { type: array, items: { type: object, properties: { key: { type: string }, value: { type: string } } } }
+            contentType: { type: string }
+            bodyType: { type: string, enum: [none, json, form, raw, multipart], description: "可选：请求体类型（留空时新建或从 none 补 body 会自动推断）" }
+            body: { type: string }
+        assertions:
+          type: array
+          minItems: 1
+          description: "断言；第一条断言 HTTP 状态码（source=status）。形状与 save_scenario 的步骤相同"
+          items:
+            type: object
+            required: [source, operator]
+            properties:
+              source: { type: string, enum: [status, json, header, text, time] }
+              property: { type: string }
+              operator: { type: string }
+              value: { type: string }
+        extracts:
+          type: array
+          items:
+            type: object
+            required: [variable]
+            properties:
+              variable: { type: string }
+              source: { type: string, enum: [json, header, text, status] }
+              property: { type: string }
+  - name: delete_api
+    description: 按接口 ID 删除接口定义（id 单个或 ids 批量，单次最多 500 个）；接口名下的接口用例会随接口一并删除，并同步从引用它的场景步骤中移除。删除前先用 list_apis / get_api 确认目标。
+    action: ai/delete-api
+    mode: write
+    inputSchema:
+      type: object
+      properties:
+        id: { type: string, description: "接口 ID（单个删除时使用）" }
+        ids:
+          type: array
+          items: { type: string }
+          maxItems: 500
+          description: "接口 ID 列表（批量删除时使用）"
+  - name: delete_scenario
+    description: 按场景用例 ID 删除一个场景用例。步骤是场景内嵌的调用配置，随场景一起删除；dropUnusedSteps 参数为兼容保留（只影响存量场景里引用接口用例的旧步骤：默认 true 时把只被它引用的步骤接口用例一并删除，关联了测试用例的步骤不删）。生成任务里只能删除本任务创建的场景用例，且只删本任务创建的步骤。
+    action: ai/delete-scenario
+    mode: write
+    inputSchema:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, description: "场景用例 ID" }
+        dropUnusedSteps: { type: boolean, description: "默认 true：没有被其它场景用例引用的步骤一并删除" }
+  - name: delete_test_item
+    description: 按接口用例 ID 删除一个接口用例；它同时从引用它的场景用例里移除。生成任务里只能删除本任务创建的接口用例；关联了测试用例的接口用例不能由工具删除。
+    action: ai/delete-test-item
+    mode: write
+    inputSchema:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, description: "接口用例 ID" }
+  - name: create_module
+    description: 在当前项目版本下新建接口目录（多级路径用「/」分隔，如「用户中心/登录」）；新建前先用 list_apis 查看返回的 modules 查重，目录已存在时返回 duplicate_name。
+    action: modules/create
+    mode: write
+    inputSchema:
+      type: object
+      required: [projectVersionId, name]
+      properties:
+        projectVersionId: { type: string, description: "目标项目版本 ID" }
+        name: { type: string, maxLength: 100, description: "目录名称或多级路径（以「/」分隔）" }
+provides:
+  - api_testing.apis
+  - api_testing.models
+  - api_testing.tests
+  - api_testing.runs
+permissions:
+  - project.view
+  - plugin.data.write
+# WHTEST-826：声明出网能力，宿主才会把项目出网白名单注入 _host（outboundTargets）。
+capabilities:
+  - outbound:http
+  # 项目环境（docs/PROJECT-CONFIG.md）：宿主在调用参数带 environmentId 时注入已解析的 _host.environment。
+  - environment:read
+  # 执行节点发包：node:read 供选择在线节点，node:exec 供经宿主 host.node.httpRequest 走所选节点代发 HTTP。
+  - node:read
+  - node:exec
+license:
+  free: true
+  editions:
+    - community
+    - pro
+    - enterprise
+data:
+  class: none
+# 测试用例插件是可选依赖：没有它时接口测试照常闭环（独立接口用例），有它时页面才提供「关联测试用例」。
+optionalConsumes:
+  - pluginId: com.wharttest.test-cases
+    export: cases.list@1
+    mode: read
+    # AI 生成与后续在对话里的调整都可以调用测试用例插件的只读工具（按编号找用例、读用例全文）。
+    aiTools: true
+    reason: 页面从测试用例插件选择用例来关联接口用例或场景用例，关联后只保存用例的编号/标题/模块/优先级/状态快照；提供方未安装或停用时本插件照常工作，只是不能新增关联。
+    reasonEn: The page picks test cases from Test Cases to link a test item or a scenario; only a code/title/module/priority/status snapshot is stored. The plugin keeps working when the provider is absent or disabled, it just cannot add new links.
+  - pluginId: com.wharttest.test-cases
+    export: cases.get@1
+    mode: read
+    aiTools: true
+    reason: AI 生成按用例生成场景用例时，页面读取所选用例的步骤与预期结果；提供方未安装或停用时仍可按接口生成接口用例。
+    reasonEn: When generating one scenario per test case, the page reads the selected cases' steps and expected results; without the provider the page can still generate test items from API definitions.
+  - pluginId: com.wharttest.requirements
+    export: requirements.coords@1
+    mode: read
+    reason: 选择测试用例时按关联需求的来源文档与功能模块分组；旧快照缺坐标或需求侧改名 / 换模块时，页面按需求 id 批量解析最新坐标。提供方不可用时退回用例快照里的坐标，分组照常显示。
+    reasonEn: Test case pickers group candidates by the source document and module of their linked requirements; old snapshots or moved / renamed requirements are resolved by id. When unavailable, the snapshot coordinates are used instead.
+  - pluginId: com.wharttest.requirements
+    export: documents.list@1
+    mode: read
+    reason: 选择测试用例时分组名的名称事实源在需求插件：关联需求快照缺名称（旧数据只存了 id）或需求已删除时，按需求目录的当前文档 / 模块名展示分组，一次读取全目录名称。提供方不可用时退回快照名或内部 id，分组照常显示。
+    reasonEn: Picker group names resolve through the requirements catalog when a snapshot carries no name (old rows store ids only) or the requirement is gone; one call reads all current document / module names. When unavailable, the snapshot name or the internal id is shown instead.
+exports:
+  - name: apis.list@1
+    kind: data
+    mode: read
+    title: 分页查询接口定义
+    titleEn: List API Definitions
+    description: 按项目版本、关键词、请求方法与模块分页查询当前项目的接口定义（默认每页 50 条，上限 200；传 all 时全量返回，上限 2000）。
+    descriptionEn: Paginated API definitions of the current project filtered by version, keyword, HTTP method, and module (default pageSize 50, max 200; pass all to return everything, cap 2000).
+    action: apis/list
+    permission: project.view
+    scope: project
+    inputSchema:
+      type: object
+      properties:
+        projectVersionId: { type: string, description: "可选项目版本 ID；留空返回全部版本" }
+        keyword: { type: string, description: "按编号、名称或路径搜索" }
+        matchCases: { type: boolean, description: "可选：关键词同时命中接口名下接口用例的名称（含关联用例的快照标题）" }
+        method: { type: string, description: "按 HTTP 方法筛选（如 GET / POST）" }
+        module: { type: string, description: "按模块名筛选" }
+        all: { type: boolean, description: "可选：全量取数（不分页，一次返回全部，上限 2000；接口页的树用）" }
+        page: { type: integer, minimum: 1, default: 1 }
+        pageSize: { type: integer, minimum: 1, maximum: 200, default: 50 }
+    outputSchema:
+      type: object
+      required: [ok, items, total, page, pageSize]
+      properties:
+        ok: { type: boolean }
+        items: { type: array }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+        modules: { type: array, description: "当前筛选范围下的模块名列表" }
+  - name: tests.list@1
+    kind: data
+    mode: read
+    title: 分页查询接口用例
+    titleEn: List API Cases
+    description: 按项目版本、关键词、接口模块与关联状态分页查询接口用例（默认每页 50 条，上限 200）。
+    descriptionEn: Paginated API cases filtered by version, keyword, module, and link state (default pageSize 50, max 200).
+    action: tests/list
+    permission: project.view
+    scope: project
+    inputSchema:
+      type: object
+      properties:
+        projectVersionId: { type: string, description: "可选项目版本 ID；留空返回全部版本" }
+        keyword: { type: string, description: "按名称、关联用例编号或请求路径搜索" }
+        module: { type: string, description: "按接口模块或关联用例快照的模块筛选" }
+        linked: { type: string, enum: [linked, local], description: "linked 只看已关联测试用例的用例，local 只看未关联测试用例的用例" }
+        apiId: { type: string, description: "只看属于该接口定义的接口用例" }
+        unbound: { type: boolean, description: "可选：只看没有绑定接口定义的接口用例（存量补绑兜不到的行）；接口用例现已必须挂接口，此过滤只对存量生效" }
+        all: { type: boolean, description: "可选：全量取数（不分页，一次返回全部，上限 2000；接口页的树用）" }
+        page: { type: integer, minimum: 1, default: 1 }
+        pageSize: { type: integer, minimum: 1, maximum: 200, default: 50 }
+    outputSchema:
+      type: object
+      required: [ok, items, total, page, pageSize]
+      properties:
+        ok: { type: boolean }
+        items: { type: array }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+        modules: { type: array, description: "当前筛选范围下的模块名列表" }
+  - name: scenarios.list@1
+    kind: data
+    mode: read
+    title: 分页查询场景用例
+    titleEn: List Scenario Cases
+    description: 按项目版本与关键词分页查询场景用例编排（接口用例的串联执行序列）。
+    descriptionEn: Paginated scenario-case orchestrations (chained API case sequences) filtered by version and keyword.
+    action: scenarios/list
+    permission: project.view
+    scope: project
+    inputSchema:
+      type: object
+      properties:
+        projectVersionId: { type: string, description: "可选项目版本 ID；留空返回全部版本" }
+        keyword: { type: string, description: "按编号或名称搜索" }
+        page: { type: integer, minimum: 1, default: 1 }
+        pageSize: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        sortBy: { type: string, description: "排序列（白名单：code / name / stepCount / description / updatedAt）" }
+        sortDir: { type: string, enum: [asc, desc], description: "排序方向（asc / desc）" }
+    outputSchema:
+      type: object
+      required: [ok, items, total, page, pageSize]
+      properties:
+        ok: { type: boolean }
+        items: { type: array }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+  - name: runs.list@1
+    kind: data
+    mode: read
+    title: 分页查询执行记录
+    titleEn: List Execution Runs
+    description: 按项目版本分页查询批量执行记录及其状态与环境信息（排队 / 进行中 / 已完成 / 已取消）。
+    descriptionEn: Paginated batch execution runs of the current project version with status and environment info (queued / running / finished / cancelled).
+    action: runs/list
+    permission: project.view
+    scope: project
+    inputSchema:
+      type: object
+      properties:
+        projectVersionId: { type: string, description: "可选项目版本 ID；留空返回全部版本" }
+        page: { type: integer, minimum: 1, default: 1 }
+        pageSize: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        sortBy: { type: string, description: "排序列（白名单：code / name / environmentName / total / status / durationMs / createdAt）" }
+        sortDir: { type: string, enum: [asc, desc], description: "排序方向（asc / desc）" }
+    outputSchema:
+      type: object
+      required: [ok, items, total, page, pageSize]
+      properties:
+        ok: { type: boolean }
+        items: { type: array }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+  # 用例变更通知：测试用例插件在用例被删除 / 内容变动后调用（弱依赖，从它的页面经 host.plugin.call 发起）。
+  # 关联了这些用例的接口用例与场景用例打上变更标记——用例快照多一个 change 字段
+  # ({ state: deleted | changed, at, fields, by })：删除 = 红色删除线，变动 = 黄色变动标记。保存接口用例 / 场景用例
+  # 清除「变动」、「删除」保留到解除关联。按用例 ID 寻址、跨项目下全部版本，不要求 projectVersionId。
+  - name: suites.list@1
+    kind: data
+    mode: read
+    title: 分页查询测试套件
+    titleEn: List Test Suites
+    description: 按项目版本与关键词分页查询测试套件（接口用例 + 场景用例 + 环境的持久化批次，可重复执行）。
+    descriptionEn: Paginated test suites of the current project version (persisted batches of API cases, scenario cases, and an environment, re-runnable).
+    action: suites/list
+    permission: project.view
+    scope: project
+    inputSchema:
+      type: object
+      properties:
+        projectVersionId: { type: string, description: "可选项目版本 ID；留空返回全部版本" }
+        keyword: { type: string, description: "按编号或名称搜索" }
+        page: { type: integer, minimum: 1, default: 1 }
+        pageSize: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        sortBy: { type: string, description: "排序列（白名单：code / name / environment / itemCount / scenarioCount / updatedAt）" }
+        sortDir: { type: string, enum: [asc, desc], description: "排序方向（asc / desc）" }
+    outputSchema:
+      type: object
+      required: [ok, items, total, page, pageSize]
+      properties:
+        ok: { type: boolean }
+        items: { type: array }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+  - name: links.notify_change@1
+    kind: action
+    mode: write
+    title: 通知用例变更
+    titleEn: Notify Test Case Change
+    description: >-
+      测试用例插件在用例被删除或内容变动后调用：给本插件里关联了这些用例的接口用例与场景用例打上变更标记（删除 = 红色删除线，变动 = 黄色变动标记并写明改了哪些字段），变动通知可同时用用例当前的编号 / 标题 / 模块 / 优先级 / 状态刷新保存的快照。保存接口用例或场景用例即确认「变动」标记，「删除」标记保留到解除关联。按用例 ID 寻址、覆盖项目下全部版本，一次 1–200 条。
+    descriptionEn: >-
+      Called by Test Cases after a case is deleted or its content changes: marks the API cases and scenario cases that link these cases (deleted = red strikethrough, changed = yellow change mark naming the fields that moved) and may refresh the stored snapshot with the case's current fields. Saving an API case or scenario case acknowledges its changed mark; a deleted mark stays until the link is removed. By case id, across every version of the project; 1-200 cases per call.
+    action: links/notify-case-change
+    permission: plugin.data.write
+    scope: project
+    inputSchema:
+      type: object
+      required: [changes]
+      properties:
+        changes:
+          type: array
+          description: "要通知的用例变更，1–200 条；用例 ID 重复时取靠后的一条（以最新一次通知为准）"
+          items:
+            type: object
+            required: [id, change]
+            additionalProperties: false
+            properties:
+              # 取值范围写在说明里、由 worker 校验：这一层再放 enum 数组就超过开放接口 Schema 的 6 层深度上限。
+              id: { type: string, minLength: 1, maxLength: 128, description: "用例 ID（测试用例插件的用例 ID），按原样精确匹配" }
+              change: { type: string, description: "deleted = 用例已删除；changed = 用例内容已变动" }
+              # 同理不写 items：字段名由 worker 按白名单过滤。
+              fields: { type: array, description: "可选：本次变动的字段名字符串数组（title / preconditions / steps 等），只用于提示" }
+              code: { type: string, maxLength: 64, description: "可选：用例当前编号；change = changed 时用它刷新保存的快照" }
+              title: { type: string, maxLength: 200, description: "可选：用例当前标题；change = changed 时刷新快照，关联项的名称随之变化" }
+              module: { type: string, maxLength: 100, description: "可选：用例当前模块" }
+              priority: { type: string, description: "可选：用例当前优先级（P0 / P1 / P2）" }
+              status: { type: string, description: "可选：用例当前评审状态（draft / pending / approved / rejected）" }
+    outputSchema:
+      type: object
+      required: [ok, changes]
+      properties:
+        ok: { type: boolean }
+        changes:
+          type: array
+          description: "每条通知一项：{ id, change, linked }；linked 表示本项目里有接口用例或场景用例关联了该用例、此刻带着标记，没有关联时为 false"
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              change: { type: string }
+              linked: { type: boolean }
+# 事件目录（notification.event@1，docs/NOTIFICATIONS.md §11）：worker 在批量执行收尾时上报
+# run.finished；link 是本插件页面的站内路径前缀，宿主拼 linkQuery 后跳转。
+notifications:
+  events:
+    - key: ai.generated
+      title: 接口用例与场景用例生成完毕
+      titleEn: API case generation finished
+      level: info
+      link: /api-testing
+      facts:
+        - key: scenarios
+          label: 场景用例
+          labelEn: Scenario cases
+        - key: tests
+          label: 接口用例
+          labelEn: API cases
+        - key: rejected
+          label: 忽略
+          labelEn: Rejected
+    - key: run.finished
+      title: 执行结束
+      titleEn: Run finished
+      level: info
+      link: /api-testing
+      facts:
+        - key: status
+          label: 状态
+          labelEn: Status
+        - key: total
+          label: 总数
+          labelEn: Total
+        - key: passed
+          label: 通过
+          labelEn: Passed
+        - key: failed
+          label: 失败
+          labelEn: Failed
+client:
+  runtime: iframe
+  entry: frontend/dist/index.html
+  sdk: "^2.0"
+  scope: project
+  placement:
+    mode: standalone
+    order: 40
+    icon: plug
+  apiAllowlist:
+    - host.context
+    - host.modal.mask
+    - host.project.environments
+    - plugin.invoke
+    - host.download
+    # 基座统一文件服务（multipart 文件字段 / AI 生成素材）：精确授权，host:read/write 不隐含。
+    - host.files.upload
+    - host.files.delete
+    - host.plugin.listAvailable
+    - host.plugin.call
+    # AI 生成开跑后弹出宿主 AI 对话面板并聚焦本任务的系统会话（精确声明，host:read/write 不隐含）。
+    - host.openChatSession
+  slots:
+    - slot: project.nav.item
+      id: com.wharttest.api-testing.nav
+      label: 接口测试
+      order: 40
+      path: /api-testing
+      permission: project.view
+      contract: project.nav.item@1
+      icon: plug
+      data:
+        labelEn: API Testing
+        shortLabelEn: API
+    - slot: project.page.route
+      id: com.wharttest.api-testing.page
+      label: 接口测试
+      order: 40
+      path: /api-testing
+      permission: project.view
+      contract: project.page.route@1
+      data:
+        labelEn: API Testing
+overview:
+  # 项目概览的指标目录（前端插件契约 §9）：概览图表卡由基座统一绘制，插件只声明并供数。
+  # 目录按《质量指标》清单收口：本插件承担 §12–19 共 8 条。比率类指标 worker 回「value = 百分比、
+  # total = 100」；执行通过率的口径是「通过 ÷ 已执行（通过 + 失败 + 错误，被跳过的不计）」，与
+  # UI 自动化（§22）一致；带 denominator 的比率只回分子，分母取另一个插件的计数指标、由宿主合成
+  # （两个插件的 worker 之间不互通）。
+  # 分组显示名对齐《质量指标》的类型列（前端插件契约 §9.1 overview.name）
+  name: 接口自动化
+  nameEn: API Testing
+  metrics:
+    # 《质量指标》§12 接口总数
+    - id: apis-total
+      format: number
+      charts: [stat]
+      name: 接口总数
+      nameEn: Total APIs
+    # §13 单接口用例总数
+    - id: api-cases-single-total
+      format: number
+      charts: [stat]
+      name: 单接口用例总数
+      nameEn: Total single-API cases
+    # §14 平均每单接口用例数 = 单接口用例数 ÷ 接口总数（计数均值，不是百分比）
+    - id: api-cases-per-api
+      format: number
+      charts: [stat]
+      name: 平均每单接口用例数
+      nameEn: Avg cases per API
+    # §15 单接口用例覆盖率 = 已有单接口用例的接口数 ÷ 接口总数
+    - id: api-single-case-coverage
+      format: number
+      charts: [stat, gauge, progress]
+      name: 单接口用例覆盖率
+      nameEn: Single-API case coverage
+    # §16 接口场景用例总数
+    - id: api-cases-scenario-total
+      format: number
+      charts: [stat]
+      name: 接口场景用例总数
+      nameEn: Total API scenario cases
+    # §17 接口场景用例覆盖率：公式为「接口自动化用例数（单接口 + 场景）÷ 功能用例总数（测试用例插件）」
+    - id: api-automation-coverage
+      format: number
+      charts: [stat, gauge, progress]
+      name: 接口场景用例覆盖率
+      nameEn: API automation coverage
+      denominator:
+        pluginId: com.wharttest.test-cases
+        metric: cases-total
+    # §18 单接口自动化执行通过率：通过 ÷ 已执行（通过 + 失败 + 错误，被跳过的不计）
+    - id: api-single-run-pass-rate
+      format: number
+      charts: [stat, gauge, progress]
+      name: 单接口自动化执行通过率
+      nameEn: Single-API automation pass rate
+    # §19 接口场景用例执行通过率：口径同上，按场景条目计
+    - id: api-scenario-run-pass-rate
+      format: number
+      charts: [stat, gauge, progress]
+      name: 接口场景用例执行通过率
+      nameEn: API scenario pass rate
+compatibility:
+  kernel: ">=3.0 <4"
+  protocol: wharttest.rpc/1
+  sdk: "^2.0"

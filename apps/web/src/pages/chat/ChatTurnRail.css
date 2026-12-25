@@ -1,0 +1,335 @@
+/* =============================================================================
+   对话消息流左侧轮次导航轨道（ChatTurnRail）与悬停预览浮卡。
+   所有色彩与阴影均复用 theme.css token，浅色 / 深色主题自动跟随。
+   选择器以 :is(.page-chat, .qc-popover) 开头：同一套轨道也挂在快捷对话抽屉里
+   （QuickChatWidget.messages.tsx；抽屉根容器见 QuickChatWidget.css 的 .qc-popover，
+   双作用域先例同 ChatPage.context.css 的 :is(.page-chat, .qc-context-pane)）。
+   ============================================================================= */
+
+:is(.page-chat, .qc-popover) .chat-stage {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+
+}
+
+/* ---------------- 左侧圆点轨道 ---------------- */
+:is(.page-chat, .qc-popover) .chat-turn-rail {
+  /* 现代浏览器原生 Scrollspy 增强（Chrome 140+）；旧浏览器由 JS 同步 .is-current 与 aria-current */
+  scroll-target-group: auto;
+  display: flex;
+  flex: 0 0 28px;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  padding: 16px 0 12px 6px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:is(.page-chat, .qc-popover) .chat-turn-rail-track {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  max-height: 100%;
+  margin: auto 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+:is(.page-chat, .qc-popover) .chat-turn-rail-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* 每个圆点拥有宽松的点击 / 悬停命中区，避免指针微移抖动 */
+:is(.page-chat, .qc-popover) .chat-turn-dot {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 14px;
+  border-radius: 999px;
+  color: var(--text-4);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+:is(.page-chat, .qc-popover) .chat-turn-dot:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+:is(.page-chat, .qc-popover) .chat-turn-dot-mark {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text-4) 42%, transparent);
+}
+
+/* 未加载的更早历史轮次略柔和，悬停与点击同样可用 */
+:is(.page-chat, .qc-popover) .chat-turn-dot.is-unloaded .chat-turn-dot-mark {
+  background: color-mix(in srgb, var(--text-4) 26%, transparent);
+}
+
+/* 主会话主动唤醒推送：带强调色细环区分于普通用户轮次 */
+:is(.page-chat, .qc-popover) .chat-turn-dot.is-proactive .chat-turn-dot-mark {
+  width: 6.5px;
+  height: 6.5px;
+  background: color-mix(in srgb, var(--accent) 52%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+/* 悬停 / 聚焦预览态 */
+:is(.page-chat, .qc-popover) .chat-turn-dot:hover .chat-turn-dot-mark,
+:is(.page-chat, .qc-popover) .chat-turn-dot.is-previewed .chat-turn-dot-mark {
+  width: 8px;
+  height: 8px;
+  background: var(--text-2);
+}
+
+:is(.page-chat, .qc-popover)
+  .chat-turn-dot.is-proactive:hover
+  .chat-turn-dot-mark,
+:is(.page-chat, .qc-popover)
+  .chat-turn-dot.is-proactive.is-previewed
+  .chat-turn-dot-mark {
+  background: var(--accent);
+}
+
+/* 当前视口激活态：用 :is() 合并原生 :target-current 与回退类 .is-current（禁止逗号并列），
+   同时通过尺寸 + 柔和外环而非仅靠颜色表达状态（满足色觉无障碍要求） */
+:is(.page-chat, .qc-popover)
+  .chat-turn-dot:is(:target-current, .is-current)
+  .chat-turn-dot-mark {
+  width: 8px;
+  height: 8px;
+  background: var(--text-1);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--text-1) 14%, transparent);
+}
+
+:is(.page-chat, .qc-popover)
+  .chat-turn-dot.is-proactive:is(:target-current, .is-current)
+  .chat-turn-dot-mark {
+  width: 8.5px;
+  height: 8.5px;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+:is(.page-chat, .qc-popover) .chat-turn-dot.is-jumping .chat-turn-dot-mark {
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+}
+
+/* ---------------- 抽屉消息行的轮次锚点（完整页锚点行是 .msg，抽屉行是 .qc-msg） ----------------
+   跳转后目标行 tabIndex=-1 供编程聚焦；指针点击不落焦点环，键盘激活按完整页同一手法给气泡焦点环 */
+.qc-popover .qc-msg[data-turn-anchor]:focus {
+  outline: none;
+}
+
+.qc-popover .qc-msg[data-turn-anchor]:focus-visible .qc-msg-bubble {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+/* ---------------- 悬停预览浮卡（Top Layer Popover / Fixed Portal） ---------------- */
+.chat-turn-hovercard {
+  position: fixed;
+  inset: auto;
+  z-index: 1200;
+  display: none;
+  flex-direction: column;
+  gap: 7px;
+  width: min(328px, calc(100vw - 88px));
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 13px 15px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-1);
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  transform: translateX(-4px) scale(0.985);
+  pointer-events: auto;
+}
+
+.chat-turn-hovercard:is(:popover-open, .is-open) {
+  display: flex;
+  opacity: 1;
+  transform: translateX(0) scale(1);
+}
+
+.chat-turn-hovercard.is-proactive {
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--border));
+}
+
+@starting-style {
+  .chat-turn-hovercard:is(:popover-open, .is-open) {
+    opacity: 0;
+    transform: translateX(-4px) scale(0.985);
+  }
+}
+
+.chat-turn-hovercard-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.chat-turn-hovercard-kicker-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.chat-turn-hovercard-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.chat-turn-hovercard-preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.chat-turn-hovercard-preview.is-empty {
+  color: var(--text-4);
+  font-style: italic;
+}
+
+.chat-turn-hovercard-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 2px;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.chat-turn-hovercard-count {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-turn-hovercard-hint {
+  color: var(--accent);
+}
+
+.chat-turn-hovercard-time {
+  flex: 0 0 auto;
+}
+
+/* 跳转到目标轮次时的柔和视觉提示，帮助眼睛立刻锁定对应消息 */
+:is(.page-chat, .qc-popover) .msg:focus {
+  outline: none;
+}
+
+:is(.page-chat, .qc-popover) .msg:focus-visible .msg-bubble {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+:is(.page-chat, .qc-popover) .chat-scroll:focus:not(:focus-visible) {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.page-chat, .qc-popover) .chat-turn-dot-mark {
+    transition:
+      width 0.14s ease,
+      height 0.14s ease,
+      background-color 0.14s ease,
+      box-shadow 0.14s ease;
+  }
+
+  .chat-turn-hovercard {
+    transition:
+      opacity 0.14s ease,
+      transform 0.14s ease,
+      display 0.14s ease,
+      overlay 0.14s ease;
+    transition-behavior: allow-discrete;
+  }
+
+  :is(.page-chat, .qc-popover) .chat-turn-dot.is-jumping .chat-turn-dot-mark {
+    animation: chat-turn-dot-pulse 0.9s ease-in-out infinite;
+  }
+
+  /* 抽屉行（.qc-msg）与完整页消息行（.msg）共用同一组跳转闪烁动画 */
+  :is(.page-chat, .qc-popover) .msg--jump-flash .msg-bubble,
+  .qc-popover .qc-msg--jump-flash .qc-msg-bubble {
+    animation: chat-turn-jump-flash 1.3s ease-out;
+  }
+}
+
+@keyframes chat-turn-dot-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+}
+
+@keyframes chat-turn-jump-flash {
+  0% {
+    box-shadow:
+      0 0 0 2px var(--accent),
+      0 0 0 6px var(--accent-soft);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/* 极窄屏幕隐藏圆点轨道，优先保证消息正文阅读宽度 */
+@media (max-width: 768px) {
+  :is(.page-chat, .qc-popover) .chat-turn-rail {
+    display: none;
+  }
+}
+
+/* 窄抽屉（与侧栏 / 上下文面板浮层回落同口径 ≤539px，抽屉最小 400px）隐藏圆点轨道，
+   与完整页 @media ≤768px 隐藏同一意图：优先保证消息正文阅读宽度 */
+@container qc-drawer (max-width: 539px) {
+  .qc-popover .chat-turn-rail {
+    display: none;
+  }
+}

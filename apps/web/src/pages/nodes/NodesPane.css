@@ -1,0 +1,777 @@
+/* 服务 · 执行节点（/app/nodes）样式：全部使用 theme.css 变量，严禁硬编码明暗色值。 */
+
+.nodes-page {
+  gap: 12px;
+}
+
+.nodes-page .page-head {
+  margin-bottom: 0;
+}
+
+.nodes-denied {
+  flex: 0 1 auto;
+}
+
+/* 状态分段器：与项目管理页 .segmented 同款（全局 theme.css 提供 seg 规格），此处仅补计数徽标 */
+.search-toolbar .nodes-segmented.ant-segmented {
+  flex: 0 0 auto;
+}
+
+.nodes-alert-wrap {
+  padding: 10px 12px 0;
+}
+
+.nodes-pagination {
+  flex: 0 0 auto;
+}
+
+.nodes-table-wrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  overflow: hidden;
+  max-inline-size: 100%;
+  min-height: 0;
+  container-type: inline-size;
+}
+
+.nodes-table-wrap .nodes-table {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.nodes-table-wrap .nodes-table > .ant-spin,
+.nodes-table-wrap .nodes-table > .ant-spin-nested-loading,
+.nodes-table-wrap .nodes-table > .ant-spin > .ant-spin-container,
+.nodes-table-wrap .nodes-table .ant-table,
+.nodes-table-wrap .nodes-table .ant-table-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.nodes-table-wrap .nodes-table .ant-table-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.nodes-table-wrap:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+.nodes-table {
+  width: 100%;
+  min-width: 0;
+}
+
+.nodes-table table {
+  width: 100%;
+  min-width: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.nodes-table thead {
+  background: var(--table-head);
+}
+
+/* 双向吸顶：thead 用不透明 --table-head，左上角表头同时横向吸顶并压住其余列头与首列。 */
+
+.nodes-table thead th:first-child {
+  inset-inline-start: 0;
+  z-index: 3;
+}
+
+.nodes-table tbody tr td.nodes-row-head {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  /* 横向滚动时粘滞首列必须自带不透明底色，否则经过的单元格内容会透出重叠（J1dwnddMUPByP3g5）。 */
+  background-color: var(--surface);
+  font-weight: 500;
+  text-align: left;
+}
+
+.nodes-table tbody tr:hover td{
+  background-color: var(--row-hover);
+}
+:root[data-theme="dark"] {
+  .nodes-table tbody tr:hover td,
+  .ant-table-cell-row-hover {
+    background-color: var(--row-hover) !important;
+  }
+}
+
+/* 横向粘滞首列悬浮态叠在 --surface 上，既与同行 td 零色差又遮挡滚动经过的单元格。 */
+.nodes-table tbody tr:hover th.nodes-row-head,
+:root[data-theme="dark"] .nodes-table tbody tr:hover th.nodes-row-head {
+  background-color: var(--surface);
+  background-image: linear-gradient(var(--row-hover), var(--row-hover));
+}
+
+.nodes-cell-title,
+.nodes-cell-sub,
+.nodes-cell-mono {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 240px;
+}
+
+.nodes-cell-title {
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+
+.nodes-cell-sub {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  /* font-family: var(--font-mono, monospace); */
+}
+
+.nodes-cell-mono {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  /* font-family: var(--font-mono, monospace); */
+}
+
+.nodes-status-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- 环境就绪（node.environment 快照） ---------- */
+.nodes-env {
+  display: block;
+  max-width: 240px;
+}
+
+.nodes-env-ok {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+/* 环境异常列：缺失组件警示行；未检测 / 全部就绪走弱提示色 */
+.nodes-env-issue {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 220px;
+  font-size: var(--fs-sm);
+  color: var(--warning-ink);
+}
+
+.nodes-env-issue--none {
+  color: var(--text-ph);
+}
+
+/* 操作列：≤3 个平铺文本钮的行内排布（>3 收 Ellipsis + Dropdown） */
+.nodes-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ---------- 环境初始化对话框（宿主 AppDialog 基座，间距对齐 UI-SPEC §3.1 4px 基数） ---------- */
+.nodes-envinit {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.nodes-envinit section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nodes-envinit-title {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+/* 占位 / 空态提示行 */
+.nodes-envinit-quiet {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+}
+
+/* 包库分区：与初始化分区之间的分隔线（UI-SPEC §1.3 --border-soft） */
+.nodes-envinit-library {
+  border-top: 1px solid var(--border-soft);
+  padding-top: 16px;
+}
+
+.nodes-envinit-missing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* 弹窗内 Tag 自带的 inline-end 外边距与容器 gap 叠加，统一归零走 gap 排布 */
+.nodes-envinit .ant-tag {
+  margin-inline-end: 0;
+}
+
+/* 匹配安装包：卡片式勾选行；选中走品牌浅底（UI-SPEC §1.1 选中列表） */
+.nodes-envinit-pkgs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nodes-envinit-pkg-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.nodes-envinit-pkg-row:hover {
+  background: var(--surface-hover);
+}
+
+.nodes-envinit-pkg-row.is-checked {
+  background: var(--accent-soft);
+}
+
+.nodes-envinit-pkg-row .ant-checkbox-wrapper {
+  margin-top: 2px;
+}
+
+.nodes-envinit-pkg-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nodes-envinit-pkg-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.nodes-envinit-pkg-ver {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-1);
+}
+
+.nodes-envinit-pkg-size {
+  font-size: var(--fs-xs);
+  color: var(--text-5);
+}
+
+.nodes-envinit-pkg-file {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-xs);
+  color: var(--text-4);
+}
+
+/* 初始化结果：逐包一行，成功 / 失败走语义色（UI-SPEC §1.5） */
+.nodes-envinit-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nodes-envinit-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--fs-sm);
+}
+
+.nodes-envinit-result.is-ok {
+  color: var(--success-ink);
+}
+
+.nodes-envinit-result.is-fail {
+  color: var(--danger);
+}
+
+.nodes-envinit-result svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.nodes-envinit-result-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.nodes-envinit-result-ver {
+  margin-inline-start: 6px;
+  color: var(--text-4);
+}
+
+.nodes-envinit-result-msg {
+  display: block;
+  margin-top: 2px;
+}
+
+/* 初始化进行中的长提示（footer 按钮只留短文案） */
+.nodes-envinit-hint {
+  font-size: var(--fs-xs);
+  color: var(--text-4);
+}
+
+/* 上传表单：可见标签 + 三列栅格（组件 / 系统 / 架构），版本 / 备注 / 文件整行 */
+.nodes-envinit-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.nodes-envinit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nodes-envinit-label {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-5);
+}
+
+.nodes-envinit-form .ant-select {
+  width: 100%;
+}
+
+/* 字段带可见标签（J1dwnddM2ks82FQR）：标签在上、控件在下，栅格单元内纵向排布。 */
+.nodes-envinit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nodes-envinit-field-label {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  color: var(--text-2);
+}
+
+.nodes-envinit-field .ant-select,
+.nodes-envinit-field .ant-input {
+  width: 100%;
+}
+
+.nodes-envinit-field.nodes-envinit-form-file {
+  display: flex;
+  flex-direction: row;
+  /* 顶对齐：已选文件列表挂在按钮下方，居中对齐会把标签坠到半行。 */
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* 标签与「选择文件」按钮行（32px）垂直居中；选择器对准真实类名 nodes-envinit-label。 */
+.nodes-envinit-field.nodes-envinit-form-file .nodes-envinit-label {
+  flex: 0 0 auto;
+  line-height: 32px;
+}
+
+.nodes-envinit-form-halves {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.nodes-envinit-form-file {
+  grid-column: 1 / -1;
+}
+
+.nodes-envinit-file-row {
+  display: flex;
+  /* 「选择文件」「上传」压在首行，文件列表留在按钮下方。 */
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* 长文件名：让 Upload 包装器可收缩，文件名走 antd 自带省略，不撑破整行。 */
+.nodes-envinit-form-file .ant-upload-wrapper {
+  min-width: 0;
+}
+
+/* 包库表格：文件名可很长，收窄省略避免撑破弹窗 */
+.nodes-envinit-table {
+  margin-top: 4px;
+}
+
+.nodes-envinit-file-cell {
+  display: block;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nodes-envinit-file-note {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--text-5);
+}
+
+.nodes-table .nodes-col-visibility,
+.nodes-table .nodes-cell-visibility {
+  width: 68px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.nodes-table .nodes-cell-visibility .ant-switch {
+  vertical-align: middle;
+}
+
+.nodes-page .ant-switch-disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.nodes-table .nodes-col-actions {
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 操作列表头与行内按钮均居中（WHTEST-817） */
+.nodes-table th.nodes-col-actions {
+  text-align: center;
+}
+
+.nodes-page .btn.nodes-danger {
+  color: var(--danger);
+}
+
+/* 深色主题 .btn-ghost:hover 会把字色洗成品牌蓝，危险钮 hover 保持 danger 色 */
+.nodes-page .btn.nodes-danger:hover:not(:disabled) {
+  color: var(--danger);
+}
+
+.nodes-skel {
+  display: inline-block;
+  height: 14px;
+  width: 72%;
+}
+
+/* ---------- 接入弹窗与复制按钮 ---------- */
+.nodes-form,
+.nodes-issued {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.nodes-radio-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.nodes-radio-item input[type="radio"] {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.nodes-radio-item label {
+  cursor: pointer;
+}
+
+.nodes-form-alert {
+  font-size: var(--fs-xs);
+}
+
+.nodes-token-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+}
+
+.nodes-token-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-xs);
+  color: var(--text-1);
+}
+
+.nodes-cmd-wrap.copyable {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  padding: 8px 10px;
+}
+
+.nodes-cmd-pre {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow-x: auto;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-1);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.nodes-copy-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.nodes-copy-btn {
+  min-inline-size: 28px;
+  min-block-size: 28px;
+  padding: 0 6px;
+}
+
+.nodes-copy-svg--done {
+  display: none;
+}
+
+.nodes-copy-btn[data-copied] .nodes-copy-svg--idle {
+  display: none;
+}
+
+.nodes-copy-btn[data-copied] .nodes-copy-svg--done {
+  display: block;
+  color: var(--success);
+}
+
+.nodes-copy-btn[data-failed] {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.nodes-copy-tip {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: calc(100% + 4px);
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-1);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+  z-index: 4;
+}
+
+.nodes-copy-btn[data-copied] + .nodes-copy-tip,
+.nodes-copy-btn[data-failed] + .nodes-copy-tip {
+  opacity: 1;
+}
+
+.nodes-search-toolbar {
+  padding: 12px 0 !important;
+  border-bottom: none !important;
+  padding-top: 0 !important;
+}
+
+.radio-item {
+  margin-right: 10px;
+}
+
+@media (hover: hover) {
+  .nodes-cmd-wrap.copyable {
+    display: block;
+    position: relative;
+  }
+
+  .nodes-cmd-wrap.copyable .nodes-cmd-pre {
+    padding-inline-end: 40px;
+  }
+
+  .nodes-cmd-wrap.copyable .nodes-copy-wrap {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-end: 8px;
+  }
+
+  .nodes-cmd-wrap.copyable .nodes-copy-btn {
+    opacity: 0;
+    background: var(--surface);
+    transition: opacity 0.15s ease;
+  }
+
+  .nodes-cmd-wrap.copyable:hover .nodes-copy-btn,
+  .nodes-cmd-wrap.copyable:focus-within .nodes-copy-btn,
+  .nodes-cmd-wrap.copyable .nodes-copy-btn:focus-visible,
+  .nodes-cmd-wrap.copyable .nodes-copy-btn[data-copied],
+  .nodes-cmd-wrap.copyable .nodes-copy-btn[data-failed] {
+    opacity: 1;
+  }
+}
+
+/* 宽容器下表宽已足够放下全部列：让表体贴合 100% 并关掉横向溢出，避免 min-width:100% 的亚像素取整产生多余横向滚动条；窄于 880px 仍保留横向滚动。 */
+@container (min-width: 880px) {
+  .nodes-table .ant-table-header > table,
+  .nodes-table .ant-table-body > table {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .nodes-table .ant-table-body {
+    overflow-x: hidden;
+  }
+}
+
+/* ---------- 窄容器：表格切换为堆叠卡片（@container） ---------- */
+@container (width < 680px) {
+  .nodes-table,
+  .nodes-table thead,
+  .nodes-table tbody,
+  .nodes-table tr,
+  .nodes-table th,
+  .nodes-table td {
+    display: block;
+  }
+
+  .nodes-table thead {
+    display: none;
+  }
+
+  .nodes-table tbody tr {
+    margin: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .nodes-table tbody tr td.nodes-row-head,
+  .nodes-table tbody tr:hover th.nodes-row-head,
+  :root[data-theme="dark"] .nodes-table tbody tr td.nodes-row-head,
+  :root[data-theme="dark"] .nodes-table tbody tr:hover th.nodes-row-head {
+    position: sticky;
+    inset-block-start: 0;
+    inset-inline-start: auto;
+    z-index: 2;
+    padding: 10px 12px;
+    background-color: var(--surface);
+    background-image: linear-gradient(var(--surface-soft), var(--surface-soft));
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .nodes-table tbody tr:hover td,
+  :root[data-theme="dark"] .nodes-table tbody tr:hover td {
+    background-color: transparent;
+  }
+
+  .nodes-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    text-align: right;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .nodes-table td:last-child {
+    border-bottom: 0;
+  }
+
+  .nodes-table td::before {
+    flex: 0 0 auto;
+    color: var(--text-4);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+  }
+
+  .nodes-table td.nodes-cell-status::before {
+    content: var(--col-status) ": ";
+  }
+
+  .nodes-table td.nodes-cell-env::before {
+    content: var(--col-env) ": ";
+  }
+
+  .nodes-table td.nodes-cell-envissue::before {
+    content: var(--col-env-issue) ": ";
+  }
+
+  .nodes-table td.nodes-cell-workspace::before {
+    content: var(--col-workspace) ": ";
+  }
+
+  .nodes-table td.nodes-cell-seen::before {
+    content: var(--col-seen) ": ";
+  }
+
+  .nodes-table td.nodes-cell-visibility::before {
+    content: var(--col-visibility) ": ";
+  }
+
+  .nodes-table td.nodes-cell-actions::before {
+    content: var(--col-actions) ": ";
+  }
+
+  .nodes-table .nodes-cell-actions .btn-ghost:last-child {
+    margin-inline-end: 0;
+  }
+
+  .nodes-cell-title,
+  .nodes-cell-sub,
+  .nodes-cell-mono {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nodes-copy-tip,
+  .nodes-copy-btn {
+    transition: none;
+  }
+}

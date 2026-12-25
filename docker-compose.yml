@@ -1,0 +1,73 @@
+name: wharttest3
+
+services:
+  control-plane:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wharttest-control-plane
+    restart: unless-stopped
+    # 停机时通知 worker 最多排空 35 秒（进行中的邮件 / Webhook 发送），加上操作日志与投递缓冲补写；
+    # Docker 默认 10 秒就 SIGKILL，会把审计缓冲和投递记录一起截断。
+    stop_grace_period: 45s
+    ports:
+      - "${WHARTTEST_PORT:-8080}:8080"
+    environment:
+      WHARTTEST_STORAGE_DIR: /var/lib/wharttest/storage
+      # 项目配置 · 凭据配置：项目密钥（Git 令牌）的主密钥（base64 的 32 字节，多实例必须设置；
+      # 留空则单实例用数据卷里的 keys/project-secrets.key，备份要带上）。
+      WHARTTEST_SECRET_KEY: ${WHARTTEST_SECRET_KEY:-}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://wharttest:wharttest@postgres:5432/wharttest}
+      # 安全 · 操作日志：可信反向代理网段（逗号分隔，支持 CIDR）与留存天数（0 = 永久保留）。
+      # 留空即用默认值：只信任本机回环；留存跟随「设置 → 存储」或默认 180 天。
+      WHARTTEST_TRUSTED_PROXIES: ${WHARTTEST_TRUSTED_PROXIES:-}
+      WHARTTEST_OPLOG_RETENTION_DAYS: ${WHARTTEST_OPLOG_RETENTION_DAYS:-}
+      # 服务 · 通知管理：投递记录与站内信的留存天数（0 = 永久保留，留空默认 30 天）。
+      WHARTTEST_NOTIFICATION_RETENTION_DAYS: ${WHARTTEST_NOTIFICATION_RETENTION_DAYS:-}
+      # 插件安全：T0 离线包签名可信公钥（JSON keyId→PEM）与静态资源令牌密钥。
+      # 未配置公钥时 T0 包一律被拒；令牌密钥多副本/重启必须固定，否则已下发链接会 401。
+      WHARTTEST_PLUGIN_TRUSTED_PUBKEYS: ${WHARTTEST_PLUGIN_TRUSTED_PUBKEYS:-}
+      WHARTTEST_ASSET_TOKEN_SECRET: ${WHARTTEST_ASSET_TOKEN_SECRET:-}
+      WHARTTEST_INSTALL_RECORD_SECRET: ${WHARTTEST_INSTALL_RECORD_SECRET:-}
+      WHARTTEST_INSTALL_LOCK_TIMEOUT: ${WHARTTEST_INSTALL_LOCK_TIMEOUT:-}
+      WHARTTEST_PLUGIN_ROUTE_FALLBACK_PERMISSION: ${WHARTTEST_PLUGIN_ROUTE_FALLBACK_PERMISSION:-}
+      # 插件授权（docs/插件授权规范.md §16）：商业插件授权的根 CA PEM 文本；未配置时重启后
+      # 快照里的 .lic 授权验证失败、商业插件停摆（启动日志有显式告警）。
+      WHARTTEST_LICENSE_ROOT_CA_PEM: ${WHARTTEST_LICENSE_ROOT_CA_PEM:-}
+      # Git 出站（docs/Git出站策略.md）：Git 主机出站白名单、CA 文件与明文凭据开关。留空即默认值：
+      # 不限制主机（黑名单恒生效）、使用系统信任根、不向明文 http 发送凭据。
+      WHARTTEST_GIT_ALLOWED_HOSTS: ${WHARTTEST_GIT_ALLOWED_HOSTS:-}
+      # CA 文件路径在容器内解析：本服务只挂了存储卷、镜像里没有证书。PEM 请放进存储卷
+      # （如 /var/lib/wharttest/storage/git-ca.pem），或在下方 volumes 自行加一条只读 bind mount。
+      WHARTTEST_GIT_CA_FILE: ${WHARTTEST_GIT_CA_FILE:-}
+      # 仅隔离内网里只能走 http 的托管平台：设为 1 / true 后 Git 令牌在明文链路上传输。默认关。
+      WHARTTEST_GIT_ALLOW_PLAINTEXT_CREDENTIALS: ${WHARTTEST_GIT_ALLOW_PLAINTEXT_CREDENTIALS:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+    volumes:
+      - wharttest_storage:/var/lib/wharttest/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: wharttest-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-wharttest}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wharttest}
+      POSTGRES_DB: ${POSTGRES_DB:-wharttest}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - wharttest_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-wharttest}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  wharttest_storage:
+  wharttest_pgdata:

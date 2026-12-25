@@ -1,0 +1,17 @@
+/*
+ * 右列子菜单的展示型小节（系统管理 → 「运维管理」小节，数据来自 routes.ts 的 NavGroup.sections）：
+ * 纯视觉父级——标题不可点击、不参与顺序记忆 / 高亮 / 命令面板；颜色与字号一律走全局 Token，不写明暗专属色值。
+ */
+.subnav-section-title {
+  padding: 10px 9px 2px;
+  color: var(--text-5);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  font-weight: 500;
+  user-select: none;
+}
+
+/* 小节条目相对普通子菜单条目缩进，视觉上挂在标题之下。 */
+.subnav .menu-item.is-indented {
+  padding-left: 24px;
+}

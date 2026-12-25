@@ -1,0 +1,356 @@
+/* 环境依赖（settings-runtime）页面私有样式：只补布局，颜色一律走 theme.css token。 */
+
+.rtenv-page {
+  gap: 12px;
+}
+
+.rtenv-page .page-head {
+  margin-bottom: 0;
+}
+
+.rtenv-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rtenv-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.rtenv-body > * {
+  flex: 0 0 auto;
+}
+
+.rtenv-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.rtenv-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  min-width: 0;
+}
+
+.rtenv-stat-label {
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+}
+
+.rtenv-stat-value {
+  color: var(--text-1);
+  font-size: var(--fs-lg-2);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kv.rtenv-kv {
+  grid-template-columns: 124px minmax(0, 1fr);
+  align-items: baseline;
+  padding-left: 10px;
+}
+
+.kv.rtenv-kv dd {
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.rtenv-mono {
+  font-size: var(--fs-md);
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.rtenv-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ---------- 表单与后置校验 ---------- */
+.rtenv-install-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rtenv-field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rtenv-label {
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+
+.rtenv-hint {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+}
+
+.rtenv-install-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rtenv-install-row .input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rtenv-mirror-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rtenv-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.rtenv-field .input {
+  width: 100%;
+}
+
+.rtenv-input:is(:user-invalid, .rtenv-input--invalid) {
+  border-color: var(--danger);
+}
+
+.rtenv-field-error {
+  color: var(--danger);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+
+.rtenv-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rtenv-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- 分段切换（宿主基础依赖 / 任务记录） ---------- */
+
+.rtenv-tabs.ant-segmented {
+  flex: 0 0 auto;
+}
+/* ---------- 响应式表格（sticky 表头 + 键盘滚动 + 容器查询适配） ---------- */
+.rtenv-table-region {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(360px, 52vh);
+  scroll-padding-top: 38px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  container-type: inline-size;
+  background: var(--surface);
+}
+
+.rtenv-table-region:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+.rtenv-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--fs-xs);
+}
+
+.rtenv-table thead {
+  background: var(--table-head);
+}
+
+.rtenv-table th,
+.rtenv-table td {
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+/* th 密度沿用旧手抄值（.table--density 变体只收口 td），td 密度统一走 theme.css 的 8px 12px */
+.rtenv-table th {
+  padding: 8px 12px;
+}
+
+.rtenv-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--table-head);
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.rtenv-table thead th:first-child {
+  inset-inline-start: 0;
+  z-index: 3;
+}
+
+.rtenv-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--surface);
+  color: var(--text-1);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.rtenv-table tbody tr:last-child th,
+.rtenv-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.rtenv-table tbody tr:hover td {
+  background: var(--row-hover);
+}
+
+/* 横向吸顶首列悬浮态叠在 --surface 上，既与同行 td 零色差又遮挡滚动经过的单元格。 */
+.rtenv-table tbody tr:hover th {
+  background-color: var(--surface);
+  background-image: linear-gradient(var(--row-hover), var(--row-hover));
+}
+
+.rtenv-col-version {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+.rtenv-col-summary {
+  color: var(--text-2);
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rtenv-col-action {
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 操作列表头与行内按钮均居中（WHTEST-817） */
+th.rtenv-col-action {
+  text-align: center;
+}
+
+
+.rtenv-log-pre {
+  margin: 0;
+  padding: 12px;
+  max-height: 55vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  color: var(--text-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.rtenv-dialog-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+}
+
+@media (max-width: 960px) {
+  .rtenv-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rtenv-mirror-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (width < 560px) {
+  .rtenv-table,
+  .rtenv-table thead,
+  .rtenv-table tbody,
+  .rtenv-table tr,
+  .rtenv-table th,
+  .rtenv-table td {
+    display: block;
+  }
+
+  .rtenv-table thead {
+    display: none;
+  }
+
+  .rtenv-table tbody tr {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .rtenv-table tbody th,
+  .rtenv-table tbody td {
+    position: static;
+    padding: 3px 0;
+    border: 0;
+    background: transparent;
+    background-image: none;
+    white-space: normal;
+  }
+
+  .rtenv-table tbody tr:hover th,
+  .rtenv-table tbody tr:hover td {
+    background: transparent;
+    background-image: none;
+  }
+
+  .rtenv-table tbody td[data-label]::before {
+    content: attr(data-label) ": ";
+    color: var(--text-4);
+    font-weight: 500;
+  }
+
+  .rtenv-col-action {
+    text-align: center;
+    margin-top: 4px;
+  }
+}

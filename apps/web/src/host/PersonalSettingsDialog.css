@@ -1,0 +1,120 @@
+/* 账号设置弹窗（头像菜单 →「账号设置」）：类名一律 ps- 前缀，颜色只用 theme token；
+   弹窗外框（圆角、阴影、标题栏、底部动作条）由 AppDialog 基座提供。 */
+
+.ps-dialog {
+  /* 内容区高度固定一档（视口矮了随之收短）：切换分区只换右侧列表，弹窗外框不跳。
+     上限取到外观与语言分区（四行 + 实时预览）在常规桌面高度下刚好不出现滚动条。 */
+  --ps-body-h: clamp(320px, calc(100vh - 264px), 620px);
+}
+
+/* 最大化（全屏）时不再钉 620px：吃满 modal body 的弹性高度，底部不留空白。
+   AppDialog 的全屏链（.is-maximized）已把 modal 高度定到 100dvh，modal body 是 flex:1 的弹性项。 */
+.ant-modal.app-dialog.ps-dialog.is-maximized {
+  --ps-body-h: 100%;
+}
+
+/* 左右两栏各自布局、右侧列表自己滚动：弹窗内容区不再整体滚动，两栏可以贴到弹窗左右边缘。 */
+.ant-modal.app-dialog.ps-dialog .ant-modal-body.modal-body {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* ---------- 主体：左列分区菜单 + 右侧设置列表 ---------- */
+.ps-body {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  height: var(--ps-body-h);
+}
+
+.ps-menu.ant-menu {
+  padding: 10px 6px 12px 4px;
+  overflow-y: auto;
+  border-inline-end: 0;
+  background: transparent;
+  font-size: var(--fs-md);
+}
+
+.ps-content {
+  min-width: 0;
+  padding: 9px 20px 16px;
+  overflow: auto;
+}
+
+/* ---------- 弹窗底部的动作位（各分区的保存 / 恢复默认经 portal 渲染进来） ---------- */
+.ps-actions {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* ---------- 设置行（三个分区共用）：标签在左、控件靠右，行间细线分隔 ---------- */
+.ps-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.ps-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 46px;
+  padding: 12px 0;
+}
+
+.ps-row + .ps-row {
+  border-top: 1px solid var(--border-soft);
+}
+
+.ps-row-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: var(--lh-md);
+}
+
+.ps-row-control {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  max-inline-size: 100%;
+}
+
+/* 内容较宽的行（卡片网格 / 预览画布 / 事件清单）：标签与动作占第一行，内容整宽另起一行 */
+.ps-row-body {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+
+/* 修改密码分区（PasswordPane）的行内输入框：右对齐定宽，不随内容伸缩。 */
+.ps-pwd-input {
+  width: 240px;
+}
+
+/* 分区本体按需加载时的占位，以及分区加载 / 渲染失败时的提示（带一个「刷新页面」出口） */
+.ps-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 0;
+  color: var(--text-4);
+  font-size: var(--fs-md);
+  line-height: var(--lh-md);
+  text-align: center;
+}
+
+@media (forced-colors: active) {
+  .ps-row + .ps-row {
+    border-top: 1px solid CanvasText;
+  }
+}

@@ -1,0 +1,137 @@
+/* 个人通知设置（账号设置弹窗 →「通知设置」分区）：类名一律 ncs- 前缀，颜色只用 theme.css 变量。
+   设置行本身的排版（标签在左、控件靠右、行间细线）来自弹窗共享的 .ps-row。 */
+
+.ncs-notice {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: var(--fs-sm);
+}
+
+.ncs-notice span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ncs-state {
+  padding: 28px 0;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  text-align: center;
+}
+
+/* 弹窗底部动作（取消 / 保存，经 portal 渲染到弹窗底部） */
+.ncs-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- 提醒方式：行右侧并排的复选框 ---------- */
+.ncs-channel-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 16px;
+}
+
+.ncs-channel-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  line-height: var(--lh-md);
+  cursor: pointer;
+}
+
+.ncs-channel-row input[type="checkbox"] {
+  flex: 0 0 auto;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.ncs-channel-row input[type="checkbox"]:disabled {
+  cursor: default;
+}
+
+/* 整行悬停时把复选框的 hover 提示延伸到整行（锁定行除外）；
+   复选框已是 AntD Checkbox，可见描边在 .ant-checkbox-inner 上（原生 input 规则保留给未迁移的结构） */
+.ncs-channel-row:not(.is-locked):hover input[type="checkbox"] {
+  border-color: var(--btn-primary-bg);
+}
+
+.ncs-channel-row:not(.is-locked):hover .ant-checkbox-inner {
+  border-color: var(--btn-primary-bg);
+}
+
+.ncs-channel-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 不可用的渠道：整行弱化，只读 */
+.ncs-channel-row.is-locked {
+  color: var(--text-4);
+  cursor: default;
+}
+
+.ncs-channel-reason {
+  flex: 0 0 auto;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-xs);
+  white-space: nowrap;
+}
+
+/* ---------- 订阅：行首选范围（下拉），下面整宽列事件、一行一个开关 ---------- */
+.ncs-scope {
+  min-width: 160px;
+  max-width: 100%;
+}
+
+.ncs-events {
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.ncs-group + .ncs-group {
+  margin-top: 14px;
+}
+
+.ncs-group-title {
+  margin-bottom: 2px;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: var(--lh-xs);
+}
+
+.ncs-event-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 5px 0;
+}
+
+.ncs-event-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  line-height: var(--lh-sm);
+  overflow-wrap: anywhere;
+}
+
+.ncs-event-row .ant-switch {
+  flex: 0 0 auto;
+}

@@ -1,0 +1,85 @@
+/* 对话文档附件（完整对话页 + 快捷对话抽屉共用），全部引用 theme 语义 Token。 */
+
+.chat-doc-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px 2px;
+}
+
+.chat-msg-docs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.chat-msg-docs.is-compact {
+  margin-bottom: 4px;
+}
+
+.chat-doc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 280px;
+  min-height: 28px;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-soft);
+  color: var(--text-1);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+}
+
+.chat-doc-icon {
+  flex: 0 0 auto;
+  color: var(--text-2);
+}
+
+.chat-doc-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-doc-meta {
+  flex: 0 0 auto;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ant-btn.chat-doc-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-3);
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.ant-btn.chat-doc-remove:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text-1);
+}
+
+.ant-btn.chat-doc-remove:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

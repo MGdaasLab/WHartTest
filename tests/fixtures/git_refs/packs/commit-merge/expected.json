@@ -1,0 +1,23 @@
+{
+ "commit": {
+  "sha": "982c4cb78f004e66bf704e308f2be0e3faee5ed4",
+  "parents": [
+   "12a0d836b69a85dfe1214da51d0fb4bbf03d9b22",
+   "29385dda1b443105081335bf4106ec3c579adce1"
+  ],
+  "committedAt": 1796086804,
+  "title": "merge side into main",
+  "grandparent": "c6e0e0b9fca2e3e92bded0751bb205f98f51e3f7"
+ },
+ "files": [
+  {
+   "path": "side.txt",
+   "status": "A",
+   "binary": false,
+   "additions": 1,
+   "deletions": 0,
+   "sizeBefore": 0,
+   "sizeAfter": 10
+  }
+ ]
+}

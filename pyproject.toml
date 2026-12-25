@@ -1,0 +1,75 @@
+[project]
+name = "wharttest-workspace"
+version = "3.0.0"
+description = "WHartTest 3.0 Microkernel Platform Foundation Monorepo"
+requires-python = ">=3.12"
+license = { file = "LICENSE" }
+dependencies = [
+    "wharttest-contracts",
+    "wharttest-kernel",
+    "wharttest-licensing",
+    "wharttest-services",
+    "wharttest-plugins",
+    "wharttest-ai",
+    "wharttest-server",
+    "wharttest-plugin-sdk",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "httpx>=0.27",
+    "ruff>=0.7",
+    "pytest-xdist>=3.8.0",
+]
+
+[tool.uv.sources]
+wharttest-contracts = { workspace = true }
+wharttest-kernel = { workspace = true }
+wharttest-licensing = { workspace = true }
+wharttest-services = { workspace = true }
+wharttest-plugins = { workspace = true }
+wharttest-ai = { workspace = true }
+wharttest-server = { workspace = true }
+wharttest-plugin-sdk = { workspace = true }
+
+[tool.uv.workspace]
+members = [
+    "packages/contracts",
+    "packages/kernel",
+    "packages/licensing",
+    "packages/services",
+    "packages/plugins",
+    "packages/ai",
+    "apps/server",
+    "plugin-devkit/backend-sdk",
+]
+
+# 全量门禁默认并行（pytest-xdist，AGENTS.md §6 / §7）：8 逻辑核的机器开 6 个 worker，留余量给 PG / Go / Node
+# 子进程；--dist worksteal 动态偷取任务，消除单文件上万行（如 api-testing 169 用例）的巨型长尾阻塞。
+# 覆盖方式（后者生效）：低配 Runner 用 PYTEST_ADDOPTS="-n <核数>"；串行回退用 PYTEST_ADDOPTS="-n 0" 或命令行 -n 0。
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests", "plugin-devkit/backend-sdk/tests"]
+pythonpath = ["plugin-devkit/backend-sdk/src"]
+addopts = [
+    "-p",
+    "no:cacheprovider",
+    "-n",
+    "6",
+    "--dist",
+    "worksteal",
+]
+# heavy：会起子进程（Go 节点 / Node / T1 worker）或真实监听端口的重用例。纯标注、不排除：
+# 供 -m heavy 单独跑、-m "not heavy" 快速局部回归与耗时统计（--durations）用。
+markers = ["heavy: spawns subprocesses (Go node / Node / T1 worker) or listens on real ports"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "B008"]

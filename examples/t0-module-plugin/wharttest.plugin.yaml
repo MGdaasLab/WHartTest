@@ -1,0 +1,45 @@
+manifestVersion: 1
+id: wharttest.module.api-testing
+name: 接口测试
+version: 1.0.0
+apiVersion: "1.x"
+kind: module
+tier: T0
+distribution: binary
+entry:
+  python: wharttest_plugin_api:ApiTestingModule
+inject:
+  - projects
+permissions:
+  - case.view
+  - case.write
+  - execution.run
+capabilities:
+  - event:subscribe:execution.finished@1
+  - db:schema:plugin_api_testing
+license:
+  sku: wharttest.module.api-testing
+  free: true
+  editions:
+    - community
+    - pro
+    - enterprise
+data:
+  class: auxiliary
+  schema: plugin_api_testing
+  retention: keep
+client:
+  runtime: bundled
+  slots:
+    - slot: nav.item
+      id: api-testing.nav
+      label: 接口测试
+      order: 25
+      permission: case.view
+      contract: nav.item@1
+    - slot: page.route
+      id: api-testing.page
+      label: 接口测试
+      path: /api-testing
+      permission: case.view
+      contract: page.route@1

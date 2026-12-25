@@ -1,0 +1,9 @@
+# 基础底座方案包 (pack-base: 仅启用 L1 基础底座 3 个核心服务)
+# 生产基座只保留平台层能力（身份/项目治理、审批、审计），业务域服务与页面已移除；
+# 方案包只登记核心服务，不再有 module/integration 条目与 disabled patch。
+name: pack-base
+bundles:
+  - id: wharttest.core.identity
+  - id: wharttest.core.approvals
+  - id: wharttest.core.audit
+patches: []

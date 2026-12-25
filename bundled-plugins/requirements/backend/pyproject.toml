@@ -1,0 +1,14 @@
+[project]
+name = "wharttest-requirements-backend"
+version = "0.1.0"
+description = "WHartTest 需求管理插件后端（T1 JSON-RPC Worker）"
+requires-python = ">=3.12"
+dependencies = ["wharttest-plugin-sdk>=0.1.0"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "B008"]

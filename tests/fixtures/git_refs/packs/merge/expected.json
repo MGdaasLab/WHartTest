@@ -1,0 +1,81 @@
+{
+ "have": "678a667763dabcb2d348c1fca28514634977fefb",
+ "want": "f240e64d788bcf004dd316a9907b86181301d88f",
+ "commits": [
+  {
+   "sha": "f240e64d788bcf004dd316a9907b86181301d88f",
+   "parents": [
+    "f0b5767a644093ee710297bf3c4c8571a74da2e0",
+    "7a40fd5489056da21935734fbbbe0f6f636e3a02"
+   ],
+   "author_name": "Ada Lovelace",
+   "author_email": "ada@example.com",
+   "author_time": 1795140005,
+   "author_offset": 480,
+   "committer_name": "Ada Lovelace",
+   "committer_email": "ada@example.com",
+   "committer_time": 1795140005,
+   "committer_offset": 480,
+   "summary": "Merge branch 'feature'"
+  },
+  {
+   "sha": "f0b5767a644093ee710297bf3c4c8571a74da2e0",
+   "parents": [
+    "678a667763dabcb2d348c1fca28514634977fefb"
+   ],
+   "author_name": "Ada Lovelace",
+   "author_email": "ada@example.com",
+   "author_time": 1795140004,
+   "author_offset": 480,
+   "committer_name": "Ada Lovelace",
+   "committer_email": "ada@example.com",
+   "committer_time": 1795140004,
+   "committer_offset": 480,
+   "summary": "main: print 2"
+  },
+  {
+   "sha": "7a40fd5489056da21935734fbbbe0f6f636e3a02",
+   "parents": [
+    "900e68ea332b3cab6ad17bceaca8f5864afa9e1d"
+   ],
+   "author_name": "Ada Lovelace",
+   "author_email": "ada@example.com",
+   "author_time": 1795140003,
+   "author_offset": 480,
+   "committer_name": "Ada Lovelace",
+   "committer_email": "ada@example.com",
+   "committer_time": 1795140003,
+   "committer_offset": 480,
+   "summary": "feature: drop feature.c"
+  },
+  {
+   "sha": "900e68ea332b3cab6ad17bceaca8f5864afa9e1d",
+   "parents": [
+    "678a667763dabcb2d348c1fca28514634977fefb"
+   ],
+   "author_name": "Ada Lovelace",
+   "author_email": "ada@example.com",
+   "author_time": 1795140002,
+   "author_offset": 480,
+   "committer_name": "Ada Lovelace",
+   "committer_email": "ada@example.com",
+   "committer_time": 1795140002,
+   "committer_offset": 480,
+   "summary": "feature: util returns 1"
+  }
+ ],
+ "files": [
+  {
+   "path": "app.c",
+   "status": "modified"
+  },
+  {
+   "path": "lib/util.c",
+   "status": "modified"
+  }
+ ],
+ "deltaObjects": {
+  "base": 0,
+  "range": 1
+ }
+}

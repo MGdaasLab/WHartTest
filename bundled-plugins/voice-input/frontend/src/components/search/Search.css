@@ -1,0 +1,38 @@
+.app-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--text-4);
+}
+
+.app-search--block {
+  width: 100%;
+}
+
+.app-search__input,
+.app-search .ant-input-affix-wrapper {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  border-radius: var(--radius-xs);
+}
+
+.app-search__shortcut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: var(--surface-muted);
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  line-height: 1;
+  font-weight: 500;
+}
+
+.app-search:focus-within {
+  color: var(--text-2);
+}

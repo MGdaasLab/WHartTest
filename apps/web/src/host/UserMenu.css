@@ -1,0 +1,488 @@
+/* 顶栏右上角用户菜单（.um-*）：复用 theme.css token，零硬编码明暗色值。 */
+
+.um-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  cursor: pointer;
+  transition: scale 0.12s ease;
+}
+
+.um-trigger:active {
+  scale: 0.94;
+}
+
+.um-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.um-trigger[aria-expanded='true']:focus-visible {
+  outline-offset: 4px;
+}
+
+/* ---------- 顶栏与下拉菜单头像环态：复用 UserAvatar（.uav）并叠加交互环 ---------- */
+.um-avatar {
+  box-shadow: var(--apple-shadow-sm);
+  transition: box-shadow 0.14s ease;
+}
+
+.um-avatar-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.um-online-dot {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  inline-size: 10px;
+  block-size: 10px;
+  border: 2px solid var(--apple-card-bg-solid, var(--surface));
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.um-trigger:hover:not([aria-expanded='true']) .um-avatar {
+  box-shadow: 0 0 0 3px var(--surface-soft);
+}
+
+.um-trigger[aria-expanded='true'] .um-avatar {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 3.5px var(--accent);
+}
+
+@supports (color: color-mix(in oklab, white, black)) {
+  .um-trigger:hover:not([aria-expanded='true']) .um-avatar {
+    box-shadow:
+      0 0 0 3px color-mix(in oklab, var(--accent) 18%, transparent),
+      0 2px 6px -1px color-mix(in oklab, var(--text-1) 14%, transparent);
+  }
+
+  :root[data-theme='dark'] .um-trigger:hover:not([aria-expanded='true']) .um-avatar {
+    box-shadow:
+      0 0 0 3px color-mix(in oklab, var(--accent) 28%, transparent),
+      0 2px 6px color-mix(in oklab, var(--bg) 60%, transparent);
+  }
+
+  .um-avatar--lg {
+    box-shadow:
+      0 0 0 2px var(--apple-card-bg-solid, var(--surface)),
+      0 0 0 3px color-mix(in oklab, var(--accent) 20%, var(--border-soft)),
+      0 4px 10px -2px color-mix(in oklab, var(--text-1) 12%, transparent);
+  }
+
+  :root[data-theme='dark'] .um-avatar--lg {
+    box-shadow:
+      0 0 0 2px var(--apple-card-bg-solid, var(--surface)),
+      0 0 0 3px color-mix(in oklab, var(--accent) 28%, var(--border-soft)),
+      0 4px 12px color-mix(in oklab, var(--bg) 65%, transparent);
+  }
+}
+
+/* ---------- 下拉 Popover 面板 ---------- */
+.um-popover {
+  box-sizing: border-box;
+  inline-size: 256px;
+  max-inline-size: calc(100vw - 32px);
+  padding: 4px;
+  border: 1px solid var(--apple-card-border-outer, var(--border));
+  border-radius: var(--apple-radius-sm, 8px);
+  background: var(--apple-card-bg-solid, var(--surface));
+  box-shadow: var(--shadow-pop);
+  color: var(--text-1);
+}
+
+/* 锚点定位仅在支持 position-area 时接管，避免旧浏览器失去居中或停在 (0, 0)。 */
+@supports (position-area: block-end) {
+  .um-popover[popover] {
+    inset: auto;
+    margin: 6px 0 0 0;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-end) {
+  .um-popover[popover] {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+  }
+}
+
+.um-popover[data-fallback-open='false'] {
+  display: none;
+}
+
+.um-popover[data-fallback-open='true'] {
+  position: fixed;
+  z-index: var(--z-topbar-menu);
+  display: block;
+  margin: 0;
+}
+
+.um-profile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 8px 8px 10px;
+}
+
+.um-profile-meta {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.um-profile-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.um-profile-name {
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.um-role-badge {
+  flex: 0 0 auto;
+  max-inline-size: 96px;
+  overflow: hidden;
+  padding: 1px 6px;
+  border: 1px solid var(--accent-border);
+  border-radius: 5px;
+  background: var(--accent-soft-2);
+  color: var(--accent-ink);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.um-profile-email {
+  overflow: hidden;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.um-sep {
+  block-size: 1px;
+  margin: 4px 2px;
+  border: 0;
+  background: var(--border-soft);
+}
+
+/* ---------- 菜单内快捷切换条（主题 / 语言） ---------- */
+.um-prefs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.um-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-block-size: 34px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  transition: background-color 0.12s ease;
+}
+
+.um-tile:hover {
+  background: var(--surface-soft);
+}
+
+.um-tile-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: var(--lh-md);
+}
+
+.um-toggle.ant-segmented {
+  flex: 0 0 auto;
+  max-inline-size: 100%;
+}
+
+/* ---------- 菜单命令与导航项 ---------- */
+.um-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.um-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  inline-size: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: var(--lh-md);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease;
+  box-shadow: none !important;
+}
+
+.um-item-ic {
+  flex: 0 0 auto;
+  inline-size: 14px;
+  block-size: 14px;
+  color: var(--text-2);
+  transition: color 0.12s ease;
+}
+
+.um-item-label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.um-item-hint {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.um-item:hover {
+  background: var(--surface-soft);
+  color: var(--text-1);
+  border: 0 !important;
+}
+
+.um-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  background: var(--surface-soft);
+}
+
+.um-item--danger {
+  color: var(--danger);
+}
+
+.um-item--danger .um-item-ic {
+  color: var(--danger);
+}
+
+.um-item--danger:hover,
+.um-item--danger:focus-visible {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* ---------- 菜单关联弹窗（关于；原「个人资料」弹窗已随账号设置收编下线） ---------- */
+.um-dialog-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block-end: 14px;
+  border-block-end: 1px solid var(--border-soft);
+}
+
+.um-dialog-logo {
+  inline-size: 36px;
+  block-size: 36px;
+  flex: 0 0 auto;
+}
+
+.um-dialog-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-inline-size: 0;
+}
+
+.um-dialog-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.um-dialog-name {
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.um-dialog-sub {
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  line-height: 1.45;
+}
+
+.um-dialog-dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 16px;
+  margin: 14px 0 0;
+}
+
+.um-dialog-dl dt {
+  color: var(--text-4);
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+
+.um-dialog-dl dd {
+  margin: 0;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.um-dialog-mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.um-logout-desc {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports selector(:popover-open) {
+    .um-popover[popover] {
+      opacity: 0;
+      translate: 0 -4px;
+      transition: opacity, translate, display, overlay;
+      transition-duration: 0.14s;
+      transition-behavior: allow-discrete;
+    }
+
+    .um-popover[popover]:popover-open {
+      opacity: 1;
+      translate: 0 0;
+      transition-duration: 0.1s;
+
+      @starting-style {
+        opacity: 0;
+        translate: 0 -4px;
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .um-trigger,
+  .um-avatar,
+  .um-tile,
+  .um-item,
+  .um-item-ic {
+    transition: none;
+  }
+
+  .um-trigger:active {
+    scale: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .um-trigger[aria-expanded='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .um-trigger[aria-expanded='true']:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 4px;
+  }
+
+  .um-popover {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .um-role-badge {
+    border: 1px solid CanvasText;
+  }
+
+  .um-toggle.ant-segmented {
+    border: 1px solid CanvasText;
+  }
+
+  /* 主题 / 语言分段器已是 AntD Segmented：选中项与键盘焦点在强制配色下同样用系统色指示
+     （原 .um-toggle-pill[aria-pressed] 的两条规则随元素替换迁到这里） */
+  .um-toggle.ant-segmented .ant-segmented-item-selected {
+    border: 1px solid Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .um-toggle.ant-segmented .ant-segmented-item:focus-within {
+    outline: 2px solid CanvasText;
+  }
+
+  .um-online-dot {
+    border-color: Canvas;
+    background: Highlight;
+  }
+
+  .um-avatar,
+  .um-trigger:hover:not([aria-expanded='true']) .um-avatar,
+  .um-trigger[aria-expanded='true'] .um-avatar,
+  :root[data-theme='dark'] .um-avatar,
+  :root[data-theme='dark'] .um-trigger:hover:not([aria-expanded='true']) .um-avatar,
+  :root[data-theme='dark'] .um-trigger[aria-expanded='true'] .um-avatar,
+  .um-avatar--lg,
+  :root[data-theme='dark'] .um-avatar--lg {
+    background: ButtonFace;
+    color: ButtonText;
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .um-trigger:focus-visible,
+  .um-item:focus-visible {
+    outline: 2px solid CanvasText;
+  }
+}

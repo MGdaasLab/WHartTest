@@ -1,0 +1,211 @@
+/* 存储与数据（settings-storage）页面私有样式：只补布局，颜色一律走 theme.css token。 */
+
+.ds-page {
+  gap: 12px;
+}
+
+.ds-page .page-head {
+  margin-bottom: 0;
+}
+
+.ds-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.ds-body > * {
+  flex: 0 0 auto;
+}
+
+/* ---------- 卡片 ---------- */
+.ds-card.ant-card > .ant-card-body {
+  display: contents;
+}
+
+.ds-card {
+  gap: 0;
+}
+
+.ds-card--danger {
+  border-color: rgba(var(--danger-rgb), 0.24);
+}
+
+.ds-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ds-kv {
+  grid-template-columns: 132px minmax(0, 1fr);
+  align-items: baseline;
+  font-size: var(--fs-md) !important;
+  padding: 0 10px;
+  gap: 8px 30px !important;
+}
+
+.ds-kv dd {
+  text-align: left !important;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.ds-mono {
+  display: block;
+  margin-top: 1px;
+  color: var(--text-4);
+  /* font-family: var(--font-mono); */
+  font-size: var(--fs-md);
+  overflow-wrap: anywhere;
+}
+
+.ds-kv dd > .ds-mono {
+  color: var(--text-4);
+}
+
+/* ---------- 表统计 ---------- */
+.ds-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ds-section-title {
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+
+.ds-section-meta {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-card .cell-sub {
+  display: block;
+}
+
+/* ---------- 表单 ---------- */
+.ds-field-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ds-unit {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+
+.ds-input-group .input {
+  width: 100%;
+}
+
+.ds-field-error {
+  color: var(--danger);
+}
+
+/* ---------- 行 ---------- */
+.ds-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.ds-row-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ds-row-title {
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.ds-row-desc {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+.ds-export-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ds-inline-alert {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ds-skeleton-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ---------- 确认弹窗 ---------- */
+.ds-confirm-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ds-confirm-list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+}
+
+.ds-confirm-ack {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.ds-confirm-ack:hover {
+  color: var(--text-1);
+}
+
+.ds-confirm-ack input {
+  margin-top: 2px;
+}
+
+.ds-form-error {
+  padding: 7px 10px;
+  border: 1px solid rgba(var(--danger-rgb), 0.24);
+  border-radius: var(--radius-xs);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .ds-field-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ds-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

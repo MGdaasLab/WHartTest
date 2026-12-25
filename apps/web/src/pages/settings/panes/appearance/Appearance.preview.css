@@ -1,0 +1,244 @@
+/* 外观与语言分区的实时预览（与 Appearance.css 同一套 theme token）。 */
+
+/* ---------- 预览 ---------- */
+/* 分区住在账号设置弹窗里、跟着内容区一起滚动，预览卡不需要吸顶。 */
+.appr-preview-card {
+  position: static;
+}
+
+.appr-preview-card .panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.appr-pv {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-inset);
+}
+
+.appr-pv-chrome {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  background: var(--surface-soft);
+}
+
+.appr-pv-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.appr-pv-dot--red {
+  background: rgba(var(--danger-rgb), 0.75);
+}
+
+.appr-pv-dot--yellow {
+  background: rgba(var(--warning-rgb), 0.75);
+}
+
+.appr-pv-dot--green {
+  background: rgba(var(--success-rgb), 0.75);
+}
+
+.appr-pv-window {
+  margin-left: 6px;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.appr-pv-chip {
+  flex: none;
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+}
+
+.appr-pv-body {
+  display: flex;
+  min-height: 238px;
+}
+
+.appr-pv-nav {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  width: 92px;
+  padding: 8px;
+  border-right: 1px solid var(--border-soft);
+  background: var(--surface-soft);
+  transition: width 0.18s ease;
+}
+
+.appr-pv-brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin: 0 0 4px 1px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--text-inverse);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.appr-pv-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 6px;
+  overflow: hidden;
+  border-radius: 6px;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.appr-pv-nav-item.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.appr-pv-nav-ico {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  background: currentColor;
+  opacity: 0.38;
+}
+
+.appr-pv.is-menu-compact .appr-pv-nav {
+  width: 40px;
+  padding: 8px 5px;
+}
+
+.appr-pv.is-menu-compact .appr-pv-nav-item {
+  justify-content: center;
+  padding: 0;
+}
+
+.appr-pv-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+}
+
+.appr-pv-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.appr-pv-title {
+  color: var(--text-1);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.appr-pv-tag {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: var(--fs-xs);
+}
+
+.appr-pv-sub {
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.appr-pv-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.appr-pv-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.appr-pv-avatar {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--border-soft);
+  border-radius: 50%;
+  background: var(--surface-soft);
+}
+
+.appr-pv-rowcopy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.appr-pv-rowname {
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.appr-pv-rowmeta {
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.appr-pv-status {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.appr-pv-status.is-ok {
+  background: var(--success);
+}
+
+.appr-pv.is-compact .appr-pv-rows {
+  gap: 4px;
+}
+
+.appr-pv.is-compact .appr-pv-row {
+  min-height: 30px;
+  padding: 3px 8px;
+}

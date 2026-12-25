@@ -1,0 +1,59 @@
+{
+ "commit": {
+  "sha": "ea4d2f24281cc2f2f1f73085c1312c6f74d22bac",
+  "parents": [
+   "f241da5a45a2f3e1969a3fb36f8ea4d18c8d9f25"
+  ],
+  "committedAt": 1796086802,
+  "title": "change: add modify delete rename binary",
+  "grandparent": null
+ },
+ "files": [
+  {
+   "path": "assets/logo.bin",
+   "status": "A",
+   "binary": true,
+   "additions": 0,
+   "deletions": 0,
+   "sizeBefore": 0,
+   "sizeAfter": 1024
+  },
+  {
+   "path": "docs/readme.md",
+   "status": "M",
+   "binary": false,
+   "additions": 2,
+   "deletions": 1,
+   "sizeBefore": 29,
+   "sizeAfter": 47
+  },
+  {
+   "path": "notes/added.txt",
+   "status": "A",
+   "binary": false,
+   "additions": 2,
+   "deletions": 0,
+   "sizeBefore": 0,
+   "sizeAfter": 12
+  },
+  {
+   "path": "old/removed.txt",
+   "status": "D",
+   "binary": false,
+   "additions": 0,
+   "deletions": 1,
+   "sizeBefore": 10,
+   "sizeAfter": 0
+  },
+  {
+   "path": "src/main.py",
+   "previousPath": "src/app.py",
+   "status": "R",
+   "binary": false,
+   "additions": 0,
+   "deletions": 0,
+   "sizeBefore": 12,
+   "sizeAfter": 12
+  }
+ ]
+}

@@ -1,0 +1,472 @@
+/* Generic antd placeholder color needs :root to beat antd's generated selector. */
+:root input::placeholder,
+:root textarea::placeholder,
+:root .ant-select.ant-select .ant-select-placeholder,
+:root .ant-select-selection-placeholder,
+:root .ant-picker.ant-picker .ant-picker-input>input::placeholder {
+  color: var(--text-ph) !important;
+  opacity: 1 !important;
+}
+
+/* Edge 给 input[type="password"] 自带原装「显示密码」眼睛，与各处组件自己的显隐钮并排成两只
+ * （WHTEST-2618）：原装眼睛与清除按钮一并隐藏，显隐只走页面自己的切换钮。 */
+input[type='password']::-ms-reveal,
+input[type='password']::-ms-clear {
+  display: none;
+}
+
+/* Keep the in-iframe modal scrim identical to the host's fullscreen plugin-modal scrim. */
+.ant-modal-mask {
+  background: var(--overlay-scrim) !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* antd App is the plugin's root wrapper; make the layout chain height-constrained. */
+.ant-app {
+  height: 100%;
+  min-height: 0;
+}
+
+/* Shared antd adjustments copied from the host design system, scoped to plugin use. */
+.ant-table {
+  border-radius: 0 !important;
+
+  .ant-table-container table>thead>tr:first-child>* {
+    &:first-child {
+      border-start-start-radius: 0 !important;
+    }
+
+    &:last-child {
+      border-start-end-radius: 0 !important;
+    }
+  }
+
+  .ant-table-thead,
+  .ant-table-tbody {
+
+    &>tr>th,
+    &>tr>td {
+      border-bottom: 1px solid var(--border);
+      padding-left: 16px !important;
+
+      &::before {
+        display: none;
+      }
+
+      .ant-btn {
+        width: auto;
+      }
+    }
+
+    &>tr>th {
+      font-weight: 500;
+      font-size: 13px;
+      padding: 8px 16px !important;
+    }
+
+    .ant-table-cell {
+      padding: 12px 16px;
+    }
+  }
+}
+
+
+/* 未显式设置列宽的内容列由 AppTable 自动加 antd ellipsis；450px 是最大可读列宽。 */
+.ant-table-wrapper .ant-table-cell.app-table-auto-ellipsis {
+  max-width: 450px;
+}
+
+/* antd v6 sets an inherited standard scrollbar-color; reset it so table scrollbars keep
+ * the plugin scrollbar styling instead of falling back to the browser's thin bar. */
+.ant-table-wrapper .ant-table.ant-table {
+  scrollbar-color: auto;
+  scrollbar-width: auto;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .ant-table-wrapper .ant-table-content,
+  .ant-table-wrapper .ant-table-body {
+    &::-webkit-scrollbar:horizontal {
+      height: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb:horizontal {
+      border: 0;
+      border-radius: var(--radius-pill, 999px);
+      background-color: var(--border-strong);
+    }
+
+    &::-webkit-scrollbar-thumb:horizontal:hover,
+    &::-webkit-scrollbar-thumb:horizontal:active {
+      background-color: var(--icon-muted);
+    }
+  }
+}
+
+.ant-table-wrapper {
+  .ant-table-container>.ant-table-content {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+
+  .ant-table-fix-end-shadow-show .ant-table-container:after {
+    box-shadow: none;
+  }
+}
+
+
+.ant-modal {
+  .ant-modal-container {
+    padding: 0;
+  }
+}
+
+/* 表头不换行：列宽按内容撑开 / 横向滚动承接，避免「步骤数」等表头被挤成两行。 */
+.ant-table-wrapper .ant-table-thead > tr > th,
+.ant-table-wrapper .ant-table-thead > tr > th .ant-table-column-sorters,
+.ant-table-wrapper .ant-table-thead > tr > th .ant-table-column-title {
+  white-space: nowrap;
+}
+/* 排序图标紧跟列标题：antd 默认 sorters 容器 justify-content: space-between 且
+ * column-title flex: 1 撑满整列，宽列时图标被推到表头最右。标题按内容宽排列、
+ * 长标题仍可收缩省略；右 / 中对齐列保持原对齐。 */
+.ant-table-wrapper .ant-table-thead > tr > th .ant-table-column-sorters {
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th .ant-table-column-sorters .ant-table-column-title {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th .ant-table-column-sorters .ant-table-column-sorter {
+  flex: 0 0 auto;
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th[style*="text-align: right"] .ant-table-column-sorters,
+.ant-table-wrapper .ant-table-thead > tr > th[style*="text-align:right"] .ant-table-column-sorters {
+  justify-content: flex-end;
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th[style*="text-align: center"] .ant-table-column-sorters,
+.ant-table-wrapper .ant-table-thead > tr > th[style*="text-align:center"] .ant-table-column-sorters {
+  justify-content: center;
+}
+
+/* 树形下拉里只展开的行（`selectable: false` 的分类 / 父级）是点击目标，不是禁用项：antd 把它
+ * 画成禁用态（占位灰字、not-allowed、无悬停反馈），看着像不能点。这里让它与普通行一致。 */
+.ant-tree-select-dropdown .ant-select-tree .ant-select-tree-treenode-unselectable .ant-select-tree-node-content-wrapper {
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+
+  &:hover {
+    background: var(--ant-control-item-bg-hover, var(--surface-hover));
+  }
+}
+
+.ant-tree-select-dropdown .ant-select-tree .ant-select-tree-treenode-unselectable.ant-select-tree-treenode-active .ant-select-tree-node-content-wrapper {
+  background: var(--ant-control-item-bg-hover, var(--surface-hover));
+}
+
+/* Shared Ant Design Tree shell with the host's compact rhythm. Rows keep one line: long titles
+ * truncate with an ellipsis instead of wrapping (the panel is a fixed side column). */
+.app-tree {
+  padding: 4px 8px 12px;
+  color: var(--text);
+  font-size: var(--fs-md, 14px);
+  background: transparent;
+
+  .ant-tree-treenode {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    border-radius: var(--radius-xs);
+    padding: 5px 0;
+    transition: background-color 0.14s ease;
+    margin-bottom: 0;
+  }
+
+  .ant-tree-treenode:hover,
+  .ant-tree-treenode:focus-within {
+    background: var(--surface-soft);
+  }
+
+  .ant-tree-treenode.ant-tree-treenode-selected,
+  .ant-tree-treenode.ant-tree-treenode-selected:hover,
+  .ant-tree-treenode.ant-tree-treenode-selected:focus-within {
+    background: var(--accent-soft);
+  }
+
+  .ant-tree-node-content-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: 0 6px 0 0;
+    color: inherit;
+
+    &:hover {
+      background: transparent;
+    }
+  }
+
+  .ant-tree-node-content-wrapper.ant-tree-node-selected {
+    background: transparent;
+    color: var(--accent-ink);
+    font-weight: 500;
+
+    /* Active bar rides the indent guide line, mirroring the reference mock. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: -2px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2px;
+      height: 18px;
+      border-radius: 2px;
+    }
+  }
+
+  /* One line per node: raw text and inline children (e.g. Typography.Text) ellipsize on the
+   * title box; flex children (the changed-requirement row) shrink via .tc-req-title in styles.css
+   * so the trailing change tag stays visible while the label truncates. The title box stretches
+   * across the row (blockNode's content wrapper already does) so the AI picker's right-aligned
+   * count badge reaches the panel edge. */
+  .ant-tree-title {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    flex: 1 1 auto;
+  }
+
+  /* Keep nested rows visually tied to the reference sidebar while retaining a large enough
+   * switcher target. Each indent unit supplies the vertical guide line. */
+
+  /* Childless rows read quieter than expandable parents; selected rows restore accent ink. */
+  :where(.ant-tree-indent-unit ~ .ant-tree-switcher-noop)~.ant-tree-node-content-wrapper {
+    color: var(--text-secondary, var(--text-2));
+    /* Re-add the parent arrow lane so a leaf title is exactly 12px past its parent title. */
+    margin-inline-start: 22px;
+  }
+
+  .ant-tree-indent-unit {
+    position: relative;
+    width: 12px;
+    /* Empty inline-block indent spans would collapse to zero height and hide a direct border. */
+    height: 100%;
+
+    /* Stretch through the row padding so adjacent rows form one continuous guide. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: -5px;
+      inset-inline-end: 0;
+      width: 1px;
+    }
+  }
+
+  .ant-tree-switcher,
+  .ant-tree-checkbox {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-tertiary);
+
+    &::before {
+      height: 100%;
+    }
+
+    &:not(.ant-tree-switcher-noop):hover::before {
+      background-color: transparent;
+    }
+  }
+
+  .ant-tree-switcher {
+    width: 20px;
+    margin-right: 0;
+  }
+
+  .ant-tree-node-content-wrapper {
+    padding: 0 6px 0 0;
+  }
+
+  /* Leaf switchers carry no control and must not reserve the arrow slot. */
+  .ant-tree-switcher.ant-tree-switcher-noop {
+    min-width: 0;
+    margin-right: 0;
+    pointer-events: none;
+  }
+}
+
+.ant-btn {
+  padding: 0 10px 0 8px;
+
+  &.ant-btn-variant-text:not(:disabled):not(.ant-btn-disabled):active {
+    background: transparent;
+  }
+}
+
+.ant-drawer {
+  .ant-drawer-section {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .ant-drawer-header,
+  .ant-drawer-footer {
+    flex: 0 0 auto;
+  }
+
+  .ant-drawer-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+  }
+}
+
+.ant-pagination {
+
+  .ant-pagination-prev,
+  .ant-pagination-item,
+  .ant-pagination-next {
+    .ant-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+    }
+
+    a {
+      padding: 0;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+}
+
+/* Keep semantic tag classes in control when they are combined with antd Tag. */
+.tag.ant-tag,
+.status.ant-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-end: 0;
+  border: 0;
+}
+
+.tag.ant-tag {
+  padding: 0 6px;
+  line-height: 18px;
+}
+
+.status.ant-tag {
+  padding: 0 8px;
+  line-height: 1;
+}
+
+.status.ant-tag.status--default {
+  background: var(--surface-soft);
+  color: var(--text-2);
+  border: 0;
+}
+
+.status.ant-tag.status--success {
+  background: var(--success-soft);
+  color: var(--success-ink);
+  border: 0;
+}
+
+.status.ant-tag.status--warning {
+  background: var(--warning-soft);
+  color: var(--warning-ink);
+  border: 0;
+}
+
+.status.ant-tag.status--danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 0;
+}
+
+.status.ant-tag.status--accent {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  border: 0;
+}
+
+.status.ant-tag.status--purple {
+  background: var(--purple-soft);
+  color: var(--purple);
+  border: 0;
+}
+
+.status.ant-tag.status--idle {
+  background: var(--surface-soft);
+  color: var(--text-4);
+  border: 0;
+}
+
+.status.ant-tag.status--sm {
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: var(--fs-xs);
+}
+
+.status.ant-tag.status--xs {
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: var(--fs-xs);
+}
+
+.status.ant-tag.status--xs::before {
+  width: 6px;
+  height: 6px;
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.tag.tag--outline.ant-tag {
+  border: 1px solid var(--border);
+}
+
+/* Optional search is styled after the reference sidebar, but remains an Ant Design Input. */
+.app-tree-shell--search {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+}
+
+.app-tree-search {
+  flex: none;
+  padding: 12px 12px 8px;
+}
+
+.app-tree-search__input.ant-input-affix-wrapper {
+  height: 34px;
+  border-radius: var(--radius-xs);
+  font-size: var(--fs-md);
+}
+
+.app-tree-shell--search .app-tree {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 12px 12px;
+}
+
+/* 排序激活列不额外加深底色（仅保留排序箭头蓝标）；固定冻结列仍保持不透明底色防横向滚动透字。 */
+.ant-table-wrapper .ant-table-tbody > tr > td.ant-table-cell-fix.ant-table-column-sort:not(.ant-table-cell-row-hover) {
+  background: var(--ant-table-bg);
+}

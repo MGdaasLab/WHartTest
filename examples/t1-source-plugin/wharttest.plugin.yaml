@@ -1,0 +1,35 @@
+manifestVersion: 1
+id: io.github.community.wecom-notifier
+name: 企业微信机器人通知（社区源码插件）
+version: 0.2.0
+apiVersion: "1.x"
+kind: integration
+tier: T1
+distribution: source
+source:
+  repo: https://github.com/wharttest-community/wecom-notifier
+  ref: v0.2.0
+  lockfile: uv.lock
+  build: dockerfile
+  license: Apache-2.0
+  checksum: sha256:4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a
+entry:
+  transport: jsonrpc
+  command:
+    - python
+    - -u
+    - worker.py
+provides:
+  - im.channel.wecom
+permissions:
+  - project.view
+capabilities:
+  - net:outbound:qyapi.weixin.qq.com
+  - data:store:webhook_delivery_log
+  - event:subscribe:defect.created@1
+license:
+  free: true
+  editions:
+    - community
+data:
+  class: none

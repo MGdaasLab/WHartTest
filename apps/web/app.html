@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>WHartTest</title>
+    <link rel="icon" href="/src/assets/logo.svg?v=3" />
+    <script>
+      /* 首帧主题与语言引导：在首次绘制前对齐明暗模式与语言，避免闪白或语种跳变。
+         外观按账号缓存（wharttest.ui.preferences.<userId>，取不到登录账号就跳过）；
+         未登录用本机最近一次使用的那一份（wharttest.ui.lastUsed）；
+         都没有再读旧版的全局外观缓存（wharttest.ui.preferences，只读；旧字段是 choice / mode）。 */
+      (function () {
+        try {
+          var root = document.documentElement;
+          var read = function (key) {
+            try {
+              return localStorage.getItem(key);
+            } catch (e) {
+              return null;
+            }
+          };
+          var parse = function (raw) {
+            if (!raw) return null;
+            try {
+              var value = JSON.parse(raw);
+              return value && typeof value === "object" ? value : null;
+            } catch (e) {
+              return null;
+            }
+          };
+          var userId = "";
+          try {
+            var session =
+              parse(localStorage.getItem("wharttest.session")) ||
+              parse(sessionStorage.getItem("wharttest.session"));
+            userId = session && typeof session.userId === "string" ? session.userId : "";
+          } catch (e) {}
+          var prefs = userId ? parse(read("wharttest.ui.preferences." + userId)) : null;
+          if (!prefs && !userId) prefs = parse(read("wharttest.ui.lastUsed"));
+          if (!prefs) prefs = parse(read("wharttest.ui.preferences"));
+          if (prefs) {
+            var theme = typeof prefs.theme === "string" ? prefs.theme : prefs.choice;
+            if (theme === "system") {
+              root.removeAttribute("data-theme");
+            } else if (theme === "dark" || theme === "light") {
+              root.setAttribute("data-theme", theme);
+            } else if (prefs.mode === "dark" || prefs.mode === "light") {
+              root.setAttribute("data-theme", prefs.mode);
+            }
+            if (prefs.language === "en") {
+              root.setAttribute("data-language", "en");
+              root.lang = "en";
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      @property --arc-start {
+        syntax: "<angle>";
+        inherits: false;
+        initial-value: 0deg;
+      }
+      @property --arc-end {
+        syntax: "<angle>";
+        inherits: false;
+        initial-value: 0deg;
+      }
+      @property --progress-dash-animation {
+        syntax: "*";
+        inherits: false;
+        initial-value: app-boot-dash 2.6s ease-in-out infinite;
+      }
+
+      :root {
+        color-scheme: light dark;
+        --boot-bg-light: #f5f5f7;
+        --boot-bg-dark: #000000;
+        --boot-surface-light: rgba(255, 255, 255, 0.88);
+        --boot-surface-dark: rgba(28, 28, 30, 0.85);
+        --boot-border-light: rgba(0, 0, 0, 0.06);
+        --boot-border-dark: rgba(255, 255, 255, 0.1);
+        --boot-text-light: #1d1d1f;
+        --boot-text-dark: #f5f5f7;
+        --boot-muted-light: #86868b;
+        --boot-muted-dark: #8e8e93;
+        --boot-accent-light: #00aaf7;
+        --boot-accent-dark: #33bdf9;
+        --boot-track-light: rgba(0, 0, 0, 0.09);
+        --boot-track-dark: rgba(255, 255, 255, 0.14);
+        --boot-shadow-light:
+          0 2px 8px -2px rgba(0, 0, 0, 0.04),
+          0 10px 24px -6px rgba(0, 0, 0, 0.06);
+        --boot-shadow-dark:
+          0 2px 8px -2px rgba(0, 0, 0, 0.5), 0 12px 28px -6px rgba(0, 0, 0, 0.6);
+
+        --boot-bg: var(--boot-bg-light);
+        --boot-surface: var(--boot-surface-light);
+        --boot-border: var(--boot-border-light);
+        --boot-text: var(--boot-text-light);
+        --boot-muted: var(--boot-muted-light);
+        --boot-accent: var(--boot-accent-light);
+        --boot-track: var(--boot-track-light);
+        --boot-shadow: var(--boot-shadow-light);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --boot-bg: var(--boot-bg-dark);
+          --boot-surface: var(--boot-surface-dark);
+          --boot-border: var(--boot-border-dark);
+          --boot-text: var(--boot-text-dark);
+          --boot-muted: var(--boot-muted-dark);
+          --boot-accent: var(--boot-accent-dark);
+          --boot-track: var(--boot-track-dark);
+          --boot-shadow: var(--boot-shadow-dark);
+        }
+      }
+
+      :root[data-theme="light"] {
+        color-scheme: light;
+        --boot-bg: var(--boot-bg-light);
+        --boot-surface: var(--boot-surface-light);
+        --boot-border: var(--boot-border-light);
+        --boot-text: var(--boot-text-light);
+        --boot-muted: var(--boot-muted-light);
+        --boot-accent: var(--boot-accent-light);
+        --boot-track: var(--boot-track-light);
+        --boot-shadow: var(--boot-shadow-light);
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --boot-bg: var(--boot-bg-dark);
+        --boot-surface: var(--boot-surface-dark);
+        --boot-border: var(--boot-border-dark);
+        --boot-text: var(--boot-text-dark);
+        --boot-muted: var(--boot-muted-dark);
+        --boot-accent: var(--boot-accent-dark);
+        --boot-track: var(--boot-track-dark);
+        --boot-shadow: var(--boot-shadow-dark);
+      }
+
+      @supports (color: light-dark(white, black)) {
+        :root,
+        :root[data-theme="light"],
+        :root[data-theme="dark"] {
+          --boot-bg: light-dark(var(--boot-bg-light), var(--boot-bg-dark));
+          --boot-surface: light-dark(
+            var(--boot-surface-light),
+            var(--boot-surface-dark)
+          );
+          --boot-border: light-dark(
+            var(--boot-border-light),
+            var(--boot-border-dark)
+          );
+          --boot-text: light-dark(
+            var(--boot-text-light),
+            var(--boot-text-dark)
+          );
+          --boot-muted: light-dark(
+            var(--boot-muted-light),
+            var(--boot-muted-dark)
+          );
+          --boot-accent: light-dark(
+            var(--boot-accent-light),
+            var(--boot-accent-dark)
+          );
+          --boot-track: light-dark(
+            var(--boot-track-light),
+            var(--boot-track-dark)
+          );
+        }
+      }
+
+      html,
+      body,
+      #root {
+        height: 100%;
+        margin: 0;
+      }
+
+      body {
+        background: var(--boot-bg);
+        color: var(--boot-text);
+        /* 与 theme.css --font-ui 同一思源黑体回退链（boot 屏在 React 挂载前，无法读 CSS 变量，故此处内联同值） */
+        font:
+          13.5px/1.5 "Source Han Sans CN",
+          "Noto Sans SC",
+          "PingFang SC",
+          "Hiragino Sans GB",
+          "Microsoft YaHei",
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .app-boot {
+        flex: 1 1 auto;
+        min-height: 100%;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        box-sizing: border-box;
+        background: var(--boot-bg);
+      }
+
+      .app-boot-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .app-boot-inner {
+          animation: app-boot-enter 0.24s cubic-bezier(0.22, 1, 0.36, 1) 0.08s
+            both;
+        }
+      }
+
+      @keyframes app-boot-enter {
+        from {
+          opacity: 0;
+          translate: 0 4px;
+        }
+        to {
+          opacity: 1;
+          translate: 0 0;
+        }
+      }
+
+      .app-boot-mark {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        background: var(--boot-surface);
+        border: 1px solid var(--boot-border);
+        box-shadow: var(--boot-shadow);
+      }
+
+      .app-boot-title {
+        font-size: 15px;
+        font-weight: 500;
+        letter-spacing: -0.015em;
+        color: var(--boot-text);
+        line-height: 1.2;
+      }
+
+      .app-boot-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--boot-muted);
+        font-size: 12.5px;
+        line-height: 1.4;
+      }
+
+      .app-boot-label[data-lang="en"] {
+        display: none;
+      }
+
+      :root[data-language="en"] .app-boot-label[data-lang="zh"] {
+        display: none;
+      }
+
+      :root[data-language="en"] .app-boot-label[data-lang="en"] {
+        display: inline;
+      }
+
+      /* 浏览器会丢弃包含未知伪元素的逗号选择器组，因此必须拆成独立规则 */
+      progress.app-boot-spinner:indeterminate::-webkit-progress-bar {
+        display: none;
+        background: none;
+      }
+      progress.app-boot-spinner:indeterminate::-webkit-progress-value {
+        display: none;
+        background: none;
+      }
+      progress.app-boot-spinner:indeterminate::-moz-progress-bar {
+        display: none;
+        background: none;
+      }
+      progress.app-boot-spinner:indeterminate::slider-fill {
+        display: none;
+        background: none;
+      }
+
+      progress.app-boot-spinner:indeterminate {
+        --_from: calc(90deg + var(--arc-start, 0deg));
+        --_to: calc(90deg + var(--arc-end, 158deg));
+        --size: 18px;
+        --thickness: 2px;
+        --spinner-color: var(--boot-accent);
+        --track-color: var(--boot-track);
+        --spinner-duration: 1.3s;
+        --_used-spinner-duration: var(--spinner-duration);
+
+        position: relative;
+        display: inline-block;
+        flex: 0 0 auto;
+        width: var(--size);
+        height: var(--size);
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        appearance: none;
+        box-sizing: border-box;
+        background: conic-gradient(
+            from var(--_from),
+            var(--spinner-color) calc(var(--_to) - var(--_from)),
+            transparent 0
+          )
+          var(--track-color);
+        animation: app-boot-spin var(--_used-spinner-duration) linear infinite
+          var(--progress-dash-animation,);
+      }
+
+      @supports (background-clip: border-area) {
+        progress.app-boot-spinner:indeterminate {
+          background-clip: border-area;
+          border: var(--thickness) solid transparent;
+          background-origin: border-box;
+        }
+      }
+
+      @supports not (background-clip: border-area) {
+        progress.app-boot-spinner:indeterminate {
+          --clip-boundary: calc(100% - var(--thickness));
+          mask-image: radial-gradient(
+            farthest-side,
+            transparent var(--clip-boundary),
+            black var(--clip-boundary)
+          );
+          border: 0;
+        }
+      }
+
+      @media (forced-colors: active) {
+        progress.app-boot-spinner:indeterminate {
+          forced-color-adjust: none;
+          --spinner-color: CanvasText;
+          --track-color: Canvas;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        progress.app-boot-spinner:indeterminate {
+          --_used-spinner-duration: 6s;
+          --progress-dash-animation: ;
+          --arc-end: 158deg;
+        }
+      }
+
+      @keyframes app-boot-spin {
+        to {
+          rotate: 1turn;
+        }
+      }
+
+      @keyframes app-boot-dash {
+        from {
+          --arc-start: 0deg;
+          --arc-end: 3deg;
+        }
+        50% {
+          --arc-start: 100deg;
+          --arc-end: 358deg;
+        }
+        to {
+          --arc-start: 360deg;
+          --arc-end: 363deg;
+        }
+      }
+      .loader-square-chase {
+        font-size: 48px;
+        display: inline-block;
+        position: relative;
+        width: 1em;
+        height: 1em;
+      }
+
+      .loader-square-chase::before,
+      .loader-square-chase::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 0.4em;
+        height: 0.4em;
+        border-radius: 0.06em;
+        background: #00aaf7;
+        animation: loader-square-chase-a 2s ease-in-out infinite;
+      }
+
+      .loader-square-chase::after {
+        background: #2563eb59;
+        animation-delay: -1s;
+      }
+
+      @keyframes loader-square-chase-a {
+        0%,
+        100% {
+          transform: translate(0, 0);
+        }
+        25% {
+          transform: translate(0.6em, 0);
+        }
+        50% {
+          transform: translate(0.6em, 0.6em);
+        }
+        75% {
+          transform: translate(0, 0.6em);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div class="app-boot" aria-busy="true">
+        <div class="app-boot-inner">
+          <div class="app-boot-status" role="status">
+            <span class="loader-square-chase" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

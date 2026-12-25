@@ -1,0 +1,963 @@
+/* =============================================================================
+   版本控制页私有样式（pages/project/versions/VersionsPage.css）。
+   - 页面侧以页面根类 .versions-page 作前缀：既是作用域，也是相对 theme.css 的特异性来源（页面 CSS 先于 theme.css 加载）。
+     弹窗（AppDialog 的 antd Modal）经 portal 渲染在页面根之外：弹窗内的排版一律挂面板类 .versions-dialog
+     （AppDialog className 透传到 Modal 面板）；页面与弹窗共用的类（.versions-muted / .versions-callout 系列）两个作用域都写。
+   - 只补布局与信息密度；颜色 / 圆角一律复用 theme.css token，深色主题自动跟随，不写明暗专属色值。
+   - 共用件（.pc-chip / .pc-mono / .pc-anchor-table / .pc-dialog-alert）在 shared/shared.css，这里不重定义。
+   ============================================================================= */
+
+/* ---- 列表 ---- */
+.versions-page .versions-panel {
+  overflow: hidden;
+}
+
+/* 紧凑 / 宽屏布局的切换按 .table-wrap 的真实内容宽走（WHTEST-1071）：子菜单栏 156–320px 可拖宽并按人记忆，
+   同一视口下内容区宽度随它变，视口媒体查询覆盖不了。容器查询的写法与旧浏览器兜底见下方 @container 处的注释。 */
+.versions-page .table-wrap {
+  container-type: inline-size;
+}
+
+/* 固定布局：列宽由表头决定，长版本号在格内省略号，锚点列吃剩余宽度（chip 自动换行），
+   不再靠 auto 布局（nowrap 的长名会把列撑开，max-width 在 auto 布局里拦不住剩余空间的分配）。
+   列宽与 min-width 走语言变量（ThemeProvider 把 html lang 设为 zh-CN / en，html:lang(en) 收窄版本列）：
+   - 操作列 280px：3 个及以下行内动作平铺；超过 3 个用三点按钮 + Dropdown；
+   - 创建列 196 = 完整文本实测（「段先生 · 2026-12-07 13:52」= 172.3px + 24px 格内边距 = 196.3），不再截时间；
+   - 版本列 zh 174 / en 158：名字实测 104.6px，158 的格内空间（134）放得下；
+   - min-width = 各固定列之和 + 锚点列下限（--versions-anchors-min: 150px，WHTEST-1071）：容器比它宽时表撑满容器、
+     锚点列吃剩余（≥150）；比它窄时表停在下限、.table-wrap 横向滚动——表内滚动是兜底，总比锚点列整枚看不见强。
+     en 固定列之和 718（84+158+196+280），zh 固定列之和 734（84+174+196+280），桌面档锚点列都有充足余量。 */
+.versions-page .versions-table {
+  table-layout: fixed;
+  --versions-version-w: 174px;
+  --versions-created-w: 196px;
+  --versions-actions-w: 280px;
+  --versions-anchors-min: 150px;
+  /* 版本 + 84（状态）+ 创建 + 操作 + 锚点下限 */
+  min-width: calc(
+    var(--versions-version-w) + 84px + var(--versions-created-w) + var(--versions-actions-w) +
+      var(--versions-anchors-min)
+  );
+}
+
+html:lang(en) .versions-page .versions-table {
+  --versions-version-w: 158px;
+  --versions-actions-w: 280px;
+}
+
+.versions-page .versions-table thead th,
+.versions-page .versions-table tbody td {
+  padding: 9px 12px;
+  vertical-align: middle;
+  /* 固定布局下格内内容不再撑列：统一允许在格内裁剪 */
+  overflow: hidden;
+}
+
+.versions-page .versions-table .versions-col-version { width: var(--versions-version-w); }
+.versions-page .versions-table .versions-col-status { width: 84px; }
+.versions-page .versions-table .versions-col-created { width: var(--versions-created-w); white-space: nowrap; text-overflow: ellipsis; }
+/* 操作列：超过 3 个动作时是 Ellipsis 按钮 + Dropdown；3 个及以下仍平铺。280px 覆盖中英文三个文本钮。 */
+.versions-page .versions-table .versions-col-actions { width: var(--versions-actions-w); white-space: nowrap; text-align: center; }
+/* 操作列表头与行内按钮均居中（WHTEST-817） */
+.versions-page .versions-table th.versions-col-actions { text-align: center; }
+/* 按钮排成一行 flex（间距 2px）：两个以内动作正常单行；异常字体宽度时折行兜底，避免被格内 overflow 裁掉。 */
+.versions-page .versions-table .row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  row-gap: 4px;
+  justify-content: center;
+}
+/* 删除不可恢复：行内按危险操作着色（仓库页同场景已改 antd color="danger"），仅文字与悬停底色区别于普通操作。 */
+.versions-page .versions-table .row-actions .versions-delete { color: var(--danger); }
+.versions-page .versions-table .row-actions .versions-delete:hover:not(:disabled) {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* 当前版本行：与全局 tr.is-selected 同一品牌浅底语言（VersionsPage.parts.tsx 的 tr.is-current）。
+   当前版本由顶栏版本切换器选择，本表只作只读高亮。 */
+.versions-page .versions-table tbody tr.is-current td {
+  background: var(--accent-soft-2);
+}
+
+.versions-dialog .versions-col-anchor input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+}
+
+/* 勾选焦点环统一走 theme.css 全局自绘控件的品牌软环，本页不再覆写 */
+
+.versions-page .versions-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.versions-page .versions-name {
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 状态徽标的两种呈现：宽屏在「状态」列（.versions-col-status）；窄屏（≤1360，见下方媒体查询）列收起、
+   徽标挪到版本格第二行（与备注同行、排在备注前——第一行只留版本名，长名不因徽标被挤）。
+   宽屏 .versions-sub-line 用 display:contents：备注提升为版本格的第二行（与旧结构同形），没有备注时不产生空盒子；
+   DOM 只此一份（.versions-name-status 包着 StatusTag），两种布局都恰好显示一枚。 */
+.versions-page .versions-sub-line {
+  display: contents;
+}
+
+.versions-page .versions-name-status {
+  display: none;
+  flex-shrink: 0;
+}
+
+.versions-page .versions-note-line {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.versions-page .versions-time {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 锚点 chip：形态取 shared.css 的 .pc-chip（长名单独省略号，全值在 title），仓名略重于引用 */
+.versions-page .versions-anchors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* 锚点 chip 的形态覆盖（.pc-chip 是三页共用件，shared.css 的 max-width:320 + inline-block 不动）：
+   chip 改 inline-flex、上限 min(480px, 100%)——宽屏整枚放下（自然宽约 376px，提交号不再截成「a1b…」），
+   窄屏由所在列宽封顶；仓名是唯一省略号的部分（长名让位），「· 引用 @ 提交号」永不截（flex:none）。 */
+.versions-page .pc-chip.versions-anchor {
+  display: inline-flex;
+  align-items: center;
+  /* 最小宽 160（放不下两枚并排就换行、一行一枚）：两枚 160 + 4px 间距 = 324，锚点列窄于它时不再把两枚压扁——
+     压扁的代价是仓库名连前缀都读不出；一行一枚时仓名能读到前缀，引用与提交号恒完整（meta 永不截，见下）。 */
+  gap: 4px;
+  min-width: min(100%, 160px);
+  max-width: min(480px, 100%);
+}
+
+.versions-page .versions-anchor-repo {
+  color: var(--text-1);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.versions-page .versions-anchor-meta {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* ---- 完整 SHA：单击即整段选中（新建 / 编辑的「当前提交」列是 7 位短名，全值在 title） ---- */
+.versions-dialog .versions-sha {
+  color: var(--text-1);
+  white-space: nowrap;
+  user-select: all;
+}
+
+.versions-dialog .versions-sha--muted {
+  color: var(--text-2);
+}
+
+.versions-page .versions-muted,
+.versions-dialog .versions-muted {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+/* 解析不了的原因（锁定核对 / 新建弹窗 / 详情的远端现状） */
+.versions-dialog .versions-reason {
+  color: var(--danger);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+/* ---- 行尾复制按钮 ---- */
+.versions-dialog .btn.versions-copy {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--text-4);
+}
+
+.versions-dialog .btn.versions-copy:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.versions-dialog .versions-copy .ic {
+  width: 13px;
+  height: 13px;
+}
+
+/* ---- 锚点表（四个弹窗共用 .pc-anchor-table，这里只补各列的形态） ---- */
+.versions-dialog .pc-anchor-table .versions-col-anchor {
+  width: 44px;
+  text-align: center;
+}
+
+.versions-dialog .pc-anchor-table .versions-col-copy {
+  width: 36px;
+  padding-right: 4px;
+  text-align: center;
+}
+
+.versions-dialog .pc-anchor-table .versions-cell-repo {
+  max-width: 220px;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.versions-dialog .pc-anchor-table .versions-cell-ref,
+.versions-dialog .pc-anchor-table .versions-sha-cell {
+  white-space: nowrap;
+}
+
+.versions-dialog .pc-anchor-table .versions-cell-remote {
+  min-width: 150px;
+}
+
+/* 详情锚点表里进行中版本的一列：行尾的「Webhook」文字按钮（表头文字视觉隐藏，按钮自解释）。 */
+.versions-dialog .pc-anchor-table .versions-col-hook {
+  width: 88px;
+  padding-right: 6px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.versions-dialog .versions-form-table .versions-cell-ref {
+  min-width: 240px;
+}
+
+/* ---- 「引用」列的下拉（WHTEST-1097，2026-12-17 改版为统一组件）----
+   antd Select（代码仓库页凭据下拉同款，全局 .select）：点框体即展开全部建议，悬停是指针光标，
+   输入时按包含关系过滤；没精确命中的手输名称作为清单首位（长尾分支与完整 refs/... 仍可手输）。
+   弹层由 antd portal 到 body（z-index 在 AppDialog 的 antd Modal 之上，不被 .table-wrap 裁切），
+   truncated 提示经 popupRender 追加在清单底部。 */
+/* 触发器外的包裹层：触发的值在窄格里被 antd 椭圆截断时，title 给完整名称（旧版输入框全文可见的替代）。
+   「引用」列的下拉本体是 .versions-ref-select（antd Select，全局 .select）。 */
+.versions-dialog .versions-ref-select-wrap {
+  display: block;
+  min-width: 0;
+}
+
+.versions-dialog .versions-ref-select {
+  max-width: 100%;
+}
+
+/* truncated 提示在 antd 弹层里（portal 落在 body，不在 .versions-dialog 作用域内），选择器不带前缀。 */
+.versions-ref-note {
+  padding: 8px 11px;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  border-top: 1px solid var(--border-soft);
+}
+
+.versions-dialog .versions-form-table .versions-cell-commit {
+  min-width: 200px;
+  max-width: 280px;
+}
+
+/* 「锚点」列：提交下拉吃一格宽（全局 .select 已是 32 高的宿主表单控件）；读取失败时旁边给行内「重试」 */
+.versions-dialog .versions-form-table .versions-cell-pick {
+  min-width: 230px;
+  max-width: 300px;
+}
+
+.versions-dialog .versions-form-table .versions-pick-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 「锚点」列的提交下拉（WHTEST-1110，2026-12-17 起与「引用」列同款 antd Select）：滚到清单底部自动追加
+   更早的提交，弹层由 antd portal 到 body（不被 .table-wrap 裁切）。外层吃满剩余宽度，文字过长省略。 */
+.versions-dialog .versions-form-table .versions-pick-line .versions-anchor-select-wrap {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.versions-dialog .versions-anchor-select {
+  max-width: 100%;
+}
+
+.versions-dialog .versions-form-table .versions-pick-line .btn {
+  flex-shrink: 0;
+}
+
+/* 失败原因一行直接可见（不用点开下拉）；英文文案较长，允许在格内折行 */
+.versions-dialog .versions-form-table .versions-pick-line .versions-reason {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+/* 锁定核对：远端已前移（将固化的锚点 ≠ 远端现状）时两列一起高亮 */
+.versions-dialog .versions-lock-table tr.versions-differ .versions-sha-cell {
+  background: var(--warning-soft);
+}
+
+.versions-dialog .versions-lock-table tr.versions-differ .versions-sha-cell .versions-sha {
+  color: var(--warning);
+}
+
+/* 锁定核对表格下方的一句：有行「已前移」时提示锁定不前移锚点 */
+.versions-dialog .versions-lock-hint {
+  margin-top: 8px;
+  white-space: normal;
+}
+
+/* 详情 · 远端现状 */
+.versions-dialog .versions-remote {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-sm);
+}
+
+.versions-dialog .versions-remote--ok { color: var(--success); }
+.versions-dialog .versions-remote--warn,
+.versions-dialog .versions-remote--moved { color: var(--warning); }
+
+/* 详情 · 标题 / 时间线 / 备注 */
+.versions-dialog .versions-detail-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.versions-dialog .versions-timeline {
+  grid-template-columns: 56px minmax(0, 1fr);
+  max-width: 520px;
+  margin: 0 0 16px;
+}
+
+.versions-dialog .versions-timeline dd {
+  text-align: left;
+}
+
+.versions-dialog .versions-note {
+  margin-bottom: 16px;
+}
+
+.versions-dialog .versions-note-text {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 提交 / 文件清单限高内滚，表头吸顶（对比详情展开区；pc-anchor-table 本身不吸顶） */
+.versions-dialog .versions-changes-wrap {
+  max-height: 320px;
+  scroll-padding-top: 36px;
+}
+
+.versions-dialog .versions-changes-table th {
+  position: sticky;
+  top: 0;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+/* 提交列「短 SHA + 标题」、文件列的长路径：宽列，格内省略号，全值在 title */
+.versions-dialog .versions-changes-table .versions-changes-wide {
+  max-width: 460px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.versions-dialog .versions-changes-sha {
+  color: var(--text-4);
+}
+
+/* 弹窗页脚左侧成组：详情是「复制全部」与复制反馈，锁定核对与对比只有复制反馈 */
+.versions-dialog .versions-footer-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+}
+
+/* 弹窗里的复制反馈（role=status，弹窗内可见）：复制按钮旁一条短暂的状态文字；空的时候不占位 */
+.versions-dialog .versions-copy-note {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.versions-dialog .versions-copy-note--failed {
+  color: var(--danger);
+}
+
+/* ---- 新建 / 编辑（行距走 antd Form.Item 的 itemMarginBottom） ---- */
+.versions-dialog .versions-section {
+  margin-top: 18px;
+}
+
+.versions-dialog .versions-section-title {
+  margin: 0 0 8px;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+
+/* ---- 对比 ---- */
+.versions-dialog .versions-compare-picks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.versions-dialog .versions-compare-cell {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* ---- 对比详情（VersionsPage.compareDetails.tsx）：合计行、差异列、展开区 ---- */
+.versions-dialog .versions-compare-summary {
+  margin-bottom: 10px;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+}
+
+.versions-dialog .versions-compare-total-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.versions-dialog .versions-compare-stats {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+}
+
+/* 每一项「名目 + 数」；名目之间的「·」是伪元素，与两边的间距同为 6px */
+.versions-dialog .versions-compare-stats div {
+  display: flex;
+  gap: 6px;
+}
+
+.versions-dialog .versions-compare-stats div + div::before {
+  content: "·";
+  color: var(--text-4);
+}
+
+.versions-dialog .versions-compare-stat {
+  margin: 0;
+  color: var(--text-1);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.versions-dialog .versions-compare-stat--empty {
+  color: var(--text-4);
+  font-weight: 400;
+}
+
+.versions-dialog .versions-compare-summary .versions-muted {
+  margin-top: 4px;
+}
+
+.versions-dialog .versions-compare-truncated {
+  margin-bottom: 10px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 「差异」列：标签 + 一句 + 展开按钮 */
+.versions-dialog .versions-compare-diff {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.versions-dialog .versions-compare-note {
+  color: var(--text-2);
+}
+
+.versions-dialog .versions-compare-note--danger {
+  color: var(--danger);
+}
+
+.versions-dialog .versions-compare-note--muted {
+  color: var(--text-4);
+}
+
+/* 展开按钮：圆形图标按钮（同 versions-copy），展开时箭头由朝右转成朝下；没取到的行没有这个按钮（原因与重试在表上方的提示里）。
+   选择器多带一个 .btn-ghost：深色主题的 `.btn-ghost` 与 `.versions-page .btn.xxx` 同特异性、谁生效看加载顺序，带上它才稳 */
+
+/* 展开区：整行宽的一格，浅底色表示从属于上一行（选择器带上表格类与行类：盖过 .pc-anchor-table 的格内边距） */
+
+.versions-dialog .versions-compare-panel {
+  display: grid;
+  gap: 8px;
+}
+
+/* 展开区里的提交 / 文件表（单个仓库）：固定布局——长标题 / 长路径在格内省略号（全值在 title），不撑破弹窗；
+   作者、时间、状态三列定宽，余下的给标题 / 路径 */
+.versions-dialog .versions-compare-panel .versions-changes-wrap {
+  max-height: 260px;
+}
+
+.versions-dialog .versions-compare-panel .versions-changes-table {
+  table-layout: fixed;
+}
+
+.versions-dialog .versions-compare-panel .versions-changes-table td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.versions-dialog .versions-compare-panel .versions-commits-table th:nth-child(2) {
+  width: 168px;
+}
+
+.versions-dialog .versions-compare-panel .versions-commits-table th:nth-child(3) {
+  width: 132px;
+}
+
+.versions-dialog .versions-compare-panel .versions-files-table th:nth-child(2) {
+  width: 88px;
+}
+
+/* ---- 差异说明（VersionsPage.changeDocSection.tsx）：对比表下方的那一块 ---- */
+/* 标题行：名目 ·「AI 生成」标签 …… 动作（复制 / 重新生成）靠右；与下面内容隔 8px */
+.versions-dialog .versions-doc-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-bottom: 8px;
+}
+
+.versions-dialog .versions-doc-head .versions-section-title {
+  margin: 0;
+}
+
+.versions-dialog .versions-doc-actions {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+/* 提示（取状态失败 / 生成失败 / 文档过期）沿用弹窗里的 callout：上间距由标题行给，自己只留下方 8px */
+.versions-dialog .versions-doc-root .versions-callout {
+  margin: 0 0 8px;
+}
+
+/* 还没有说明：生成按钮与范围说明同一行；取状态在途时同一容器放加载提示——与按钮等高，两种状态切换时弹窗不跳 */
+.versions-dialog .versions-doc-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 26px;
+}
+
+/* 正文是 ChatMarkdown 渲染的 Markdown。它的样式按宿主作用域写（聊天页、快捷对话各有一份），这是版本页的一份：
+   全部限定在这块容器下，只用 token。长路径、长标识符在任意处断行，不撑破弹窗。 */
+.versions-dialog .versions-doc-body {
+  min-width: 0;
+  margin-bottom: 10px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.versions-dialog .versions-doc-body .chat-md > :first-child {
+  margin-top: 0;
+}
+
+.versions-dialog .versions-doc-body .chat-md > :last-child {
+  margin-bottom: 0;
+}
+
+.versions-dialog .versions-doc-body .chat-md-p {
+  margin: 0 0 8px;
+}
+
+.versions-dialog .versions-doc-body .chat-md-h {
+  margin: 12px 0 6px;
+  color: var(--text-1);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.versions-dialog .versions-doc-body .chat-md-h1 {
+  font-size: var(--fs-md);
+}
+
+.versions-dialog .versions-doc-body .chat-md-h2 {
+  font-size: var(--fs-md);
+}
+
+.versions-dialog .versions-doc-body .chat-md-h3,
+.versions-dialog .versions-doc-body .chat-md-h4 {
+  font-size: var(--fs-sm);
+}
+
+.versions-dialog .versions-doc-body .chat-md-list {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+}
+
+.versions-dialog .versions-doc-body .chat-md-list li {
+  margin: 3px 0;
+}
+
+.versions-dialog .versions-doc-body .chat-md-quote {
+  margin: 8px 0;
+  padding: 6px 10px;
+  border-left: 3px solid rgba(var(--accent-rgb), 0.55);
+  border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
+  background: var(--surface-muted);
+}
+
+.versions-dialog .versions-doc-body .chat-md-hr {
+  margin: 10px 0;
+  border: 0;
+  border-top: 1px solid var(--border-soft);
+}
+
+.versions-dialog .versions-doc-body .chat-md-code {
+  padding: 1px 4px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-xs);
+  background: var(--surface-muted);
+  color: var(--text-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.versions-dialog .versions-doc-body .chat-md-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* 围栏代码块不在说明的结构里，留着兜底：真出现了也是内滚，不撑宽弹窗 */
+.versions-dialog .versions-doc-body .chat-md-pre-wrap {
+  margin: 8px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.versions-dialog .versions-doc-body .chat-md-pre-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  background: var(--surface-soft);
+  color: var(--text-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+
+.versions-dialog .versions-doc-body .chat-md-copy {
+  padding: 2px 6px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  color: var(--text-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.versions-dialog .versions-doc-body .chat-md-copy:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-muted);
+  color: var(--btn-primary-bg);
+}
+
+.versions-dialog .versions-doc-body .chat-md-copy:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.versions-dialog .versions-doc-body .chat-md-copy:active {
+  transform: translateY(0.5px);
+}
+
+.versions-dialog .versions-doc-body .chat-md-pre {
+  margin: 0;
+  padding: 9px 10px;
+  overflow-x: auto;
+  color: var(--text-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+}
+
+/* 影响的功能模块范围：四列的表，格内允许断行（依据列是目录 / 文件路径），表再宽也只在包裹层里横滚 */
+.versions-dialog .versions-doc-body .chat-md-table-wrap {
+  max-width: 100%;
+  margin: 8px 0 10px;
+  overflow-x: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+}
+
+.versions-dialog .versions-doc-body .chat-md-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.versions-dialog .versions-doc-body .chat-md-table th,
+.versions-dialog .versions-doc-body .chat-md-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border-soft);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+/* 表头不折行：自动布局下列的最小宽度就是表头的宽度，「改动量」这类短列才不会被长路径列挤到把表头折成两行 */
+.versions-dialog .versions-doc-body .chat-md-table th {
+  background: var(--table-head);
+  color: var(--text-1);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.versions-dialog .versions-doc-body .chat-md-table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* 底部一行元信息（模型 · 生成时间 · 生成人 · 依据）：弱化小字，数字等宽 */
+.versions-dialog .versions-doc-meta {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 弹窗内 / 页面内的一句话事实与提示 ---- */
+.versions-dialog .versions-fact {
+  padding: 18px 12px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.versions-page .versions-callout,
+.versions-dialog .versions-callout {
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.versions-page .versions-panel .versions-callout {
+  margin: 14px;
+}
+
+/* 有数据但刷新失败的内联提示：贴着下方的表格，不留底部外边距 */
+.versions-page .versions-panel .versions-stale {
+  margin-bottom: 0;
+}
+
+.versions-page .versions-callout-text,
+.versions-dialog .versions-callout-text {
+  min-width: 0;
+}
+
+/* 提示旁的动作（最多两个）靠右成组：不让 space-between 把它们撒到中间 */
+.versions-dialog .versions-alert-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.versions-dialog .versions-alert-lines {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: var(--fs-sm);
+}
+
+/* 四个弹窗都放完整 SHA 的对照表，lg 的 760px 放不下两列 40 位等宽字符。
+   antd Modal 把 width 写成内联样式（760px），CSS 覆盖 960px 要带 !important；只约束未最大化的
+   宽度，不排除最大化就会把「全屏」钉回 960px（WHTEST-1111）。 */
+.versions-dialog.app-dialog.modal--lg:not(.is-maximized) {
+  width: min(960px, calc(100vw - 32px)) !important;
+}
+
+/* 表头里只给读屏器的列名 */
+.versions-dialog .versions-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- 加载 / 空态 ---- */
+.versions-page .versions-skeleton {
+  display: flex;
+  flex-direction: column;
+}
+
+.versions-page .versions-loading-text {
+  padding: 12px 14px 0;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+}
+
+.versions-page .versions-skeleton-chip {
+  width: 64px;
+  height: 12px;
+  margin: 0;
+}
+
+.versions-page .versions-skeleton-name {
+  width: 180px;
+  height: 13px;
+  margin: 0;
+}
+
+.versions-page .versions-skeleton-anchors {
+  flex: 1 1 auto;
+  height: 12px;
+  margin: 0;
+}
+
+/* ---- 响应式（按 .table-wrap 的真实内容宽切换，WHTEST-1071） ---- */
+/* 紧凑布局（内容区放不下宽屏四列 + 150px 锚点下限时）：收掉「创建」列与「状态」列，版本列 zh 150 / en 138
+   （16 字符的版本名实测 104.6px，两种宽度的格内空间都放得下，长名不截断），min-width 相应去掉两列。
+   状态徽标挪到版本格第二行（.versions-sub-line 从 display:contents 变回 flex 行：徽标 + 备注，没有备注就只有徽标）。
+   切换按内容区宽而不是视口宽（子菜单栏 156–320px 可拖宽并按人持久化，同一视口下内容区宽度随它变）：
+   .table-wrap 设 container-type: inline-size，@container (max-width: 1036px) 是切换点（沿用按 DoD 尺寸调过的阈值）；
+   宽屏固定列之和 en 510 / zh 526（已减去「当前」列）。仓库里已有同款写法（NodesPane.css 的匿名 @container、QuickChatWidget.css 的命名容器）。
+   不支持容器查询的旧浏览器（Vite 默认构建目标 Chrome 87 / Safari 14 没有）里 @container 规则不生效——
+   退回「始终宽屏布局 + min-width 托底的表内横滚」，锚点列仍有 150 下限，这是有意的兜底。
+   两处 min-width 都带锚点列下限（--versions-anchors-min）：内容区比 min-width 还窄时允许 .table-wrap
+   横向滚动（如侧栏 320px + 1024 视口的英文），表内滚动是兜底，总比锚点列被挤没强（WHTEST-1071）。 */
+@container (max-width: 1036px) {
+  .versions-page .versions-table {
+    --versions-version-w: 150px;
+    /* 紧凑布局的锚点下限收到 140：1024×900（DoD 档）默认侧栏下英文的自然宽度是 142，
+       150 的下限会推出 8px 表内滚动（WHTEST-1030 的口径：DoD 尺寸不允许表内横滚）；宽屏仍是 150。 */
+    --versions-anchors-min: 140px;
+    /* 版本 + 操作 + 锚点下限（创建、状态两列已收起） */
+    min-width: calc(var(--versions-version-w) + var(--versions-actions-w) + var(--versions-anchors-min));
+  }
+
+  html:lang(en) .versions-page .versions-table {
+    --versions-version-w: 138px;
+    /* 英文紧凑布局：138 + 72 + 138 = 348，1024×900（DoD 档）默认侧栏下仍有余量。 */
+    --versions-anchors-min: 138px;
+  }
+
+  .versions-page .versions-table .versions-col-created,
+  .versions-page .versions-table .versions-col-status {
+    display: none;
+  }
+
+  .versions-page .versions-sub-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .versions-page .versions-sub-line .versions-note-line {
+    min-width: 0;
+  }
+
+  .versions-page .versions-name-status {
+    display: inline-flex;
+  }
+}
+
+/* ---- 「版本 × 仓库」Webhook 弹窗（VersionsPage.hook.tsx）：通知地址 / 令牌的等宽值 + 复制按钮；调用方式清单与 curl 示例 ---- */
+.versions-dialog .versions-hook-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* 地址与令牌是 64 / 73 位的长串：列内折行（overflow-wrap），不让弹窗横向滚动；整段一点即全选。 */
+.versions-dialog .versions-hook-value code {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-xs);
+  background: var(--surface-muted);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.versions-dialog .versions-hook-value .btn {
+  flex: 0 0 auto;
+}
+
+.versions-dialog .versions-hook-usage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.versions-dialog .versions-hook-cmd {
+  margin: 6px 0 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-xs);
+  background: var(--surface-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

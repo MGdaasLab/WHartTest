@@ -1,0 +1,525 @@
+/* 全局输入占位符统一走 --text-ph；antd Select / DatePicker 占位是独立节点，单独覆盖。 */
+:root input::placeholder,
+:root textarea::placeholder,
+:root .ant-select.ant-select .ant-select-placeholder,
+:root .ant-select-selection-placeholder,
+:root .ant-picker.ant-picker .ant-picker-input>input::placeholder {
+  color: var(--text-ph) !important;
+  opacity: 1 !important;
+}
+
+/* Edge 给 input[type="password"] 自带原装「显示密码」眼睛，与各处组件自己的显隐钮并排成两只
+ * （WHTEST-2618）：原装眼睛与清除按钮一并隐藏，显隐只走页面自己的切换钮。 */
+input[type='password']::-ms-reveal,
+input[type='password']::-ms-clear {
+  display: none;
+}
+
+/* AntD runtime styles are injected later; pin the table container to the canvas token so it cannot blend into the header layer. */
+.ant-table-wrapper .ant-table {
+  background-color: var(--bg) !important;
+}
+
+.ant-table {
+  border-radius: 0 !important;
+
+  .ant-table-container table>thead>tr:first-child>* {
+    &:first-child {
+      border-start-start-radius: 0 !important;
+    }
+
+    &:last-child {
+      border-start-end-radius: 0 !important;
+    }
+  }
+
+  .ant-table-thead,
+  .ant-table-tbody {
+
+    &>tr>th,
+    &>tr>td {
+      border-bottom: 1px solid var(--border);
+      padding-left: 16px !important;
+
+      &::before {
+        display: none;
+      }
+
+      .ant-btn {
+        width: auto;
+      }
+    }
+
+    &>tr>th {
+      font-weight: 500;
+      font-size: var(--fs-sm);
+      padding: var(--space-2) var(--ant-table-cell-padding-inline-md) !important;
+      padding-left: 16px !important;
+    }
+
+    .ant-table-cell {
+      padding: 12px 16px;
+    }
+  }
+
+  .ant-table-title,
+  .ant-table-header {
+    border-radius: 0 !important;
+  }
+
+  .ant-table-cell {
+    .ant-select {
+      color: var(--text-3);
+    }
+  }
+}
+
+.ant-card {
+  border-radius: var(--radius-sm);
+  background: var(--apple-card-bg-solid, var(--surface));
+
+  .ant-card-body {
+    padding: 16px 16px;
+    gap: 12px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+}
+
+/* AntD 表格滚动条保持隐藏：固定表头在挂载时按表体测量滚动条宽度；
+ * 若纵向条占据内容宽，会造成表头与单元格错位。横向滚动条跟随全局滚动条样式展示。 */
+/* antd v6 writes a standard scrollbar-color on .ant-table; scroll containers inherit it.
+ * Chromium 121+ disables ::-webkit-scrollbar styling when a non-auto standard property is set,
+ * so reset the table root to auto and let the global scrollbar styles apply again. */
+.ant-table-wrapper .ant-table.ant-table {
+  scrollbar-color: auto;
+  scrollbar-width: auto;
+}
+
+/* Table wrappers can be the real scroll container when a page gives the table a pixel
+ * min-width (e.g. Operation Logs). Give that scrollbar the same full 6px thumb. */
+.table-wrap {
+  scrollbar-color: auto;
+  scrollbar-width: auto;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .table-wrap {
+    &::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      border: 0;
+      border-radius: var(--radius-pill);
+      background-color: var(--scrollbar-thumb);
+      background-clip: border-box;
+    }
+
+    &::-webkit-scrollbar-thumb:hover,
+    &::-webkit-scrollbar-thumb:active {
+      background-color: var(--scrollbar-thumb-active);
+    }
+  }
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .ant-table-wrapper .ant-table-content,
+  .ant-table-wrapper .ant-table-body {
+    &::-webkit-scrollbar:vertical {
+      width: 0;
+      height: 0;
+      display: none;
+    }
+
+    /* 全局 thumb 在 6px 轨道里用 2px 透明边后只剩 2px 可视厚度，表格里显得过细。 */
+    &::-webkit-scrollbar:horizontal {
+      height: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb:horizontal {
+      border: 0;
+      border-radius: var(--radius-pill);
+      background-color: var(--scrollbar-thumb);
+      background-clip: border-box;
+    }
+
+    &::-webkit-scrollbar-thumb:horizontal:hover,
+    &::-webkit-scrollbar-thumb:horizontal:active {
+      background-color: var(--scrollbar-thumb-active);
+    }
+  }
+}
+
+/* Custom card shells keep their original layout after Ant Design Card wraps children in .ant-card-body. */
+.ant-card.panel,
+.ant-card.cpdc-card,
+.ant-card.ov-card {
+  >.ant-card-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0;
+    min-height: 0;
+    padding: 0;
+  }
+}
+
+.ant-card.login-card,
+.ant-card.mcp-auth-card {
+  padding: 0;
+
+  >.ant-card-body {
+    gap: 0;
+  }
+}
+
+.ant-card.login-card>.ant-card-body {
+  padding: 40px 44px;
+}
+
+.ant-card.mcp-auth-card>.ant-card-body {
+  padding: 24px;
+}
+
+.ant-modal {
+  .ant-modal-container {
+    padding: 0;
+  }
+}
+
+/* 树形下拉里只展开的行（`selectable: false` 的分类 / 父级）是点击目标，不是禁用项：antd 把它
+ * 画成禁用态（占位灰字、not-allowed、无悬停反馈），看着像不能点。这里让它与普通行一致。 */
+.ant-tree-select-dropdown .ant-select-tree .ant-select-tree-treenode-unselectable .ant-select-tree-node-content-wrapper {
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+
+  &:hover {
+    background: var(--ant-control-item-bg-hover, var(--surface-hover));
+  }
+}
+
+.ant-tree-select-dropdown .ant-select-tree .ant-select-tree-treenode-unselectable.ant-select-tree-treenode-active .ant-select-tree-node-content-wrapper {
+  background: var(--ant-control-item-bg-hover, var(--surface-hover));
+}
+
+/* Shared Ant Design Tree shell: tree rows keep the compact 36px rhythm and semantic tokens. */
+.app-tree {
+  padding: 6px;
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  background: transparent;
+
+  .ant-tree-treenode {
+    border-radius: var(--radius-xs);
+    transition: background-color 0.14s ease;
+    display: flex;
+    align-items: center;
+  }
+
+  .ant-tree-treenode:hover,
+  .ant-tree-treenode:focus-within {
+    background: var(--surface-soft);
+  }
+
+  .ant-tree-node-content-wrapper {
+    display: flex;
+    align-items: center;
+    min-block-size: 32px;
+    padding: 0 6px;
+    color: inherit;
+  }
+
+  .ant-tree-node-content-wrapper.ant-tree-node-selected {
+    background: transparent;
+    color: inherit;
+  }
+
+  .ant-tree-indent-unit {
+    border-inline-end: 1px solid var(--border-soft);
+  }
+
+  .ant-tree-switcher,
+  .ant-tree-checkbox {
+    color: var(--text-4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &::before {
+      height: 100%;
+    }
+    &:not(.ant-tree-switcher-noop):hover::before {
+      background-color: transparent;
+    }
+  }
+
+  .app-tree-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .app-tree-row--group .app-tree-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--text-1);
+  }
+
+  .app-tree-title {
+    overflow-wrap: anywhere;
+    font-size: var(--fs-md);
+    font-weight: 500;
+  }
+
+  .app-tree-count {
+    flex: 0 0 auto;
+    color: var(--text-4);
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .app-tree-desc {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .app-tree-code {
+    flex: 0 0 auto;
+    color: var(--text-4);
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+  }
+
+  .ant-tree-treenode {
+    .ant-tree-checkbox {
+      margin-top: 8px;
+    }
+  }
+}
+
+.ant-tree {
+  .ant-tree-node-content-wrapper:hover {
+    background: transparent;
+  }
+
+  .ant-tree-treenode {
+    margin-bottom: 0;
+  }
+}
+
+.ant-checkbox-disabled {
+  background: rgba(0, 173, 252, 0.5);
+
+  &::after {
+    border-color: var(--viz-on-fill);
+  }
+}
+
+.ant-btn {
+  padding: 0px 10px 0 8px;
+
+  .lucide {
+    margin-top: -1px;
+  }
+
+  &.ant-btn-variant-text:not(:disabled):not(.ant-btn-disabled):active {
+    background: transparent;
+  }
+}
+
+.ant-drawer {
+  .ant-drawer-section {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .ant-drawer-header,
+  .ant-drawer-footer {
+    flex: 0 0 auto;
+  }
+
+  .ant-drawer-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 0;
+  }
+}
+
+.ant-segmented-group {
+  .ant-segmented-item {
+    .ant-segmented-item-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+  }
+}
+
+.ant-btn.btn-text-danger:not(:disabled):not(.ant-btn-disabled) {
+  color: var(--danger);
+
+  &:hover {
+    color: var(--danger) !important;
+  }
+}
+
+.app-pagination.ant-pagination.ant-pagination-small .ant-pagination-item,
+.app-pagination.ant-pagination.ant-pagination-small .ant-pagination-prev,
+.app-pagination.ant-pagination.ant-pagination-small .ant-pagination-next {
+  line-height: var(--lh-lg-2);
+}
+
+/* 未显式设置列宽的内容列，由 AppTable 自动加 antd ellipsis；这里只补 450px 上限。 */
+.ant-table-wrapper .ant-table-cell.app-table-auto-ellipsis {
+  max-width: 450px;
+}
+
+/* 表头不换行：列宽按内容撑开 / 横向滚动承接，避免「步骤数」等表头被挤成两行。 */
+.ant-table-wrapper .ant-table-thead > tr > th,
+.ant-table-wrapper .ant-table-thead > tr > th .ant-table-column-sorters,
+.ant-table-wrapper .ant-table-thead > tr > th .ant-table-column-title {
+  white-space: nowrap;
+}
+/* 排序图标紧跟列标题：antd 默认 sorters 容器 justify-content: space-between 且
+ * column-title flex: 1 撑满整列，宽列时图标被推到表头最右。标题按内容宽排列、
+ * 长标题仍可收缩省略；右 / 中对齐列保持原对齐。 */
+.ant-table-wrapper .ant-table-thead > tr > th .ant-table-column-sorters {
+  justify-content: flex-start;
+  gap: 6px;
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th .ant-table-column-sorters .ant-table-column-title {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th .ant-table-column-sorters .ant-table-column-sorter {
+  flex: 0 0 auto;
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th[style*="text-align: right"] .ant-table-column-sorters,
+.ant-table-wrapper .ant-table-thead > tr > th[style*="text-align:right"] .ant-table-column-sorters {
+  justify-content: flex-end;
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th[style*="text-align: center"] .ant-table-column-sorters,
+.ant-table-wrapper .ant-table-thead > tr > th[style*="text-align:center"] .ant-table-column-sorters {
+  justify-content: center;
+}
+
+/* ---------- 表格刷新态（AppTable 全局） ----------
+ * AntD 默认整表 50% 模糊 + 中央大 Spin 会打断读表；刷新时保留数据轮廓，
+ * 只在表格顶部扫一条细进度线，弱化底色蒙层。
+ * AntD v6：Table 的 loading 包装根是 .ant-spin，内容在 .ant-spin-container。 */
+.ant-table-wrapper > .ant-spin.app-table-loading > .ant-spin-section {
+  top: 0;
+  right: 0;
+  left: 0;
+  gap: 0;
+  padding: 0;
+  transform: none;
+  align-items: center;
+}
+
+.ant-table-wrapper > .ant-spin.app-table-loading.ant-spin-spinning > .ant-spin-container {
+  opacity: 0.72;
+}
+
+.ant-table-wrapper > .ant-spin.app-table-loading.ant-spin-spinning > .ant-spin-container::after {
+  opacity: 0.12;
+}
+
+.app-table-loading-bar {
+  width: 32%;
+  height: 2px;
+  margin: 2px 0;
+  border-radius: 999px;
+  background: var(--accent);
+  animation: app-table-loading-sweep 1.2s linear infinite;
+}
+
+@keyframes app-table-loading-sweep {
+  from { transform: translateX(-140%); }
+  to { transform: translateX(420%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-table-loading-bar {
+    width: 100%;
+    opacity: 0.35;
+    transform: none;
+    animation: none;
+  }
+}
+
+/* ---------- 表格空态撑满（EmptyData 父级上下居中） ----------
+ * 容器链 flex 拉伸：包一层定高的页面（如 .ump-table-scroll）里表体获得剩余高度；
+ * 没有定高包裹时各层按内容收缩，不改变普通流式表格。
+ * 空表时（:has 命中占位行）把内表与占位行撑满表体，EmptyData 纵向居中；
+ * 有数据行的表不受 :has 保护，行高与滚动行为不变。
+ * AntD v6：scroll.y 下 .ant-table-body 是 .ant-table-container 的直接子级。 */
+.ant-table-wrapper > .ant-spin-nested-loading,
+.ant-table-wrapper > .ant-spin > .ant-spin-container,
+.ant-table-wrapper .ant-table,
+.ant-table-wrapper .ant-table-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.ant-table-wrapper .ant-table-header {
+  flex: 0 0 auto;
+}
+
+.ant-table-wrapper .ant-table-body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.ant-table-wrapper .ant-table-body:has(> table > tbody > tr.ant-table-placeholder) {
+  display: flex;
+  flex-direction: column;
+}
+
+.ant-table-wrapper .ant-table-body:has(> table > tbody > tr.ant-table-placeholder) > table {
+  flex: 1 1 auto;
+  height: 100%;
+}
+
+.ant-table-wrapper .ant-table-placeholder > .ant-table-cell {
+  height: 100%;
+}
+
+/* 表格内空态一律按 plain 呈现：去掉卡片外框与外边距，只留纵向居中。 */
+.ant-table-wrapper .ant-table-placeholder .empty-data {
+  height: 100%;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* 排序激活列不额外加深底色（仅保留排序箭头蓝标）；固定冻结列仍保持不透明底色防横向滚动透字。 */
+.ant-table-wrapper .ant-table-tbody > tr > td.ant-table-cell-fix.ant-table-column-sort:not(.ant-table-cell-row-hover) {
+  background: var(--ant-table-bg);
+}

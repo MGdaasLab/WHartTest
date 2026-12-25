@@ -1,0 +1,11 @@
+{
+  "name": "@wharttest/ui-kit",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "WHartTest Open Source License",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "dependencies": {
+    "@wharttest/ui-plugin-sdk": "workspace:*"
+  }
+}

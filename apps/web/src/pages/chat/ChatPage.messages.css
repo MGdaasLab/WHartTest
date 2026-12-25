@@ -1,0 +1,879 @@
+/* LLM 对话页：中栏消息流与输入区。
+   空态开场推荐（.chat-empty* / .chat-starter*）以 :is(.page-chat, .qc-popover) 双作用域挂在快捷对话抽屉
+   （QuickChatWidget.messages.tsx 复用 ChatEmpty），其余规则仍仅页面作用域。 */
+
+/* ---------------- 中栏：消息流 ---------------- */
+.page-chat .chat-main {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.page-chat .chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: 0 0 auto;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border-soft);
+  background: transparent;
+}
+
+.page-chat .chat-head-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+  min-width: 0;
+}
+
+/* 会话主题一行：胶囊 / 图标与标题文字垂直居中；标题与副标题各自省略号不变 */
+.page-chat .chat-head .ellipsis-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: var(--lh-sm);
+}
+
+.page-chat .chat-head .ellipsis-title .chat-head-proactive-pill {
+  margin-inline-end: 0;
+}
+
+.page-chat .chat-head-sub {
+  display: flex;
+  gap: 5px;
+  margin-top: 2px;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.page-chat .chat-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.page-chat .chat-head-actions .btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.page-chat .chat-head-actions .btn.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.page-chat .chat-head-actions .ic {
+  width: 15px;
+  height: 15px;
+}
+
+.page-chat .chat-scroll {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 24px 0 12px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overflow-anchor: none;
+  /* 滚动条跟随全局滚动条样式（WHTEST-1140 的可见滚动条诉求已由全局样式统一满足）。 */
+  width: min(820px, 100%);
+  margin: 0 auto;
+}
+
+.page-chat .chat-turn-rail + .chat-scroll {
+  /* 轨道 28px：左侧扣除轨道宽度，让 820px 滚动区与 780px 输入框共用页面中线。 */
+  padding-left: 0;
+  margin-left: max(0px, calc((100% - min(820px, 100%)) / 2 - 28px));
+  margin-right: max(0px, calc((100% - min(820px, 100%)) / 2));
+}
+
+.page-chat .msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: auto;
+  max-width: min(82%, 780px);
+  margin: 0 0 20px;
+  scroll-margin-top: 20px;
+}
+
+.page-chat .msg--user {
+  flex-direction: row-reverse;
+  margin-left: auto;
+}
+
+.page-chat .msg--user .msg-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.page-chat .msg--user .msg-foot {
+  justify-content: flex-end;
+}
+
+/* 主题把 AI 头像做成白底 logo 槽位（图片由主题注入），这里用线性图标占位并显式着色
+   （底色走已登记的 --accent-soft，不硬编码品牌色值——D31） */
+.page-chat .msg-avatar--ai {
+  color: var(--accent);
+  box-shadow: none;
+  background: var(--accent-soft);
+}
+
+/* 用户头像复用宿主 UserAvatar（.uav）：尺寸 / 圆角 / 角色实心色 / 名字色调全部交给组件，
+   与右上角顶栏头像完全一致（WHTEST-1141）。这里不再覆盖尺寸与背景，避免盖掉角色配色。 */
+.page-chat .msg--user .msg-avatar--user-photo {
+  flex: 0 0 auto;
+}
+
+.page-chat .msg-avatar--ai .ic {
+  width: 18px;
+  height: 18px;
+}
+
+/* AI 回复直接铺在消息列上（不再套气泡窗）：与思考卡、工具卡同宽铺满消息正文列，右边缘对齐；
+   用户气泡仍按内容收缩、靠右显示（见下方 .msg--user 规则与 theme.css 的 .msg-bubble）。 */
+.page-chat .msg:not(.msg--user) > .msg-body > .msg-bubble:not(.chat-typing) {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.page-chat .msg-bubble {
+  padding: 11px 15px;
+  border-radius: 14px;
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+  box-shadow: var(--shadow-card);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.page-chat .msg-bubble--md {
+  white-space: normal;
+}
+
+.page-chat .chat-md > :first-child {
+  margin-top: 0;
+}
+
+.page-chat .chat-md > :last-child {
+  margin-bottom: 0;
+}
+
+.page-chat .chat-md-p {
+  margin: 0 0 8px;
+}
+
+.page-chat .chat-md-h {
+  margin: 14px 0 6px;
+  color: var(--text-1);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.page-chat .chat-md-h1 {
+  font-size: var(--fs-lg);
+}
+
+.page-chat .chat-md-h2 {
+  font-size: var(--fs-md);
+}
+
+.page-chat .chat-md-h3,
+.page-chat .chat-md-h4 {
+  font-size: var(--fs-sm);
+}
+
+.page-chat .chat-md-list {
+  margin: 6px 0 10px;
+  padding-left: 20px;
+}
+
+.page-chat .chat-md-list li {
+  margin: 3px 0;
+}
+
+.page-chat .chat-md-quote {
+  margin: 8px 0;
+  padding: 6px 12px;
+  border-left: 3px solid rgba(var(--accent-rgb), 0.55);
+  border-radius: 0 8px 8px 0;
+  background: var(--surface-muted);
+  color: var(--text-2);
+}
+
+.page-chat .chat-md-hr {
+  margin: 12px 0;
+  border: 0;
+  border-top: 1px solid var(--border-soft);
+}
+
+.page-chat .chat-md-code {
+  padding: 1px 5px;
+  border: 1px solid var(--border-soft);
+  border-radius: 5px;
+  background: var(--surface-muted);
+  color: var(--text-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+.page-chat .chat-md-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.page-chat .chat-md-pre-wrap {
+  max-width: 100%;
+  margin: 8px 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.page-chat .chat-md-pre-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  background: var(--surface-soft);
+  color: var(--text-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+.page-chat .chat-md-copy {
+  padding: 2px 7px;
+  border: 1px solid var(--border-soft);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.page-chat .chat-md-copy:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-muted);
+  color: var(--text-1);
+}
+
+.page-chat .chat-md-copy:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.page-chat .chat-md-copy:active {
+  transform: scale(0.96);
+}
+
+.page-chat .chat-md-pre {
+  margin: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+}
+
+.page-chat .chat-md-table-wrap {
+  margin: 8px 0 10px;
+  overflow-x: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+}
+
+.page-chat .chat-md-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-xs);
+}
+
+.page-chat .chat-md-table th,
+.page-chat .chat-md-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  text-align: left;
+}
+
+.page-chat .chat-md-table th {
+  background: var(--table-head);
+  color: var(--text-1);
+  font-weight: 500;
+}
+
+.page-chat .chat-md-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.page-chat .msg--user .msg-bubble {
+  text-align: left;
+  box-shadow: var(--apple-shadow-sm);
+}
+
+/* 复制按钮：元信息行最前的小图标按钮，弱化显示，hover / 键盘聚焦时加深，复制成功短暂变勾。 */
+.page-chat .chat-copy.ant-btn {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  min-width: 0;
+  margin-left: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color 0.12s ease,
+    background-color 0.12s ease;
+}
+
+.page-chat .chat-copy.ant-btn:hover,
+.page-chat .chat-copy.ant-btn:focus-visible {
+  background: var(--surface-soft);
+  color: var(--text-1);
+}
+
+.page-chat .chat-copy.ant-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.page-chat .chat-copy .ic,
+.page-chat .chat-copy svg {
+  width: 14px;
+  height: 14px;
+}
+
+.page-chat .chat-msg-tag {
+  height: 17px;
+  padding: 0 5px;
+  font-size: var(--fs-xs);
+}
+
+/* 元信息行：气泡 / 风险提示 / 工具卡 / 用例卡之后的一行弱化小字 */
+.page-chat .msg-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 7px;
+  min-width: 0;
+  margin-top: 6px;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.page-chat .msg-foot > span {
+  white-space: nowrap;
+}
+
+/* 时间与 token 用量：与 footer 同号的弱化小字，数字等宽避免跳动。 */
+.page-chat .msg-foot-time,
+.page-chat .msg-foot-tokens,
+.page-chat .msg-foot-mode {
+  font-variant-numeric: tabular-nums;
+}
+
+.page-chat .msg-foot-mode {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.page-chat .msg-foot .chat-copy {
+  margin-left: 0;
+}
+
+.page-chat .msg-risk {
+  margin-top: 8px;
+  font-size: var(--fs-xs);
+  line-height: 1.65;
+}
+
+.page-chat .msg-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 7px;
+}
+
+.page-chat .msg-tool.ant-collapse {
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  background: var(--surface-muted);
+}
+
+.page-chat .msg-tool .ant-collapse-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  list-style: none;
+  transition: color 0.14s ease;
+}
+
+.page-chat .msg-tool summary:hover {
+  color: var(--text-1);
+}
+
+.page-chat .msg-tool summary:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ring);
+  border-radius: 6px;
+}
+
+.page-chat .chat-msg-tool-badge {
+  margin-left: auto;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+}
+
+.page-chat .msg-tool-output {
+  padding: 6px 8px;
+  border-top: 1px dashed var(--border-soft);
+  color: var(--text-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 执行类工具卡携带的截图（测试用例智能体执行逐步截图等）：横向缩略图行，可点击放大。 */
+.page-chat .msg-tool-images,
+.page-chat .qc-tool-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 8px;
+  border-top: 1px dashed var(--border-soft);
+}
+
+.page-chat .msg-tool-images-item,
+.page-chat .qc-tool-images-item {
+  max-width: 220px;
+  max-height: 132px;
+  border-radius: 6px;
+  border: 1px solid var(--border-soft);
+  object-fit: contain;
+  cursor: zoom-in;
+  background: var(--bg-2);
+}
+
+.page-chat .msg-tool-images-item.is-enlarged,
+.page-chat .qc-tool-images-item.is-enlarged {
+  max-width: min(560px, 100%);
+  max-height: 420px;
+  cursor: zoom-out;
+}
+
+.page-chat .msg-cases {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-soft);
+}
+
+.page-chat .msg-case {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.page-chat .msg-case .tag {
+  height: 17px;
+  padding: 0 5px;
+  font-size: var(--fs-xs);
+}
+
+.page-chat .msg-case-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.page-chat .msg-case-copy strong {
+  color: var(--text-1);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.page-chat .msg-case-copy span {
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+}
+
+.page-chat .msg-cases .btn {
+  align-self: flex-start;
+}
+
+.page-chat .chat-stream-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  border-radius: 1px;
+  background: var(--accent);
+  animation: chat-cursor-blink 0.9s infinite steps(2, start);
+}
+
+@keyframes chat-cursor-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+:is(.page-chat, .qc-popover) .chat-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: auto 0;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+:is(.page-chat, .qc-popover) .chat-empty-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.14);
+}
+
+:is(.page-chat, .qc-popover) .chat-empty-icon .ic {
+  width: 22px;
+  height: 22px;
+}
+
+:is(.page-chat, .qc-popover) .chat-empty-title {
+  margin-top: 4px;
+  color: var(--text-1);
+  font-size: var(--fs-lg);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+:is(.page-chat, .qc-popover) .chat-empty-desc {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+}
+
+:is(.page-chat, .qc-popover) .chat-starters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 560px;
+  margin-top: 10px;
+}
+
+:is(.page-chat, .qc-popover) .chat-starter {
+  padding: 8px 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition:
+    transform 0.14s ease,
+    background-color 0.14s ease,
+    color 0.14s ease;
+}
+
+:is(.page-chat, .qc-popover) .chat-starter:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: var(--accent-soft-2);
+  color: var(--accent);
+}
+
+:is(.page-chat, .qc-popover) .chat-starter:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+:is(.page-chat, .qc-popover) .chat-starter:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+:is(.page-chat, .qc-popover) .chat-starter:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.page-chat .chat-msg-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 6px 0;
+}
+
+.page-chat .chat-msg-skeleton-row {
+  display: flex;
+  gap: 10px;
+  width: min(760px, 100%);
+  margin: 0 auto;
+}
+
+.page-chat .chat-msg-skeleton-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  flex: 0 0 auto;
+}
+
+.page-chat .chat-msg-skeleton-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.page-chat .chat-msg-skeleton-meta {
+  width: 120px;
+  height: 9px;
+}
+
+.page-chat .chat-msg-skeleton-line {
+  width: 78%;
+  height: 34px;
+}
+
+.page-chat .chat-msg-skeleton-line.is-short {
+  width: 52%;
+  height: 26px;
+}
+
+/* 主动唤醒消息顶栏元信息 */
+.page-chat .msg-proactive-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+  font-size: var(--fs-xs);
+  color: var(--text-4);
+}
+
+.page-chat .msg-proactive-name {
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.page-chat .msg-proactive-meta {
+  color: var(--text-4);
+}
+
+/* 顶部历史消息分页条：固定紧凑高度，避免加载态切换造成抖动 */
+.page-chat .chat-history-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-height: 28px;
+  margin: -6px 0 14px;
+}
+
+.page-chat .chat-history-btn {
+  padding: 3px 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  cursor: pointer;
+  transition:
+    border-color 0.12s ease,
+    color 0.12s ease,
+    background-color 0.12s ease;
+}
+
+.page-chat .chat-history-btn:hover,
+.page-chat .chat-history-btn:focus-visible {
+  border-color: var(--border);
+  background: var(--surface-soft);
+  color: var(--text-1);
+}
+
+.page-chat .chat-history-btn--error {
+  border-color: rgba(var(--danger-rgb), 0.3);
+  color: var(--danger);
+}
+
+.page-chat .chat-history-note {
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+/* 窄屏：消息区留白收紧 */
+@media (max-width: 1024px) {
+  .page-chat .chat-scroll {
+    padding: 12px 12px 6px;
+  }
+}
+
+/* ---------------- 模型输出安全 HTML 渲染（WHTEST-1043） ---------------- */
+/* 块级 HTML 容器：保留模型换行结构，颜色全部走语义 Token。 */
+.page-chat .chat-md-html {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.page-chat .chat-md-html > * {
+  white-space: normal;
+}
+
+.page-chat .chat-md-html-p {
+  margin: 0 0 8px;
+}
+
+.page-chat .chat-md-html-div,
+.page-chat .chat-md-html-section,
+.page-chat .chat-md-html-article {
+  margin: 0 0 8px;
+}
+
+.page-chat .chat-md-html-ul,
+.page-chat .chat-md-html-ol {
+  margin: 6px 0;
+  padding-left: 20px;
+}
+
+.page-chat .chat-md-html-blockquote {
+  margin: 8px 0;
+  padding: 6px 12px;
+  border-left: 3px solid var(--border);
+  color: var(--text-2);
+}
+
+.page-chat .chat-md-html-mark {
+  padding: 0 3px;
+  border-radius: 3px;
+  background: var(--accent-soft);
+  color: var(--text-1);
+}
+
+.page-chat .chat-md-html-sub,
+.page-chat .chat-md-html-sup {
+  font-size: var(--fs-xs);
+}
+
+.page-chat .chat-md-html-small {
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+.page-chat .chat-md-html-hr {
+  margin: 10px 0;
+  border: 0;
+  border-top: 1px solid var(--border-soft);
+}
+
+/* ---------------- 停止生成后的「对话已暂停」提示（WHTEST-1142） ---------------- */
+.page-chat .chat-paused-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  padding: 7px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.page-chat .chat-paused-note .ic {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  color: var(--text-4);
+}
+
+.page-chat .chat-paused-resume {
+  margin-left: auto;
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  cursor: pointer;
+  transition:
+    border-color 0.12s ease,
+    background-color 0.12s ease;
+}
+
+.page-chat .chat-paused-resume:hover,
+.page-chat .chat-paused-resume:focus-visible {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* 自动停止（步数到顶 / 模型中途出错 / 超时）的原因文案可能较长：图标对齐首行，正文占满并可任意断词。 */
+.page-chat .chat-paused-note[data-stop-reason] {
+  align-items: flex-start;
+}
+
+.page-chat .chat-paused-note[data-stop-reason] > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.page-chat .chat-paused-note[data-stop-reason] .ic {
+  margin-top: 2px;
+}

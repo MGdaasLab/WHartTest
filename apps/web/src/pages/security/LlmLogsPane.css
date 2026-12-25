@@ -1,0 +1,678 @@
+/* 系统管理 · 模型请求（security-llmlogs）样式：全部复用 theme.css token，零硬编码明暗色值。 */
+
+.llml {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* .page 高度为 100% + overflow-y: auto；子区块禁止被 flex 压缩，确保整页自然纵向滚动 */
+.llml > * {
+  flex: 0 0 auto;
+}
+
+.llml .ant-card:hover {
+  box-shadow: none;
+}
+
+
+
+
+/* ---------- 页头与时间/粒度栏 ---------- */
+.llml-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* 页头吸顶（同 theme.css 的 .page-head 通用规则；本页页头是私有类名）：
+   顶部留白从容器 padding-top 挪进页头，静态布局不变 */
+.page.llml {
+  padding-top: 0;
+}
+.llml .llml-head {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding-top: 18px;
+  background: var(--page-bg);
+}
+
+.llml-title {
+  margin: 0;
+  color: var(--text-1);
+  font-size: var(--fs-xl);
+  font-weight: 500;
+  letter-spacing: -0.55px;
+  line-height: var(--lh-xl);
+}
+
+.llml-head-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.llml-time-bar,
+.llml-gran-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.llml-time-label {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+/* 时间范围/粒度走 antd Segmented；自定义日期范围走 antd RangePicker。 */
+.llml-date-range-picker {
+  max-inline-size: 100%;
+}
+
+.llml-banner,
+.llml-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+}
+
+.llml-banner {
+  border: 1px solid var(--border);
+  background: var(--warning-soft);
+  color: var(--warning-ink);
+}
+
+.llml-error {
+  border: 1px solid var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.llml-denied {
+  min-block-size: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- 4 KPI 汇总卡 ---------- */
+.llml-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 1120px) {
+  .llml-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.llml-kpi-card.ant-card > .ant-card-body {
+  display: contents;
+}
+
+.llml-kpi-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  /* border: 1px solid var(--apple-card-border-outer, var(--border));
+  border-radius: var(--radius-sm);
+  background: var(--apple-card-bg-solid, var(--surface)); */
+}
+
+.llml-kpi-ic {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: var(--radius-sm);
+}
+
+.llml-kpi-ic svg {
+  inline-size: 19px;
+  block-size: 19px;
+}
+
+.llml-kpi-ic.tone-blue {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.llml-kpi-ic.tone-amber {
+  background: var(--warning-soft);
+  color: var(--warning-ink);
+}
+
+.llml-kpi-ic.tone-teal {
+  background: var(--surface-soft-2);
+  color: var(--apple-teal);
+}
+
+.llml-kpi-ic.tone-green {
+  background: var(--success-soft);
+  color: var(--success-ink);
+}
+
+.llml-kpi-body {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.llml-kpi-label {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.llml-kpi-val {
+  color: var(--text-1);
+  font-size: var(--fs-xl);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.llml-kpi-sub {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 通用卡片 + 2×2 图表栅格 ---------- */
+.llml-card.ant-card > .ant-card-body {
+  display: contents;
+}
+
+.llml-card {
+  /* border: 1px solid var(--apple-card-border-outer, var(--border));
+  border-radius: var(--radius-sm);
+  background: var(--apple-card-bg-solid, var(--surface)); */
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.llml-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-end: 12px;
+}
+
+.llml-card-title {
+  margin: 0;
+  color: var(--text-1);
+  font-size: var(--fs-lg);
+  font-weight: 500;
+}
+
+.llml-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 1120px) {
+  .llml-charts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.llml-chart-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 168px;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+}
+
+/* ---------- 环形分布图 + 统计小表 ---------- */
+.llml-dist-body {
+  flex: 1 1 auto;
+  /* display: flex;
+  align-items: center; */
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  .llml-dist-chart {
+    display: grid;
+    grid-template-columns: 136px minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+  }
+}
+
+.llml-donut-wrap {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.llml-donut-arc {
+  cursor: pointer;
+  transition:
+    stroke-width 0.14s ease,
+    opacity 0.14s ease;
+}
+
+.llml-donut-val {
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.llml-donut-sub {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+}
+
+.llml-dist-table-wrap {
+  min-inline-size: 0;
+  overflow-x: auto;
+  height: 100%;
+}
+
+.llml-dist-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.llml-dist-table th {
+  padding: 4px 6px 6px;
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.llml-dist-table td {
+  padding: 5px 6px;
+  color: var(--text-1);
+  white-space: nowrap;
+}
+
+.llml-dist-table tbody tr {
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background-color 0.12s ease;
+}
+
+.llml-dist-table tbody tr:hover,
+.llml-dist-table tbody tr.is-hovered {
+  background: var(--surface-soft);
+}
+
+.llml-dist-table tbody tr:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+.llml-dist-table .is-num {
+  text-align: right;
+}
+
+.llml-dist-table .is-cache {
+  color: var(--success-ink);
+  font-weight: 500;
+}
+
+.llml-dist-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-inline-size: 160px;
+}
+
+.llml-swatch {
+  flex: 0 0 auto;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+}
+
+.llml-dist-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 趋势折线图 ---------- */
+.llml-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.llml-legend-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition:
+    opacity 0.12s ease,
+    background-color 0.12s ease;
+}
+
+.llml-legend-btn:hover {
+  background: var(--surface-soft);
+}
+
+.llml-legend-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.llml-legend-btn:active {
+  transform: translateY(0.5px);
+}
+
+.llml-legend-btn.is-off {
+  opacity: 0.4;
+}
+
+.llml-legend-line {
+  inline-size: 12px;
+  border-top: 2px solid currentColor;
+}
+
+.llml-legend-line.is-dashed {
+  border-top-style: dashed;
+}
+
+.llml-trend-stage {
+  position: relative;
+  inline-size: 100%;
+  min-block-size: 260px;
+  flex: 1 1 auto;
+}
+.llml-trend-stage svg {
+  height: 100%;
+}
+
+.llml-axis-text {
+  fill: var(--text-4);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.llml-tooltip {
+  position: absolute;
+  inset-block-start: 8px;
+  z-index: 5;
+  min-inline-size: 170px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--apple-card-bg-solid, var(--surface));
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-sm);
+  pointer-events: none;
+}
+
+.llml-tooltip-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-block-end: 5px;
+  padding-block-end: 4px;
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.llml-tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 1.5px 0;
+  color: var(--text-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.llml-tooltip-row strong {
+  color: var(--text-1);
+  font-weight: 500;
+}
+
+/* ---------- 筛选条与明细表格 ---------- */
+.llml-table-card {
+  padding: 0;
+  overflow: visible;
+}
+
+.llml-col-menu-wrap {
+  position: relative;
+}
+
+.llml-col-popover {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-start: 50%;
+  translate: calc(-50% + var(--popover-shift-x, 0px)) 0;
+  z-index: 30;
+  min-inline-size: 168px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--apple-card-bg-solid, var(--surface));
+  box-shadow: var(--shadow-pop);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.llml-col-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 6px;
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.llml-col-option:hover {
+  background: var(--surface-soft);
+}
+
+.llml-col-reset {
+  margin-block-start: 4px;
+  padding: 5px;
+  border: 0;
+  border-top: 1px solid var(--border-soft);
+  background: transparent;
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.14s ease;
+}
+
+.llml-col-reset:hover {
+  color: var(--btn-primary-bg);
+}
+
+.llml-col-reset:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.llml-col-reset:active {
+  transform: translateY(0.5px);
+}
+
+.llml-table-wrap {
+  overflow-x: auto;
+  max-inline-size: 100%;
+}
+
+.llml-table-wrap:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+.llml-row {
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.llml-row:hover {
+  background: var(--surface-hover);
+}
+
+.llml-row:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+.llml-row.is-error td:first-child {
+  box-shadow: inset 3px 0 0 var(--danger);
+}
+
+.llml-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.llml-pill.ant-tag {
+  margin-inline-end: 0;
+  border: 0;
+  line-height: 1;
+}
+
+.llml-pill.tone-blue {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.llml-pill.tone-green {
+  background: var(--success-soft);
+  color: var(--success-ink);
+}
+
+.llml-pill.tone-red {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* TOKEN 两行展示（对齐参考图 #1） */
+
+/* 延迟三行竖线指标块（对齐参考图 #1：紧凑定宽左栏 + 左对齐数值，宽屏不拉散） */
+
+.llml-time {
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 分页脚视觉统一走 components/pagination/Pagination.css */
+
+/* ---------- 详情弹窗 ---------- */
+.llml-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.llml-detail-grid dt {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  margin-block-end: 2px;
+}
+
+.llml-detail-grid dd {
+  margin: 0;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  word-break: break-all;
+}
+
+.llml-detail-section h3 {
+  margin: 0 0 8px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.llml-detail-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.llml-detail-metrics > div {
+  padding: 8px 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--surface-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.llml-detail-metrics span {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+}
+
+.llml-detail-metrics strong {
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.llml-detail-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--fs-sm);
+  white-space: pre-wrap;
+  word-break: break-word;
+}

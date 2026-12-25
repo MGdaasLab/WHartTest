@@ -1,0 +1,128 @@
+manifestVersion: 1
+id: com.wharttest.voice-input
+name: 语音输入
+nameEn: Voice Input
+version: 0.1.0
+apiVersion: "1.x"
+kind: integration
+tier: T1
+distribution: source
+description: 在本机使用 SenseVoice 转写录音，首次使用需安装依赖。
+descriptionEn: "Transcribe recordings locally with SenseVoice; dependencies must be installed on first use."
+publisher:
+  id: com.wharttest
+  name: WHartTest Community
+  verified: false
+source:
+  repo: https://github.com/wharttest/wharttest-plugins
+  ref: voice-input-v0.1.0
+  lockfile: uv.lock
+  build: source
+  license: WHartTest Open Source License
+  checksum: sha256:0000000000000000000000000000000000000000000000000000000000000000
+entry:
+  transport: jsonrpc
+  command:
+    - python
+    - -u
+    - backend/worker.py
+  timeout: 90
+  setupAction: setup
+  actionPermissions:
+    status: project.view
+    index: project.view
+    model/status: project.view
+    transcribe: project.view
+    config/update: plugin.edit
+    model/download: plugin.edit
+    model/delete: plugin.edit
+    provider/test: plugin.edit
+    setup: plugin.edit
+requires:
+  python: ">=3.12"
+  platform: ">=3.0 <4"
+  packages:
+    - sherpa-onnx
+provides:
+  - speech.to_text
+  - speech.to_text.sensevoice
+  - api.speech_to_text
+permissions:
+  - project.view
+  - plugin.edit
+capabilities:
+  - data:store:voice_input
+  - net:outbound:modelscope.cn
+  - net:outbound:hf-mirror.com
+  - net:outbound:huggingface.co
+  - net:outbound:github.com
+  - net:outbound:api.openai.com
+license:
+  free: true
+  editions:
+    - community
+    - pro
+    - enterprise
+data:
+  class: none
+client:
+  runtime: iframe
+  entry: frontend/dist/index.html
+  sdk: "^2.0"
+  scope: platform
+  placement:
+    # 归入「智能中心」（menu ai）分组子菜单：宿主按此推导默认 placement（管理员覆盖仍优先生效），
+    # 组内顺序由 wharttest.navOrder 默认补位保证语音输入排在既有六项（模型/模型请求/MCP/Skills/团队/审批）之后。
+    mode: group
+    groupKey: ai
+    order: 20
+  apiAllowlist:
+    - host.context
+    # 抽屉蒙版经桥延伸到宿主壳层。
+    - host.modal.mask
+    - host.plugin.setup
+    - host.plugin.retrySetup
+    - plugin.invoke
+    - audio:read
+  slots:
+    - slot: nav.item
+      id: com.wharttest.voice-input.nav
+      label: 语音输入
+      order: 20
+      path: /voice-input
+      permission: plugin.edit
+      contract: nav.item@1
+      icon: mic
+      data:
+        labelEn: Voice Input
+        shortLabelEn: Voice
+    - slot: page.route
+      id: com.wharttest.voice-input.page
+      label: 语音输入
+      order: 20
+      path: /voice-input
+      permission: plugin.edit
+      contract: page.route@1
+      data:
+        labelEn: Voice Input
+    - slot: chat.composer.action
+      id: com.wharttest.voice-input.composer
+      label: 语音输入
+      order: 20
+      permission: project.view
+      contract: chat.composer.action@1
+      data:
+        kind: voice-input
+        labelEn: Voice Input
+        transcribeAction: transcribe
+        statusAction: status
+        settingsPath: /voice-input
+        maxDurationSec: 60
+        autoStopOnSilence: true
+        silenceMs: 1500
+        autoSend: false
+        continuous: false
+compatibility:
+  kernel: ">=3.0 <4"
+  protocol: wharttest.rpc/1
+  sdk: "^2.0"

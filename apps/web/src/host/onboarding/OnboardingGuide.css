@@ -1,0 +1,389 @@
+/* 新手指引（首次登录引导 + 模型配置第 1 步）模块样式：类名统一 .wh-onboarding- 前缀，颜色只用语义 Token。 */
+.wh-onboarding-tour.wh-onboarding-root {
+  /* 比全局 --overlay-scrim 更聚焦的遮罩：浅色加深暗度，让高亮目标成为视觉中心。 */
+  --wh-onboarding-scrim: color-mix(in srgb, var(--text-1) 55%, transparent);
+}
+
+:root[data-theme='dark'] .wh-onboarding-tour.wh-onboarding-root {
+  --wh-onboarding-scrim: var(--overlay-scrim);
+}
+
+.wh-onboarding-tour.wh-onboarding-root .wh-onboarding-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-pop);
+  color: var(--text-1);
+  animation: wh-onboarding-panel-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.wh-onboarding-tour.wh-onboarding-root .wh-onboarding-title {
+  color: var(--text-1);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-lg);
+  font-weight: 700;
+}
+
+.wh-onboarding-tour.wh-onboarding-root .wh-onboarding-description {
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  line-height: var(--lh-md);
+}
+
+.wh-onboarding-step-warning {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  border-radius: var(--radius-xs);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: var(--lh-sm);
+  animation: wh-onboarding-warn-shake 220ms ease-out both;
+}
+
+@keyframes wh-onboarding-warn-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.wh-onboarding-tour.wh-onboarding-root .wh-onboarding-close {
+  color: var(--text-4);
+}
+
+.wh-onboarding-tour.wh-onboarding-root .wh-onboarding-close:hover {
+  color: var(--text-1);
+  background: var(--surface-hover);
+}
+
+.wh-onboarding-tour.wh-onboarding-root .wh-onboarding-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.wh-onboarding-tour.wh-onboarding-root .wh-onboarding-actions .ant-btn {
+  margin-inline-start: 0;
+}
+
+.wh-onboarding-tour.wh-onboarding-root .wh-onboarding-indicator {
+  background: var(--border-strong);
+}
+
+.wh-onboarding-tour.wh-onboarding-root .wh-onboarding-indicator.ant-tour-indicator-active {
+  background: var(--accent);
+}
+
+/* 遮罩使用模块内更聚焦的语义遮罩变量（覆盖 rc-tour 默认的硬编码填充色），并做柔和淡入。 */
+.wh-onboarding-tour.wh-onboarding-root.wh-onboarding-mask {
+  animation: wh-onboarding-mask-in 180ms ease-out both;
+}
+
+.wh-onboarding-tour.wh-onboarding-root.wh-onboarding-mask > svg > rect:first-of-type {
+  fill: var(--wh-onboarding-scrim);
+}
+
+/* 目标位于原生 popover 内时，弹层在页面遮罩之上并由自身裁剪阴影压暗；
+ * 遮罩不再按目标镂空，避免镂空从弹层边缘露出未遮罩的亮边。 */
+.wh-onboarding-tour.wh-onboarding-root.wh-onboarding-mask--popover svg mask rect[fill='black'] {
+  fill: white;
+}
+
+/* 当前高亮目标的柔和强调环：Portal 到 body 的独立层，绕开滚动容器 overflow 裁切，不拦截点击。
+ * 层级位于 Modal（1000）与 Tour 蒙版（弹窗步骤 1040 / 页面步骤 1070）之间，靠镂空区透出完整边框；
+ * 同时低于 Select 下拉层（1050），不遮挡下拉选项。 */
+.wh-onboarding-spotlight-ring {
+  position: fixed;
+  box-sizing: border-box;
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+  pointer-events: none;
+  z-index: 1039;
+}
+
+/* 原生 Top Layer（如 popover="auto" 账户菜单）内的高亮目标与蒙版：
+ * 利用裁剪在菜单边界内的外扩阴影把菜单其余区域一起压暗，仅留当前目标明亮突出。 */
+[popover][data-onboarding-popover-host='true'] {
+  overflow: hidden;
+  --wh-onboarding-popover-scrim: color-mix(in srgb, var(--text-1) 55%, transparent);
+}
+
+:root[data-theme='dark'] [popover][data-onboarding-popover-host='true'] {
+  --wh-onboarding-popover-scrim: var(--overlay-scrim);
+}
+
+[popover] [data-onboarding-active='true'] {
+  position: relative;
+  z-index: 2;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: var(--radius-xs);
+  /* 账户菜单的 .um-item 用 box-shadow: none !important 压掉 antd 按钮阴影，
+   * 高亮目标的外扩阴影必须同样提升优先级，否则菜单内不会出现蒙版。 */
+  background: var(--surface) !important;
+  box-shadow: 0 0 0 999px var(--wh-onboarding-popover-scrim) !important;
+}
+
+@keyframes wh-onboarding-mask-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes wh-onboarding-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wh-onboarding-tour.wh-onboarding-root .wh-onboarding-section,
+  .wh-onboarding-tour.wh-onboarding-root.wh-onboarding-mask,
+  .wh-onboarding-step-warning {
+    animation: none;
+  }
+}
+
+.wh-onboarding-chooser-desc {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  line-height: var(--lh-md);
+}
+
+/* 新手指引目录弹窗：顶部完整流程汇总 + 可独立启动的单项操作列表。 */
+.wh-onboarding-hub {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wh-onboarding-hub-desc {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  line-height: var(--lh-md);
+}
+
+.wh-onboarding-hub-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+}
+
+.wh-onboarding-hub-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.wh-onboarding-hub-progress-text {
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.wh-onboarding-hub-progress-track {
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.wh-onboarding-hub-progress-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 180ms ease;
+}
+
+.wh-onboarding-hub-section-label {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.wh-onboarding-hub-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wh-onboarding-hub-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.wh-onboarding-hub-item:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
+}
+
+.wh-onboarding-hub-item-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  color: var(--text-2);
+}
+
+.wh-onboarding-hub-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.wh-onboarding-hub-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.wh-onboarding-hub-item-title {
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  line-height: var(--lh-md);
+  font-weight: 600;
+}
+
+.wh-onboarding-hub-item-summary {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+
+.wh-onboarding-hub-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--text-3);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+}
+
+.wh-onboarding-hub-status--completed {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.wh-onboarding-hub-empty {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  text-align: center;
+  padding: 16px 0;
+}
+
+.wh-onboarding-chooser-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+}
+
+.wh-onboarding-chooser-browse {
+  margin-inline-end: auto;
+}
+
+.wh-onboarding-hub-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: 52vh;
+  overflow-y: auto;
+  padding-inline-end: 2px;
+}
+
+.wh-onboarding-hub-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wh-onboarding-op-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wh-onboarding-op-desc,
+.wh-onboarding-op-meta {
+  margin: 0;
+}
+
+.wh-onboarding-op-meta {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+
+.wh-onboarding-op-next {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.wh-onboarding-op-next-label {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+
+.wh-onboarding-op-next-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.wh-onboarding-op-next-btn {
+  padding: 0;
+  height: auto;
+  font-size: var(--fs-sm);
+}

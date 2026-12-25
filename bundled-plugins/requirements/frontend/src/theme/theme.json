@@ -1,0 +1,283 @@
+{
+  "light": {
+    "token": {
+      "colorPrimary": "#00aaf7",
+      "colorInfo": "#00aaf7",
+      "colorTextBase": "#1d2129",
+      "colorWarning": "#f08c1a",
+      "colorSuccess": "#1fb46a",
+      "colorSuccessBg": "#e8f7ef",
+      "colorPrimaryBg": "#e6f7fe",
+      "colorWarningBg": "#fef3e6",
+      "colorPrimaryHover": "#00a0e9",
+      "colorPrimaryActive": "#0090dc",
+      "colorError": "#f0483e",
+      "colorText": "#1f2329",
+      "colorTextSecondary": "#4e5969",
+      "colorTextPlaceholder": "var(--text-ph)",
+      "colorTextTertiary": "#86909c",
+      "colorBorder": "#e5e6eb",
+      "colorBorderSecondary": "#f2f3f5",
+      "borderRadiusLG": 12,
+      "wireframe": false,
+      "colorBgBase": "#ffffff",
+      "fontWeightStrong": 500
+    },
+    "components": {
+      "Select": {
+        "colorBorder": "rgb(230,233,238)",
+        "activeBorderColor": "rgb(0,170,247)",
+        "colorPrimaryBorder": "rgb(232,246,253)",
+        "colorPrimary": "rgb(0,170,247)",
+        "controlItemBgActiveHover": "rgb(232,246,253)",
+        "optionActiveBg": "rgba(16,24,40,0.04)",
+        "optionSelectedColor": "rgb(0,170,247)",
+        "boxShadowSecondary": "0 2px 6px -2px rgba(16, 24, 40, .06), 0 8px 24px -6px rgba(16, 24, 40, .12)",
+        "borderRadius": 6,
+        "optionSelectedBg": "rgb(232,246,253)",
+        "multipleItemBg": "rgb(242,243,245)"
+      },
+      "Input": {
+        "colorBorder": "rgb(230,233,238)",
+        "colorText": "rgb(29,33,41)",
+        "activeBorderColor": "rgb(0,170,247)",
+        "hoverBorderColor": "rgb(201,205,212)",
+        "activeShadow": "0 0 0 3px #E8F6FD",
+        "colorBorderDisabled": "rgb(230,233,238)"
+      },
+      "Tag": {
+        "colorText": "rgb(134,144,156)",
+        "defaultColor": "rgb(78,89,105)",
+        "defaultBg": "rgb(242,244,247)",
+        "fontSize": 12
+      },
+      "Checkbox": {
+        "colorBorder": "rgb(201,205,212)"
+      },
+      "Menu": {
+        "itemSelectedBg": "rgba(16,24,40,0.06)",
+        "itemSelectedColor": "rgb(29,33,41)",
+        "groupTitleColor": "rgb(136,136,136)",
+        "subMenuItemBg": "rgb(255,255,255)"
+      },
+      "Button": {
+        "defaultBorderColor": "rgb(230,233,238)",
+        "textHoverBg": "rgba(255,255,255,0)",
+        "textTextActiveColor": "rgb(0,170,247)",
+        "textTextHoverColor": "rgb(0,170,247)",
+        "defaultActiveBg": "rgb(247,248,250)",
+        "defaultHoverBg": "rgb(247,248,250)",
+        "textTextColor": "rgb(78,89,105)",
+        "defaultHoverBorderColor": "rgb(201,205,212)",
+        "defaultHoverColor": "rgb(29,33,41)",
+        "defaultActiveBorderColor": "rgb(201,205,212)",
+        "defaultActiveColor": "rgb(29,33,41)",
+        "defaultColor": "rgb(29,33,41)"
+      },
+      "Pagination": {
+        "colorBorder": "rgb(201,205,212)",
+        "itemActiveBg": "rgb(230,247,255)",
+        "itemActiveColor": "rgb(0,170,247)"
+      },
+      "Card": {
+        "colorBorderSecondary": "rgb(229,230,235)",
+        "headerFontSize": 14.5,
+        "bodyPadding": 16
+      },
+      "Badge": {
+        "textFontSize": 11,
+        "indicatorHeight": 16
+      },
+      "Modal": {
+        "titleColor": "rgb(31,35,41)",
+        "padding": 0
+      },
+      "Table": {
+        "headerBg": "rgb(247,248,250)",
+        "borderColor": "rgb(229,230,235)",
+        "borderRadius": 0,
+        "headerColor": "rgb(134,144,156)",
+        "colorText": "rgb(68,68,68)",
+        "headerSortActiveBg": "rgb(247,248,250)",
+        "fixedHeaderSortActiveBg": "rgb(247,248,250)",
+        "bodySortBg": "transparent"
+      },
+      "Radio": {
+        "buttonCheckedBg": "rgb(230,247,255)",
+        "colorBorder": "rgb(230,233,238)"
+      },
+      "Empty": {
+        "fontSize": 16,
+        "colorTextDescription": "rgb(29,33,41)"
+      },
+      "Tabs": {
+        "itemSelectedColor": "rgb(0,170,247)",
+        "itemHoverColor": "rgb(0,170,247)",
+        "colorText": "rgb(140,146,158)",
+        "colorBorder": "rgb(230,233,238)"
+      },
+      "Segmented": {
+        "controlHeight": 32,
+        "itemColor": "rgb(78,89,105)",
+        "itemSelectedColor": "rgb(29,33,41)",
+        "borderRadius": 5,
+        "controlHeightSM": 28,
+        "trackBg": "rgb(242,244,247)"
+      },
+      "Form": {
+        "verticalLabelPadding": "0 0 6px",
+        "itemMarginBottom": 14
+      },
+      "Alert": {
+        "containerBorderRadius": 6
+      },
+      "DatePicker": {
+        "colorBorder": "rgb(230,233,238)",
+        "activeBorderColor": "rgb(0,170,247)",
+        "colorBorderDisabled": "rgb(230,233,238)"
+      }
+    }
+  },
+  "dark": {
+    "token": {
+      "colorPrimary": "#00aaf7",
+      "colorInfo": "#00aaf7",
+      "colorTextBase": "#e9eaed",
+      "colorWarning": "#f0a24b",
+      "colorSuccess": "#2bc479",
+      "colorPrimaryBg": "rgba(0,160,233,0.14)",
+      "colorPrimaryHover": "#00a0e9",
+      "colorPrimaryActive": "#0090dc",
+      "colorError": "#f0655c",
+      "colorText": "#e9eaed",
+      "colorTextSecondary": "#c2c6cd",
+      "colorTextTertiary": "#8a909b",
+      "colorBorder": "#25272e",
+      "colorBorderSecondary": "#1d1f25",
+      "borderRadiusLG": 12,
+      "wireframe": false,
+      "colorBgBase": "#111215",
+      "colorBgLayout": "#0b0c0e",
+      "colorBgContainer": "#111215",
+      "colorBgElevated": "#17181d",
+      "colorBgSpotlight": "#1e2026",
+      "fontWeightStrong": 500
+    },
+    "components": {
+      "Select": {
+        "colorBorder": "rgb(37,39,46)",
+        "activeBorderColor": "rgb(0,170,247)",
+        "colorPrimaryBorder": "rgba(0,160,233,0.14)",
+        "colorPrimary": "rgb(0,170,247)",
+        "controlItemBgActiveHover": "rgba(0,160,233,0.14)",
+        "optionActiveBg": "rgba(255,255,255,0.05)",
+        "optionSelectedColor": "rgb(0,170,247)",
+        "boxShadowSecondary": "0 4px 12px -2px rgba(0, 0, 0, .55), 0 14px 32px -6px rgba(0, 0, 0, .72)",
+        "borderRadius": 6,
+        "optionSelectedBg": "rgba(0,160,233,0.14)",
+        "multipleItemBg": "rgb(30,32,38)"
+      },
+      "Input": {
+        "colorBorder": "rgb(37,39,46)",
+        "colorText": "rgb(233,234,237)",
+        "activeBorderColor": "rgb(0,170,247)",
+        "hoverBorderColor": "rgb(59,62,72)",
+        "activeShadow": "0 0 0 3px rgba(0,160,233,0.14)",
+        "colorBorderDisabled": "rgb(37,39,46)"
+      },
+      "Tag": {
+        "colorText": "rgb(138,144,155)",
+        "defaultColor": "rgb(194,198,205)",
+        "defaultBg": "rgb(30,32,38)",
+        "fontSize": 12
+      },
+      "Checkbox": {
+        "colorBorder": "rgb(59,62,72)"
+      },
+      "Menu": {
+        "itemSelectedBg": "rgba(255,255,255,0.08)",
+        "itemSelectedColor": "rgb(233,234,237)",
+        "groupTitleColor": "rgb(138,144,155)",
+        "subMenuItemBg": "transparent"
+      },
+      "Button": {
+        "defaultBorderColor": "rgb(37,39,46)",
+        "textHoverBg": "rgba(255,255,255,0)",
+        "textTextActiveColor": "rgb(0,170,247)",
+        "textTextHoverColor": "rgb(0,170,247)",
+        "defaultActiveBg": "rgba(255,255,255,0.06)",
+        "defaultHoverBg": "rgba(255,255,255,0.05)",
+        "textTextColor": "rgb(194,198,205)",
+        "defaultHoverBorderColor": "rgb(59,62,72)",
+        "defaultHoverColor": "rgb(233,234,237)",
+        "defaultActiveBorderColor": "rgb(59,62,72)",
+        "defaultActiveColor": "rgb(233,234,237)",
+        "defaultColor": "rgb(233,234,237)"
+      },
+      "Pagination": {
+        "colorBorder": "rgb(59,62,72)",
+        "itemActiveBg": "rgba(0,160,233,0.14)",
+        "itemActiveColor": "rgb(0,170,247)"
+      },
+      "Card": {
+        "colorBorderSecondary": "rgb(29,31,37)",
+        "headerFontSize": 14.5,
+        "bodyPadding": 16
+      },
+      "Badge": {
+        "textFontSize": 11,
+        "indicatorHeight": 16
+      },
+      "Modal": {
+        "titleColor": "rgb(233,234,237)",
+        "padding": 0
+      },
+      "Table": {
+        "headerBg": "rgb(20,22,26)",
+        "borderColor": "rgb(29,31,37)",
+        "borderRadius": 0,
+        "headerColor": "rgb(138,144,155)",
+        "colorText": "rgb(212,215,221)",
+        "headerSortActiveBg": "rgb(20,22,26)",
+        "fixedHeaderSortActiveBg": "rgb(20,22,26)",
+        "bodySortBg": "transparent"
+      },
+      "Radio": {
+        "buttonCheckedBg": "rgba(0,160,233,0.14)",
+        "colorBorder": "rgb(37,39,46)"
+      },
+      "Empty": {
+        "fontSize": 16,
+        "colorTextDescription": "rgb(138,144,155)"
+      },
+      "Tabs": {
+        "itemSelectedColor": "rgb(0,170,247)",
+        "itemHoverColor": "rgb(0,170,247)",
+        "colorText": "rgb(138,144,155)",
+        "colorBorder": "rgb(37,39,46)"
+      },
+      "Segmented": {
+        "controlHeight": 32,
+        "itemColor": "rgb(138,144,155)",
+        "itemSelectedColor": "rgb(233,234,237)",
+        "itemSelectedBg": "rgb(42,45,54)",
+        "itemActiveBg": "rgb(42,45,54)",
+        "borderRadius": 5,
+        "controlHeightSM": 28,
+        "trackBg": "rgb(30,32,38)"
+      },
+      "Form": {
+        "verticalLabelPadding": "0 0 6px",
+        "itemMarginBottom": 14
+      },
+      "Alert": {
+        "containerBorderRadius": 6
+      },
+      "DatePicker": {
+        "colorBorder": "rgb(37,39,46)",
+        "activeBorderColor": "rgb(0,170,247)",
+        "colorBorderDisabled": "rgb(37,39,46)"
+      }
+    }
+  }
+}

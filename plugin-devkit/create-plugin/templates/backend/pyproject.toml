@@ -1,0 +1,20 @@
+[project]
+name = "wharttest-__PLUGIN_SLUG__-backend"
+version = "__PLUGIN_VERSION__"
+description = "__PLUGIN_NAME__ 插件后端(T1 JSON-RPC Worker)"
+requires-python = ">=3.12"
+dependencies = ["wharttest-plugin-sdk>=0.1.0"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "B008"]

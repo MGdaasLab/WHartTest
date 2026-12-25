@@ -1,0 +1,1015 @@
+/* =============================================================================
+  WHartTest 3.0 · React 工作台样式入口
+  -----------------------------------------------------------------------------
+  1. 设计体系（token / 组件 / 深色主题）来自同目录 _theme.scss；
+  2. 宿主壳层骨架：56px 无卡片顶栏 + 固定 58px 无卡片图标主菜单 + 右侧工作区卡片
+  （多条目分组时子菜单贴合内容区左缘共处一卡，以 1px 竖线分隔）；
+  3. 图标尺寸与收起态样式沿用 _theme.scss token，零硬编码明暗色值。
+  ============================================================================= */
+@use './theme';
+@use './ant';
+@use './common';
+html, body, #root {
+  height: 100%;
+}
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.app-shell {
+  height: 100vh;
+  overflow: hidden;
+}
+.app-shell.main-layout {
+  padding: 0 8px 8px 0;
+}
+/* 顶栏去卡片化（紧凑顶栏）：左列品牌 Logo、中列搜索框、右列快捷对话/通知/头像，统一 0 12px 内边距。 */
+.app-shell .header, :root[data-theme="dark"] .app-shell .header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  height: var(--header-h, 56px);
+  padding: 0 12px;
+  margin-bottom: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.app-shell .header {
+  .left-section {
+    justify-self: start;
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .header-context {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    font-size: var(--fs-sm);
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .header-brand-name {
+    flex: 0 0 auto;
+    color: var(--text-1);
+    font-size: var(--fs-lg);
+    font-weight: 500;
+    line-height: var(--lh-lg);
+    letter-spacing: -0.4px;
+  }
+  .header-crumb-sep {
+    flex: 0 0 auto;
+    color: var(--text-4);
+    opacity: 0.55;
+    font-weight: 400;
+  }
+  .header-crumb-group {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-4);
+    font-weight: 500;
+  }
+  .header-crumb-current {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-2);
+    font-weight: 500;
+  }
+  .header-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .header-right {
+    display: flex;
+    align-items: safe center;
+    justify-content: flex-end;
+    gap: 6px;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+}
+/* 主题切换按钮对齐消息通知触发器（.ncn-trigger）：28px 方形圆角、同图标色、同 hover/active/focus 交互。 */
+.app-shell .header .header-theme-btn {
+  width: 28px;
+  height: 28px;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: var(--radius-sm, 8px);
+  color: var(--icon-muted);
+  transition: background-color 0.15s ease, color 0.15s ease, scale 0.1s ease;
+  &:hover {
+    background: var(--surface-hover);
+    color: var(--text-1);
+  }
+  &:active {
+    scale: 0.9;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  & .ic {
+    inline-size: 16px;
+    block-size: 16px;
+  }
+}
+/* 顶栏官网 / GitHub 入口：与通知铃铛同尺寸、同图标色、同 hover/focus 交互。 */
+.app-shell .header .header-external-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 0;
+  border-radius: var(--radius-sm, 8px);
+  color: var(--icon-muted);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease, scale 0.1s ease;
+  &:hover {
+    background: var(--surface-hover);
+    color: var(--text-1);
+  }
+  &:active {
+    scale: 0.9;
+  }
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--ring);
+  }
+  .anticon {
+    font-size: 16px;
+  }
+}
+@media (max-width: 1120px) {
+  .app-shell .header {
+    & .header-crumb-sep, & .header-crumb-group, & .header-crumb-current {
+      display: none;
+    }
+  }
+}
+.app-shell .header {
+  & .user-info {
+    margin-inline-start: auto;
+  }
+// Logo 无留白：锚点收缩包裹 24×26 图片本体，不设悬停底块（保留键盘焦点环）。
+  & .logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    padding: 0;
+    border-radius: 0;
+    color: var(--text-1);
+    text-decoration: none;
+  }
+  & .logo:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--ring);
+  }
+  & .logo-icon {
+    display: block;
+    inline-size: 24px;
+    block-size: 26px;
+    object-fit: contain;
+    border-radius: 0;
+  }
+}
+/* 两列主骨架：左列一级图标栏，右列统一 12px 圆角工作区容器（子菜单 + 内容或独立内容）。 */
+.app-shell .inner-layout {
+  &, &.subnav-hidden {
+    flex: 1 1 auto;
+    grid-template-columns: max(var(--sider-w, var(--sidebar-collapsed-w, 58px)), 72px) minmax(0, 1fr);
+    gap: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+/* 一级菜单去卡片化：直接落在画布底色上，与顶栏一体。 */
+.app-shell .sider, :root[data-theme="dark"] .app-shell .sider {
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.app-shell .menu {
+  justify-content: flex-start;
+  overscroll-behavior: contain;
+}
+.app-shell.sidebar-collapsed .sider .menu, :root.sidebar-collapsed .app-shell .sider .menu {
+  padding: 4px 6px 8px;
+  gap: 4px;
+}
+.app-shell.sidebar-collapsed .sider .menu-section-label, :root.sidebar-collapsed .app-shell .sider .menu-section-label {
+  font-size: var(--fs-sm);
+  font-weight: inherit;
+  line-height: var(--lh-xs);
+}
+.app-shell.sidebar-collapsed .sider .menu-section + .menu-section {
+  margin-top: 0;
+}
+/* 对齐参考稿一级栏目（index.html .rail-item）：中性灰悬停/选中底（4%/6%），文字与图标颜色不随状态变色，
+  选中只靠底色表达；按压态回落悬停档。 */
+.app-shell.sidebar-collapsed .sider {
+  .menu-section-head {
+    width: 100%;
+    padding: 6px 2px 8px;
+    gap: 4px;
+    border-radius: 8px;
+    color: var(--text-3);
+    font-size: var(--fs-sm);
+    font-weight: 400;
+    line-height: var(--lh-xs);
+    transition: background-color 0.15s ease;
+  }
+  .menu-section-head:hover {
+    background: var(--nav-hover);
+  }
+  .menu-section-head:active {
+    background: var(--nav-hover);
+  }
+  .menu-section.is-active .menu-section-head {
+    background: var(--nav-sub-active);
+    color: var(--text-1);
+  }
+// 图标座（参考稿 .rail-item .icon-box）：32×32 透明底内嵌 18px 字形（content-box 上下 7px 补白），
+//   颜色恒为 --icon-rail，悬停/选中均不变色——悬停与选中底色由整块栏目承担。
+  & .menu-section-head .menu-icon {
+    box-sizing: content-box;
+    width: 18px;
+    height: 18px;
+    padding: 6px 0 0 0;
+    flex: 0 0 auto;
+    border-radius: 0;
+    background: transparent;
+    color: var(--icon-rail);
+    opacity: 1;
+    transition: none;
+  }
+  & .menu-section-head:hover .menu-icon, & .menu-section-head:active .menu-icon {
+    background: transparent;
+    color: var(--icon-rail);
+    opacity: 1;
+  }
+  & .menu-section.is-active .menu-section-head .menu-icon {
+    color: var(--text-1);
+    opacity: 1;
+  }
+}
+:root[data-theme="dark"] .app-shell.sidebar-collapsed .sider .menu-section-head:hover, :root[data-theme="dark"] .app-shell.sidebar-collapsed .sider .menu-section-head:active {
+  background: var(--nav-hover);
+}
+:root[data-theme="dark"] .app-shell.sidebar-collapsed .sider .menu-section.is-active .menu-section-head {
+  background: var(--nav-active);
+  color: var(--text-1);
+}
+/* 侧栏分组分隔线（应用户指定色值 = --border #E6E9EE：1px 分隔 + 上下 6px / 左右 10px 留白） */
+.app-shell .sider {
+  & .menu-tier-divider {
+    height: 1px;
+    margin: 6px 10px;
+    background: var(--border);
+    flex: 0 0 auto;
+  }
+}
+/* 右侧统一工作区外壳（设计稿 .content-shell）：有无二级栏目均保持同一张 12px 圆角描边卡片。 */
+.app-shell .workspace-surface {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--subnav-w, 196px) minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 12px);
+  background: var(--panel-bg, var(--surface));
+  box-shadow: none;
+  &.is-subnav-hidden {
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 12px);
+    background: var(--panel-bg, var(--surface));
+    box-shadow: none;
+  }
+}
+/* 二级栏目（设计稿 .subnav） */
+.app-shell .workspace-surface > .subnav, :root[data-theme="dark"] .app-shell .workspace-surface > .subnav {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  padding: 0 8px 8px;
+  overflow: hidden;
+  border: 0;
+  border-inline-end: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.app-shell {
+  .subnav-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex: 0 0 auto;
+    height: 50px;
+    padding: 0 0 0 8px;
+  }
+  .subnav-title {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text-1);
+    font-size: var(--fs-lg);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.4px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .subnav-collapse-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    inline-size: 28px;
+    block-size: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-xs, 6px);
+    background: transparent;
+    color: var(--text-4);
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .subnav-collapse-btn {
+    &:hover {
+      background: var(--surface-hover);
+      color: var(--text-1);
+    }
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--ring);
+    }
+    .collapse-icon {
+      display: block;
+      inline-size: 16px;
+      block-size: 16px;
+    }
+  }
+}
+/* 二级栏目收起态：紧贴内容区左缘垂直中点的展开拉手（设计稿 .subnav-reopen）。 */
+.app-shell .subnav-edge-expand {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 18px;
+  block-size: 46px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-inline-start: 0;
+  border-radius: 0 6px 6px 0;
+  background: var(--surface);
+  color: var(--text-2);
+  box-shadow: var(--shadow-pop);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.app-shell .subnav-edge-expand:hover {
+  background: var(--surface-muted);
+  color: var(--text-1);
+}
+.app-shell .subnav-edge-expand:active {
+  background: var(--surface-soft);
+}
+.app-shell .subnav-edge-expand:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+.app-shell .subnav-edge-chevron {
+  display: block;
+  inline-size: 14px;
+  block-size: 14px;
+}
+.app-shell .subnav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.app-shell .subnav-list::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+.app-shell .subnav .menu-item {
+  flex: 0 0 auto;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: var(--radius-xs, 6px);
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 400;
+  line-height: var(--lh-md);
+  text-decoration: none;
+}
+.app-shell .subnav .menu-item .menu-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  color: var(--icon-muted);
+  opacity: 1;
+}
+.app-shell .subnav .menu-item:not(.selected):hover {
+  background: var(--nav-sub-active);
+  color: var(--text-1);
+}
+:root[data-theme="dark"] .app-shell .subnav .menu-item:not(.selected):hover {
+  background: var(--surface-hover);
+  color: var(--text-1);
+}
+.app-shell .subnav .menu-item.selected {
+  background: var(--nav-sub-active);
+  color: var(--text-1);
+}
+:root[data-theme="dark"] .app-shell .subnav .menu-item.selected {
+  background: var(--nav-active);
+  color: var(--text-1);
+}
+.app-shell .subnav .menu-item.selected .menu-icon, :root[data-theme="dark"] .app-shell .subnav .menu-item.selected .menu-icon {
+  color: var(--text-1);
+  opacity: 1;
+}
+.app-shell {
+  .subnav .menu-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .subnav .menu-badge {
+    margin-left: auto;
+  }
+  .workspace-surface > .nav-resizer--subnav {
+    left: var(--subnav-w, 196px);
+  }
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--main-grad);
+  }
+  .content > * {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+}
+/* 键盘微调子菜单列宽：连按期间由 body.nav-key-resizing 开启列宽过渡
+  （指针拖拽逐帧写宽本身跟手，不需要过渡；偏好减少动效时保持瞬时）。 */
+body.nav-key-resizing .app-shell .workspace-surface {
+  transition: grid-template-columns 0.14s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.nav-key-resizing .app-shell .workspace-surface {
+    transition: none;
+  }
+}
+/* 无论有无二级栏目，内容区与页面统一融入 .workspace-surface 卡片，消除双层边框；
+  右侧内容区底色对齐原型 .main 的 --main-grad，二级栏目保留 --panel-bg。 */
+.app-shell .workspace-surface>.content {
+  border: 0;
+  border-radius: 0;
+  background: var(--main-grad);
+  box-shadow: none;
+  &> .page {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+}
+/* 外观设置里的密度（舒适 / 紧凑）也下沉到宿主外壳 */
+:root[data-density="compact"] .app-shell .subnav {
+  & .menu-item {
+    min-height: 28px;
+  }
+}
+/* =============================================================================
+  项目层（.app-shell[data-layer='project']）
+  - 顶栏项目切换器（.project-selector，host/ProjectSwitcher.tsx）：logo 右侧，按钮显示当前项目名，
+  下拉只列出进行中的项目。样式对齐原型 assets/css/theme.css 的 .project-selector，
+  颜色 / 圆角 / 阴影一律用主题 Token，不写明暗专属色值；
+  - 顶栏版本切换器（.version-selector，host/VersionSwitcher.tsx）：项目切换器右侧并排，按钮显示当前版本号，
+  复用同一组 .select-shell / .project-dropdown / .project-option，只补差异；
+  - 侧栏底部的「平台层」返回（.sider-footer .layer-back）：与「收起侧栏」同一风格，收起成图标栏时只留图标；
+  - 内容区门控态（加载骨架 / 不可用页）：复用 theme.css 的 .page / .empty / .skeleton，只补布局。
+  ============================================================================= */
+.app-shell .header {
+  & .project-selector {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  & .select-shell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 192px;
+    max-width: 100%;
+    height: 32px;
+    padding: 0 8px 0 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs, 6px);
+    background: var(--surface);
+    color: var(--text-1);
+    font-family: var(--font-ui);
+    font-size: var(--fs-md);
+    font-weight: 500;
+    text-align: left;
+    box-shadow: var(--shadow-card);
+    transition: border-color var(--motion-normal) ease,
+    background-color var(--motion-normal) ease,
+    color var(--motion-normal) ease,
+    box-shadow var(--motion-normal) ease;
+  }
+  & .select-shell:disabled {
+    cursor: default;
+  }
+  & .select-shell:not(:disabled):hover {
+    border-color: var(--border-strong);
+    background: var(--surface-muted);
+    color: var(--text-1);
+  }
+}
+/* 展开态（DS filter-trigger 合同）：品牌边 + 3px 品牌浅底环，箭头旋转见下方 */
+.app-shell .header .select-shell {
+  &.open {
+    border-color: var(--accent);
+    background: var(--surface);
+    color: var(--text-1);
+    box-shadow: var(--focus-ring);
+  }
+  &:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: var(--focus-ring);
+  }
+}
+/* 项目信息加载中：按钮去底色只留一截骨架，不可点（骨架本身是 --surface-soft，不能与按钮同色） */
+.app-shell .header {
+  & .select-shell--loading {
+    border-color: transparent;
+    background: transparent;
+  }
+  & .project-current-name.project-switcher-skeleton {
+    display: block;
+    width: 84px;
+    height: 10px;
+  }
+  & .project-current-name, & .project-option-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+/* 下拉箭头：纯 CSS 画的折角，展开时旋转 180° */
+.app-shell .header {
+  & .project-select-arrow {
+    position: relative;
+    display: inline-grid;
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    place-items: center;
+    border-radius: 4px;
+    color: var(--text-4);
+    transition: transform 0.16s ease,
+    color 0.16s ease;
+  }
+  & .project-select-arrow::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-right: 1.6px solid currentColor;
+    border-bottom: 1.6px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  & .select-shell:not(:disabled):hover .project-select-arrow, & .select-shell.open .project-select-arrow {
+    color: var(--accent);
+  }
+  & .select-shell.open .project-select-arrow {
+    transform: rotate(180deg);
+  }
+}
+/* 下拉面板：挂在触发器下方，优先相对按钮居中（独立 translate 不与 pop-in 的 transform 冲突），贴边由 --popover-shift-x 夹紧 */
+.app-shell .header {
+  & .project-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    translate: calc(-50% + var(--popover-shift-x, 0px)) 0;
+    z-index: var(--z-dropdown);
+    display: grid;
+    gap: 2px;
+    width: max(100%, 240px);
+    max-width: min(360px, calc(100vw - 32px));
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: var(--apple-radius-sm);
+    background: var(--surface);
+    box-shadow: var(--shadow-pop);
+    animation: pop-in 0.14s ease;
+  }
+  & .project-options {
+    display: grid;
+    gap: 2px;
+  }
+  & .project-options-loading {
+    display: grid;
+    gap: 2px;
+  }
+  & .project-option--loading {
+    cursor: default;
+    pointer-events: none;
+  }
+  & .project-option--loading .po-dot {
+    background: var(--surface-soft);
+    opacity: 1;
+  }
+  & .project-option--loading .project-option-name {
+    display: block;
+    flex: 1 1 auto;
+    height: 10px;
+  }
+  & .project-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 32px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: var(--apple-radius-xs);
+    background: transparent;
+    color: var(--text-2);
+    font-size: var(--fs-md);
+    line-height: var(--lh-md);
+    text-align: left;
+    transition: background-color var(--motion-normal) ease,
+    color var(--motion-normal) ease;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  & .project-option:hover {
+    background: var(--surface-hover);
+    color: var(--text-1);
+  }
+  & .project-option.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 500;
+  }
+  & .project-option .po-dot {
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0;
+  }
+  & .project-option.active .po-dot {
+    opacity: 1;
+  }
+  & .project-option:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  & .dropdown-note {
+    padding: 6px 8px;
+    color: var(--text-4);
+    font-size: var(--fs-xs);
+  }
+}
+@media (max-width: 1180px) {
+  .app-shell .header {
+    & .select-shell {
+      width: 168px;
+    }
+  }
+}
+@media (max-width: 1024px) {
+  .app-shell .header {
+    & .select-shell {
+      width: 148px;
+      padding: 0 8px 0 10px;
+    }
+  }
+}
+/* 顶栏版本切换器（.version-selector，host/VersionSwitcher.tsx）：触发器 / 下拉 / 选项 / 提示复用上面的
+  .select-shell / .project-dropdown / .project-option / .po-dot / .dropdown-note，这里只补差异。
+  宽度覆盖必须写在上面两个媒体查询之后：148px，窄屏 136px / 128px
+  （比项目切换器窄一档，两个下拉并排时不挤右侧的 .user-info）。 */
+.app-shell .header .version-selector {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
+  & .select-shell {
+    width: 148px;
+  }
+// 面板比项目切换器宽一档：项目面板的 240px 是按「每行只有名称」定的，这里每行还要放下右侧状态标签
+  & .project-dropdown {
+    width: max(100%, 280px);
+  }
+}
+/* 没有版本 / 列表加载失败：触发器文字弱化；仍可点时 hover 跟随按钮的强调色 */
+.app-shell .header {
+  & .version-current-name--muted {
+    color: var(--text-4);
+  }
+  & .select-shell:not(:disabled):hover .version-current-name--muted, & .select-shell.open .version-current-name--muted {
+    color: inherit;
+  }
+}
+/* 版本行：左侧当前点 + 版本号（过长省略），右侧状态标签。
+  min-width: 0 让行不按内容的最小宽度撑开——否则长版本名会把行顶出面板，右侧状态标签被裁掉。 */
+.app-shell .header {
+  & .project-option.version-option {
+    justify-content: space-between;
+    min-width: 0;
+  }
+  & .version-option .project-option-name {
+    flex: 1 1 auto;
+    text-align: left;
+  }
+}
+/* 形状（18px / 圆角 / 字号 / 状态点）由全局 .status--xs 提供（theme.css，UI-DESIGN-SPEC §4.6）；
+  这里只保留下拉行内的布局守卫：状态标签不参与挤压（名称 span 已有 min-width: 0 + 省略号兜底）。 */
+.app-shell .header {
+  & .version-option-status {
+    flex: 0 0 auto;
+  }
+}
+/* 状态色：进行中 = 强调色、已锁定 = 警告色、已发布 = 成功色、已归档 = 中性。
+  切换器也列已归档版本，行上的状态标签用这档中性色，与版本页的 .pc-status 保持同一套色。 */
+.app-shell .header {
+  & .version-option-status--active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  & .version-option-status--locked {
+    background: var(--warning-soft);
+    color: var(--warning);
+  }
+  & .version-option-status--released {
+    background: var(--success-soft);
+    color: var(--success);
+  }
+  & .version-option-status--archived {
+    background: var(--surface-soft);
+    color: var(--text-4);
+  }
+}
+/* 零版本时下拉里唯一的动作行：强调色 + 加号 */
+.app-shell .header {
+  & .project-option.version-option--action {
+    color: var(--accent);
+  }
+  & .version-option-plus {
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    font-size: var(--fs-md);
+    line-height: 1;
+  }
+}
+@media (max-width: 1180px) {
+  .app-shell .header .version-selector {
+    & .select-shell {
+      width: 136px;
+    }
+  }
+}
+@media (max-width: 1024px) {
+  .app-shell .header .version-selector {
+    & .select-shell {
+      width: 128px;
+    }
+  }
+}
+/* 侧栏底部的「平台层」返回（仅项目层显示）：去掉卡片底部分隔线并居中对齐图标列。
+  theme.css 第 14 节的 .layer-back 是顶栏胶囊形态的基础样式，这里按侧栏底部的形态覆盖。 */
+.app-shell {
+  & .sider .sider-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex: 0 0 auto;
+    padding: 6px;
+    border-top: 0;
+  }
+  & .sider-footer .layer-back--icon {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+  }
+  & .sider-footer .layer-back--icon .menu-icon {
+    width: 15px;
+    height: 15px;
+  }
+  & .sider-footer .layer-back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--text-4);
+    font-size: var(--fs-xs);
+    line-height: 1;
+    text-decoration: none;
+  }
+  & .sider-footer .layer-back:hover {
+    background: var(--surface-soft);
+    color: var(--text-2);
+  }
+  & .sider-footer .layer-back:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--ring);
+  }
+  & .sider-footer .layer-back .ic {
+    width: 15px;
+    height: 15px;
+  }
+  & .sider-footer .layer-back-label {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+// 收起成图标栏时只留图标
+  &.sidebar-collapsed .sider-footer .layer-back {
+    gap: 0;
+  }
+  &.sidebar-collapsed .sider-footer .layer-back-label {
+    display: none;
+  }
+  & .project-layer-state .project-layer-state-body {
+    flex: 1 1 auto;
+    gap: 12px;
+  }
+  & .project-layer-skeleton {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: min(260px, 60%);
+  }
+  & .project-layer-skeleton-title {
+    width: 140px;
+    height: 16px;
+  }
+  & .project-layer-skeleton-line {
+    width: 100%;
+    height: 11px;
+  }
+  & .project-layer-skeleton-line--short {
+    width: 62%;
+  }
+  & .project-layer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+}
+/* 插件 iframe 统一外壳：iframe 必须先挂载做桥接握手，加载遮罩盖在上面消除首帧闪白。 */
+.plugin-frame-shell {
+  position: relative;
+  width: 100%;
+}
+
+.plugin-frame-shell--fill {
+  height: 100%;
+  min-height: 0;
+}
+
+.plugin-frame-loading {
+  /* 插件加载遮罩复用平台 PageLoading（app-boot--inline）的加载效果，只补一层覆盖定位。 */
+  &.app-boot.app-boot--inline {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 24px;
+    background: var(--surface);
+  }
+}
+
+/* 插件内部弹窗最大化：桥请求宿主把整个 iframe 抬到浏览器视口，弹窗才能真正占满全屏。 */
+.plugin-frame-shell--host-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-plugin-mask) + 1);
+  background: var(--surface);
+}
+
+/* 启动 / 路由加载态：theme.css 载入后接管 app.html 首帧样式变量，保证明暗 token 一致。 */
+.app-boot {
+  --boot-bg: var(--page-bg);
+  --boot-surface: var(--apple-card-bg);
+  --boot-border: var(--card-border);
+  --boot-text: var(--text-1);
+  --boot-muted: var(--text-4);
+  --boot-accent: var(--accent);
+  --boot-track: var(--border);
+  --boot-shadow: var(--shadow-card);
+}
+/* =============================================================================
+  路由加载占位（App.tsx PageLoading）：AntD Spin 的内联复用形态。
+  18px、品牌色，延续 app.html 首帧 spinner 的视觉语言。
+  ============================================================================= */
+.app-boot.app-boot--inline {
+  background: transparent;
+  display: grid;
+  place-items: center;
+  padding: 48px 24px;
+  & .app-boot-inner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  & .app-boot-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-4);
+    font-size: var(--fs-xs);
+    line-height: 1.4;
+  }
+  & .app-boot-spinner.ant-spin {
+    display: inline-flex;
+    margin: 0;
+  }
+  & .app-boot-spinner.ant-spin .ant-spin-dot {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+  & .app-boot-spinner.ant-spin .ant-spin-dot-item {
+    background-color: var(--accent);
+  }
+}

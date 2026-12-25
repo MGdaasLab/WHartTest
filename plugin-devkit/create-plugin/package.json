@@ -1,0 +1,27 @@
+{
+  "name": "create-wharttest-plugin",
+  "version": "0.1.2",
+  "description": "WHartTest 插件脚手架:一键生成前后端俱全的插件项目,并提供离线安装包打包(pack)能力",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "create-wharttest-plugin": "bin.mjs"
+  },
+  "files": [
+    "bin.mjs",
+    "LICENSE",
+    "src",
+    "templates"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "sync": "node scripts/sync-templates.mjs"
+  },
+  "dependencies": {
+    "@clack/prompts": "^0.11.0",
+    "archiver": "^7.0.1",
+    "yaml": "^2.6.1"
+  }
+}

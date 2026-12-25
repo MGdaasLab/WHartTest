@@ -1,0 +1,17 @@
+{
+  "name": "wharttest-monorepo",
+  "version": "3.0.0",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "scripts": {
+    "dev:web": "pnpm --filter @wharttest/web dev",
+    "dev:lan": "pnpm --filter @wharttest/web dev:lan",
+    "build:web": "pnpm --filter @wharttest/web build",
+    "build:api-testing-ui": "pnpm --filter wharttest-api-testing-ui build",
+    "build:test-cases-ui": "pnpm --filter wharttest-test-cases-ui build",
+    "build:requirements-ui": "pnpm --filter wharttest-requirements-ui build",
+    "build:ui-automation-ui": "pnpm --filter wharttest-ui-automation-ui build",
+    "build:voice-input-ui": "pnpm --filter wharttest-voice-input-ui build",
+    "build:all-ui": "pnpm --workspace-concurrency=4 --parallel --filter @wharttest/web --filter 'wharttest-*-ui' run build"
+  }
+}

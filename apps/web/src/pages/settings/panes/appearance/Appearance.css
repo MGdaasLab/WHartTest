@@ -1,0 +1,50 @@
+/* 外观与语言（账号设置弹窗 → 外观与语言分区）私有样式：只补骨架与加载失败占位，
+   颜色、圆角、阴影全部复用 theme.css 的 token，深色模式自动跟随。
+   设置行本身的排版（标签在左、控件靠右、行间细线）来自弹窗共享的 .ps-row。 */
+
+.appr-skeleton {
+  pointer-events: none;
+}
+
+.appr-skel-title {
+  flex: 0 0 auto;
+  width: 92px;
+  height: 12px;
+  border-radius: 6px;
+}
+
+.appr-skel-control {
+  flex: 0 0 auto;
+  width: 190px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.appr-skel-preview {
+  display: block;
+  height: 280px;
+  border-radius: 12px;
+}
+
+/* ---------- 加载失败 ---------- */
+.appr-fallback {
+  display: flex;
+  min-height: 240px;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- 弹窗底部动作（恢复默认 / 保存配置，经 portal 渲染到弹窗底部） ---------- */
+.appr-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.appr-select {
+  width: 210px;
+}
+
+.appr-select .select {
+  width: 100%;
+}

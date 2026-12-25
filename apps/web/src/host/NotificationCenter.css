@@ -1,0 +1,477 @@
+/* 顶栏右上角通知中心（铃铛 + 红点 + 下拉收件箱）：对齐原型设计，颜色一律走 theme.css token。 */
+
+/* ---------- 铃铛触发按钮（对齐原型 .topbar-notify） ---------- */
+.ncn-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm, 8px);
+  background: transparent;
+  color: var(--icon-muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, scale 0.1s ease;
+}
+
+.ncn-trigger:hover {
+  background: var(--surface-hover);
+  color: var(--text-1);
+}
+
+.ncn-trigger[aria-expanded='true'] {
+  background: var(--nav-active);
+  color: var(--text-1);
+}
+
+.ncn-trigger:active {
+  scale: 0.9;
+}
+
+.ncn-trigger:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.ncn-bell-ic {
+  display: block;
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+/* 未读红点（对齐原型 .topbar-notify .dot：6px 圆点 + 2px 顶栏背景色描边） */
+.ncn-unread-dot {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: var(--danger);
+  box-shadow: 0 0 0 2px var(--bg);
+  pointer-events: none;
+}
+
+/* ---------- 下拉通知面板（对齐原型 .menu.notify-menu） ---------- */
+.ncn-popover {
+  box-sizing: border-box;
+  inline-size: 320px;
+  max-inline-size: calc(100vw - 32px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--panel-bg, var(--surface));
+  box-shadow: var(--shadow-pop);
+  color: var(--text-1);
+}
+
+/* 锚点定位仅在支持 position-area 时接管，避免旧浏览器失去居中或停在 (0, 0)。 */
+@supports (position-area: block-end) {
+  .ncn-popover[popover] {
+    inset: auto;
+    margin: 6px 0 0 0;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-end) {
+  .ncn-popover[popover] {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+  }
+}
+
+.ncn-popover[data-fallback-open='false'] {
+  display: none;
+}
+
+.ncn-popover[data-fallback-open='true'] {
+  position: fixed;
+  z-index: var(--z-topbar-menu);
+  display: block;
+  margin: 0;
+}
+
+/* ---------- 头部（对齐原型 .notify-head） ---------- */
+.ncn-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.ncn-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+/* 轻量全部/未读切换（复用原型 .menu-toggle 胶囊语言） */
+.ncn-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-xs, 6px);
+  background: var(--surface-soft);
+}
+
+.ncn-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  block-size: 22px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ncn-filter-pill:hover:not(.is-active) {
+  color: var(--text-1);
+  border: 0 !important;
+}
+.ncn-filter-pill:focus {
+  box-shadow: none;
+}
+
+.ncn-filter-pill.is-active {
+  background: var(--surface);
+  color: var(--text-1);
+  font-weight: 500;
+  /* box-shadow: var(--apple-shadow-sm); */
+  border: 0 !important;
+}
+
+.ncn-filter-pill:focus-visible {
+  outline: none;
+  /* 键盘焦点环（J1dwnddM2Y3cF1FJ）：Tab 聚焦必须有可见指示，与 .ncn-item / .ncn-read-all 同一套 inset 环。 */
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+.ncn-filter-count {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.ncn-filter-pill.is-active .ncn-filter-count {
+  color: var(--btn-primary-bg);
+}
+
+.ncn-read-all {
+  flex: 0 0 auto;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--btn-primary-bg);
+  font: inherit;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-xs);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.ncn-read-all:hover:not(:disabled) {
+  color: var(--btn-primary-hover);
+}
+
+.ncn-read-all:disabled {
+  color: var(--text-4);
+  opacity: 0.55;
+  cursor: default;
+}
+
+.ncn-read-all:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+/* ---------- 错误提示 ---------- */
+.ncn-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 8px 0;
+  padding: 6px 10px;
+  font-size: var(--fs-sm);
+}
+
+/* ---------- 通知列表（对齐原型 .notify-list / .notify-item） ---------- */
+.ncn-list-wrap {
+  max-block-size: 320px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.ncn-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ncn-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  inline-size: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--radius-xs, 6px);
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.ncn-item:hover:not(.is-disabled) {
+  background: var(--surface-hover);
+}
+
+.ncn-item:active:not(.is-disabled) {
+  background: var(--nav-active);
+}
+
+/* 标记已读正在等待服务端落库：给出等待态，并挡住重复点击。 */
+.ncn-item.is-disabled {
+  cursor: progress;
+  opacity: 0.68;
+}
+
+.ncn-item:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+/* 未读色点：已读时透明占位，保证标题左缘与原型一致对齐。 */
+.ncn-dot {
+  flex: 0 0 auto;
+  inline-size: 6px;
+  block-size: 6px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.ncn-dot.is-unread {
+  background: var(--btn-primary-bg);
+}
+
+.ncn-dot.is-unread.ncn-dot--warning {
+  background: var(--warning);
+}
+
+.ncn-dot.is-unread.ncn-dot--critical {
+  background: var(--danger);
+}
+
+.ncn-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.ncn-title {
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 400;
+  line-height: var(--lh-md);
+  word-break: break-word;
+}
+
+.ncn-item.is-unread .ncn-title {
+  font-weight: 500;
+}
+
+.ncn-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-xs);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  word-break: break-word;
+}
+
+.ncn-submeta {
+  margin-top: 2px;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-xs);
+}
+
+.ncn-time {
+  flex: 0 0 auto;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-md);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ncn-state {
+  padding: 24px 12px;
+  color: var(--text-4);
+  font-size: var(--fs-md);
+  line-height: var(--lh-md);
+  text-align: center;
+}
+
+/* ---------- 底部动作条：还有下一页时占位，左侧是滚动触底续页的等待态（没有设置类入口：个人通知设置在「账号设置」弹窗，通知管理在「系统管理」子菜单） ---------- */
+.ncn-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border-soft);
+}
+
+/* 续页等待态固定占页脚左侧（原「加载更多」按钮的位置）：始终可见，且不改变列表高度。 */
+.ncn-foot-status {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-xs);
+}
+
+.ncn-foot-btn {
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-xs);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.ncn-foot-btn:hover:not(:disabled) {
+  color: var(--text-1);
+}
+
+.ncn-foot-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.ncn-foot-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.ncn-foot-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-inline-start: auto;
+}
+
+/* ---------- 顶层进出场过渡（@starting-style + overlay + allow-discrete） ---------- */
+@supports selector(:popover-open) {
+  .ncn-popover[popover] {
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 0.14s;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  .ncn-popover[popover]:popover-open {
+    opacity: 1;
+    transition-duration: 0.12s;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ncn-popover[popover] {
+      transform: translateY(-4px) scale(0.98);
+      transform-origin: top right;
+    }
+
+    .ncn-popover[popover]:popover-open {
+      transform: none;
+
+      @starting-style {
+        transform: translateY(-4px) scale(0.98);
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ncn-trigger,
+  .ncn-filter-pill,
+  .ncn-read-all,
+  .ncn-item,
+  .ncn-foot-btn {
+    transition: none;
+  }
+
+  .ncn-trigger:active {
+    scale: none;
+  }
+
+  .ncn-popover[popover] {
+    transition-duration: 0.08s;
+  }
+}
+
+@media (forced-colors: active) {
+  .ncn-trigger[aria-expanded='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  /* 高对比模式焦点环（J1dwnddMDH8UTuXs）：box-shadow 会被强制色彩模式丢弃，五类控件改用系统焦点描边。 */
+  .ncn-trigger:focus-visible,
+  .ncn-filter-pill:focus-visible,
+  .ncn-read-all:focus-visible,
+  .ncn-item:focus-visible,
+  .ncn-foot-btn:focus-visible {
+    outline: 2px solid CanvasText;
+  }
+
+  .ncn-popover {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .ncn-unread-dot,
+  .ncn-dot.is-unread {
+    background: Highlight;
+  }
+}

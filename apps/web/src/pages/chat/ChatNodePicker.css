@@ -1,0 +1,290 @@
+/* toolbar-flow 与右侧 actions 组（模型胶囊与发送键之间）共用触发按钮：上传 / 语音 / 提示词 / 执行节点
+   保持同一外壳与 20px 图标。话筒移位（t-1473）后仍走同一组规则：:where() 零特异性列表保证
+   新位置与 toolbar-flow 原位置的特异性、声明完全一致，视觉与移位前相同（含对 antd 按钮默认样式的覆盖强度）。 */
+:where(.toolbar-flow, .composer-actions, .qc-composer-actions) .chat-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-block-size: 28px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 8px 2px 9px;
+  border: 1px solid transparent !important;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  box-shadow: none !important;
+}
+
+:where(.toolbar-flow, .composer-actions, .qc-composer-actions) .chat-toolbar-btn--icon {
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0;
+}
+
+.toolbar-flow .chat-toolbar-btn svg,
+.composer-actions .chat-toolbar-btn svg,
+.qc-composer-actions .chat-toolbar-btn svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+@media (hover: hover) {
+  :where(.toolbar-flow, .composer-actions, .qc-composer-actions) .chat-toolbar-btn:hover:not(:disabled) {
+    border-color: transparent !important;
+    background: var(--surface-soft);
+    color: var(--text-1);
+  }
+}
+
+:where(.toolbar-flow, .composer-actions, .qc-composer-actions) .chat-toolbar-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+:where(.toolbar-flow, .composer-actions, .qc-composer-actions) .chat-toolbar-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+:where(.toolbar-flow, .composer-actions, .qc-composer-actions) .chat-toolbar-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+/* 对话输入栏 · 系统提示词触发器与执行节点选择器（完整对话页与快捷对话抽屉共用） */
+
+.chat-prompt-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-block-size: 28px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 8px 2px 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: none !important;
+}
+
+@media (hover: hover) {
+  .chat-prompt-trigger:hover:not(:disabled) {
+    border-color: transparent !important;
+    background: var(--surface-soft);
+    color: var(--text-1);
+  }
+}
+
+.chat-prompt-trigger:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.chat-prompt-trigger:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.chat-node-trigger {
+  position: relative;
+}
+
+.chat-node-trigger[aria-expanded='true'] {
+  border-color: var(--border);
+  background: var(--surface-soft);
+  color: var(--text-1);
+}
+
+.chat-node-trigger-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  box-shadow: 0 0 0 1.5px var(--surface);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .chat-node-trigger:hover:not(:disabled) .chat-node-trigger-dot {
+    box-shadow: 0 0 0 1.5px var(--surface-soft);
+  }
+}
+
+.chat-node-trigger[aria-expanded='true'] .chat-node-trigger-dot {
+  box-shadow: 0 0 0 1.5px var(--surface-soft);
+}
+
+@media (forced-colors: active) {
+  .chat-prompt-trigger:focus-visible,
+  .chat-node-trigger:focus-visible,
+  .chat-node-option:focus-visible {
+    outline: 2px solid ButtonText;
+    outline-offset: 2px;
+  }
+}
+
+.chat-prompt-trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.chat-tool-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  /* color: var(--text-4); */
+}
+
+.chat-tool-icon .ic {
+  width: 16px;
+  height: 16px;
+}
+
+.chat-prompt-trigger:hover .chat-tool-icon {
+  color: var(--text-2);
+}
+
+.chat-tool-caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  color: var(--text-4);
+}
+
+.chat-tool-caret .ic {
+  width: 16px;
+  height: 16px;
+}
+
+.chat-prompt-name {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+}
+
+/* 当前项目显示胶囊：纯展示（不可点击、不换项目），与提示词胶囊同款浅色形态，置于其前 */
+.chat-project-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-block-size: 28px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 9px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.chat-project-name {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+}
+
+.chat-node-picker {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.chat-node-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.chat-node-dot.is-online {
+  background: var(--success);
+}
+
+.chat-node-dot.is-offline {
+  background: var(--warning);
+}
+
+.chat-node-dot.is-none {
+  background: var(--border);
+}
+
+.chat-node-menu {
+  width: min(304px, calc(100vw - 32px));
+}
+
+.chat-node-menu-head {
+  padding: 4px 10px 6px;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.chat-node-option {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-block-size: 36px;
+  height: auto;
+  padding: 7px 10px;
+  font-size: var(--fs-sm);
+}
+
+.chat-node-option-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* 节点名撑满左侧剩余宽度，OS 标签与选中 ✓ 统一靠右，避免挤在名称旁边。 */
+.chat-node-option-main .qc-config-option-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.chat-node-meta {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--surface-soft);
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat-prompt-trigger,
+  .chat-node-trigger {
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  }
+
+  .chat-tool-caret {
+    transition: transform 0.16s ease;
+  }
+}

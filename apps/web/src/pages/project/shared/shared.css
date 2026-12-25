@@ -1,0 +1,156 @@
+/* =============================================================================
+   项目配置三模块（凭据配置 / 代码仓库 / 版本控制）的共用样式
+   -----------------------------------------------------------------------------
+   1. 全部以页面根类 .project-config-page 作前缀（三页共用，任何一页都不得各自重定义同名类）：
+      CSS 级联顺序是「页面 CSS → theme.css → app.css」，同特异性时页面样式输给 theme.css，
+      所以前缀既是作用域也是特异性的来源；
+   2. 只补布局与形态，颜色一律走 theme.css token（var(--…))，不写明暗专属色值；
+   3. 全局把 :focus-visible 的 outline 去掉了（theme.css），这里可聚焦的元素自己写 focus ring。
+   ============================================================================= */
+
+/* 项目配置/环境模块的局部字阶覆盖：全局主题字阶保持原值；
+   这里只把模块内原有的 12/13px 次要文本提升到 13/14px。
+   弹窗（AppDialog 的 antd Modal）经 portal 渲染在页面根之外，
+   字阶覆盖与下面的共用类都要把面板类一并带上（密钥 .secrets-dialog、仓库 .repos-dialog、版本 .versions-dialog）。 */
+.project-config-page,
+.secrets-dialog,
+.repos-dialog,
+.versions-dialog {
+  --fs-xs: 13px;
+  --fs-sm: 14px;
+}
+
+/* ---------- chip：表格与锚点表里的密钥名 / 仓名 /「仓名 引用 @ 7 位 SHA」 ---------- */
+/* inline-block + 定宽上限：长名单独省略号（完整值由调用方放进 title） */
+.project-config-page .pc-chip {
+  display: inline-block;
+  max-width: 320px;
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: var(--surface-soft);
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-md);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+  vertical-align: middle;
+}
+
+/* 可点的 chip（被引用列跳代码仓库页）：按钮形态，hover 走强调色 */
+.project-config-page .pc-chip--link {
+  appearance: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.project-config-page .pc-chip--link:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.project-config-page .pc-chip--link:focus-visible {
+  outline: none;
+  border-radius: var(--radius-xs);
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.project-config-page .pc-chip--link:active {
+  transform: translateY(0.5px);
+}
+
+/* ---------- 滚动页的吸顶页头（版本控制 / 代码仓库 / 凭据配置 / 环境） ---------- */
+/* 下间距 14px 并入 padding-bottom、margin 归零（总高不变，静态布局不动）：吸顶实底一直盖到内容上缘，
+   滚上来的面板在页头下缘齐平裁断，标题与内容之间不会留出一条滚动内容的缝隙（与概览页 WHTEST-1091 同一做法）。
+   page--fixed 的项目配置页（基本信息 / 成员与角色 / 策略配置）页头不吸顶，不受影响。 */
+.project-config-page:not(.page--fixed) > .page-head {
+  padding-bottom: 14px;
+  margin-bottom: 0;
+}
+
+/* 焦点 / 锚点向上滚时停在实底页头之下：实底高 = padding-top 18 + 按钮行 32 + padding-bottom 14 = 64px，
+   比 theme.css 的通用值 60px 高 4px，这里按本组页面对齐（多带一个 :not 提高特异性，压过通用规则）。 */
+.page.project-config-page:not(.page--fixed):not(.page--flush) {
+  scroll-padding-top: 66px;
+}
+
+/* ---------- 等宽文本：完整 SHA、origin、仓库地址 ----------
+   弹窗（AppDialog 的 antd Modal）经 portal 渲染在 .project-config-page 之外，
+   这里把面板类一并带上（环境弹窗为 .envs-dialog）。 */
+.project-config-page .pc-mono,
+.envs-dialog .pc-mono,
+.secrets-dialog .pc-mono,
+.repos-dialog .pc-mono,
+.versions-dialog .pc-mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+}
+
+/* ---------- 弹窗内的错误 callout：本体沿用 callout callout--danger，这里只补外边距 ---------- */
+.project-config-page .pc-dialog-alert,
+.envs-dialog .pc-dialog-alert,
+.secrets-dialog .pc-dialog-alert,
+.repos-dialog .pc-dialog-alert,
+.versions-dialog .pc-dialog-alert {
+  margin-top: 12px;
+  font-size: var(--fs-sm);
+}
+
+/* ---------- 锚点表：版本弹窗、锁定确认、详情共用 ---------- */
+.project-config-page .pc-anchor-table,
+.versions-dialog .pc-anchor-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.project-config-page .pc-anchor-table th,
+.project-config-page .pc-anchor-table td,
+.versions-dialog .pc-anchor-table th,
+.versions-dialog .pc-anchor-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.project-config-page .pc-anchor-table th,
+.versions-dialog .pc-anchor-table th {
+  border-bottom-color: var(--border);
+  background: var(--table-head);
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.project-config-page .pc-anchor-table td,
+.versions-dialog .pc-anchor-table td {
+  font-size: var(--fs-sm);
+}
+
+.project-config-page .pc-anchor-table tbody tr:last-child td,
+.versions-dialog .pc-anchor-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ---------- 确认框正文（ConfirmDialog）：一句事实，或受影响对象的清单 ---------- */
+.project-config-page .dialog-text ul,
+.project-config-page .dialog-text ol,
+.envs-dialog .dialog-text ul,
+.envs-dialog .dialog-text ol,
+.secrets-dialog .dialog-text ul,
+.secrets-dialog .dialog-text ol,
+.repos-dialog .dialog-text ul,
+.repos-dialog .dialog-text ol,
+.versions-dialog .dialog-text ul,
+.versions-dialog .dialog-text ol {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}

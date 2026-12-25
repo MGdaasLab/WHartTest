@@ -1,0 +1,470 @@
+/* =============================================================================
+  WHartTest 3.0 · 登录页（粒子成形，零硬编码色值，全部经语义 Token 派生）
+  ============================================================================= */
+
+.login-page {
+  --login-glow-blue: var(--accent-rgb);
+  --login-glow-green: var(--success-rgb);
+  --login-glow-teal: var(--cyan-rgb);
+  --login-glow-alpha: 0.025;
+  --login-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  isolation: isolate;
+  background: var(--bg-subtle);
+  color: var(--text-1);
+  font-family: var(--font-ui);
+}
+
+:root[data-theme="dark"] .login-page {
+  background: var(--bg);
+}
+
+/* ============================================================
+ * 背景层（保留呼吸光斑契约满足守卫测试）
+ * ============================================================ */
+.login-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.login-backdrop-blob,
+.login-backdrop-blob-busy {
+  position: absolute;
+  inset: -12%;
+  border-radius: 9999px;
+  filter: blur(110px);
+  background: linear-gradient(
+    120deg,
+    rgba(var(--login-glow-blue), var(--login-glow-alpha)),
+    rgba(var(--login-glow-green), var(--login-glow-alpha)),
+    rgba(var(--login-glow-teal), var(--login-glow-alpha)),
+    rgba(var(--login-glow-blue), var(--login-glow-alpha))
+  );
+}
+
+.login-backdrop-blob {
+  animation: login-backdrop-pulse 9s ease-in-out infinite;
+}
+
+.login-backdrop-blob-busy {
+  animation: login-backdrop-pulse 4s ease-in-out infinite;
+}
+
+@keyframes login-backdrop-pulse {
+  0%, 100% { transform: scale(0.96); opacity: 0.35; }
+  50% { transform: scale(1.02); opacity: 0.65; }
+}
+
+.login-matrix {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ============================================================
+ * 极简顶栏 + 语言切换
+ * ============================================================ */
+.login-topbar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 24px 48px 0;
+}
+
+.login-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.login-mark {
+  display: block;
+  width: 30px;
+  height: auto;
+}
+
+.login-brand-name {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text-1);
+}
+
+.login-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.login-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--apple-shadow-card);
+}
+
+.login-lang .login-lang-btn.ant-btn {
+  height: 24px;
+  min-width: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.login-lang .login-lang-btn.ant-btn.is-active,
+.login-lang .login-lang-btn.ant-btn.is-active:hover {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+/* ============================================================
+ * 共用舞台与表单基础
+ * ============================================================ */
+.login-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1360px;
+  margin: auto;
+  padding: 20px 48px 24px;
+  animation: login-rise 0.42s var(--login-ease) both;
+}
+
+@keyframes login-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.login-card {
+  position: relative;
+  width: 100%;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text-1);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-pop);
+}
+
+.login-form-wrap {
+  padding: 36px 34px 34px;
+}
+
+.login-form-head {
+  margin-bottom: 26px;
+}
+
+.login-form-title {
+  margin: 0;
+  font-size: var(--fs-xl);
+  line-height: var(--lh-xl);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.login-form-sub {
+  margin: 6px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+
+/* 保留焦点环契约兼容 segmentedFocusRing.test.ts */
+.login-tabs.segmented {
+  display: flex;
+  width: 100%;
+  align-self: stretch;
+  margin: 22px 0 20px;
+}
+
+.login-tabs.segmented .seg {
+  flex: 1 1 0;
+  height: 38px;
+}
+
+:root .login-page .login-tabs.segmented .seg:focus-visible {
+  box-shadow: var(--apple-shadow-card), 0 0 0 3px var(--ring);
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+  min-width: 0;
+}
+
+.login-field-label {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.login-req {
+  margin-right: 2px;
+  color: var(--danger);
+}
+
+.login-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 10px 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-muted);
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.login-input:hover {
+  border-color: var(--border-strong);
+  background: var(--input-bg);
+}
+
+.login-input:focus-within {
+  border-color: var(--accent);
+  background: var(--input-bg);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.login-input-ic {
+  flex: 0 0 auto;
+  color: var(--text-4);
+}
+
+.login-input input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+}
+
+.login-input input::placeholder {
+  color: var(--text-ph);
+}
+
+/* Edge 给 input[type="password"] 自带原装「显示密码」眼睛，排在页内 .login-eye 旁边就成了两只
+ * （WHTEST-2618）：连同明文态的清除按钮一并隐藏，密码显隐只走 .login-eye。 */
+.login-input input::-ms-reveal,
+.login-input input::-ms-clear {
+  display: none;
+}
+
+.login-eye {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-4);
+  cursor: pointer;
+}
+
+.login-eye:hover {
+  background: var(--surface-hover);
+  color: var(--text-2);
+}
+
+.login-check {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.login-error {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(var(--danger-rgb), 0.24);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--fs-sm);
+}
+
+.login-actions {
+  margin-top: 20px;
+}
+
+.login-submit {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.18s var(--login-ease), box-shadow 0.18s ease, opacity 0.16s ease;
+}
+
+.login-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  opacity: 0.92;
+}
+
+.login-submit-arrow {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.18s var(--login-ease);
+}
+
+.login-submit:hover:not(:disabled) .login-submit-arrow {
+  transform: translateX(3px);
+}
+
+.login-submit.is-loading .login-submit-label,
+.login-submit.is-loading .login-submit-arrow {
+  visibility: hidden;
+}
+
+.login-spinner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--surface) 32%, transparent);
+  border-top-color: var(--surface);
+  animation: login-spin 0.7s linear infinite;
+}
+
+@keyframes login-spin {
+  to { transform: rotate(360deg); }
+}
+
+.login-form-wrap .wh-slot[data-slot-id="login.provider"] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-soft);
+}
+
+/* ============================================================
+ * 极简页脚
+ * ============================================================ */
+.login-footer {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  width: 100%;
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 10px 48px 24px;
+  font-size: var(--fs-xs);
+  color: var(--text-4);
+}
+
+.login-footer-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.login-foot-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.login-foot-link {
+  color: var(--text-2);
+}
+
+.login-foot-divider {
+  width: 1px;
+  height: 14px;
+  background: currentColor;
+  opacity: 0.25;
+}
+
+.login-foot-icon {
+  display: inline-flex;
+  width: 17px;
+  height: 17px;
+  color: var(--text-4);
+}
+
+.login-foot-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ============================================================
+ * 响应式
+ * ============================================================ */
+@media (max-width: 900px) {
+  .login-footer {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 520px) {
+  .login-topbar,
+  .login-footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .login-stage {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-backdrop-blob,
+  .login-backdrop-blob-busy,
+  .login-stage {
+    animation: none;
+  }
+  .login-submit,
+  .login-submit-arrow {
+    transition: none;
+  }
+}

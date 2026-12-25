@@ -1,0 +1,118 @@
+/* Scaffold styles consume host-pushed design tokens; no local palette or hard-coded theme colors. */
+@import "./_base.scss";
+@import "./_ant.scss";
+@import "./_common.scss";
+
+.scaffold-app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  color: var(--text-1);
+  background: var(--bg);
+  font-family: var(--font-ui, -apple-system, "Segoe UI", sans-serif);
+}
+
+.scaffold-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.scaffold-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.scaffold-title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+
+.scaffold-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.scaffold-scope {
+  flex: 0 0 auto;
+  margin-bottom: 12px;
+}
+
+.scaffold-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.scaffold-toolbar {
+  flex: 0 0 auto;
+}
+
+.scaffold-table-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.scaffold-table-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.scaffold-pagination {
+  flex: 0 0 auto;
+  background: var(--surface);
+}
+
+.scaffold-card {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+
+.scaffold-card-stats {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.scaffold-card-stat-value {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+
+.scaffold-card-stat-label {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.scaffold-card-empty {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+@media (max-width: 768px) {
+  .scaffold-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

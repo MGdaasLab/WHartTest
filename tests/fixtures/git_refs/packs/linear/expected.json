@@ -1,0 +1,100 @@
+{
+ "have": "12ad0982031d5d8db2c8755eed45b04d8bfdc776",
+ "want": "e4363bac9480b9f44f97a819e77776806bcb3c9f",
+ "commits": [
+  {
+   "sha": "e4363bac9480b9f44f97a819e77776806bcb3c9f",
+   "parents": [
+    "574074e1e179b29c1bf2212fb82a2200058efb3f"
+   ],
+   "author_name": "Ada Lovelace",
+   "author_email": "ada@example.com",
+   "author_time": 1795168805,
+   "author_offset": 0,
+   "committer_name": "Ada Lovelace",
+   "committer_email": "ada@example.com",
+   "committer_time": 1795168805,
+   "committer_offset": 0,
+   "summary": "docs: extend intro"
+  },
+  {
+   "sha": "574074e1e179b29c1bf2212fb82a2200058efb3f",
+   "parents": [
+    "47ff04fab126b705c9cbc72a1215767805dd527d"
+   ],
+   "author_name": "Ada Lovelace",
+   "author_email": "ada@example.com",
+   "author_time": 1795140004,
+   "author_offset": 480,
+   "committer_name": "Ada Lovelace",
+   "committer_email": "ada@example.com",
+   "committer_time": 1795140004,
+   "committer_offset": 480,
+   "summary": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  {
+   "sha": "47ff04fab126b705c9cbc72a1215767805dd527d",
+   "parents": [
+    "860d6429469723704fa4f546d6dbc1350a5eee93"
+   ],
+   "author_name": "Ada Lovelace",
+   "author_email": "ada@example.com",
+   "author_time": 1795140003,
+   "author_offset": 480,
+   "committer_name": "Ada Lovelace",
+   "committer_email": "ada@example.com",
+   "committer_time": 1795140003,
+   "committer_offset": 480,
+   "summary": ""
+  },
+  {
+   "sha": "860d6429469723704fa4f546d6dbc1350a5eee93",
+   "parents": [
+    "12ad0982031d5d8db2c8755eed45b04d8bfdc776"
+   ],
+   "author_name": "Ada Lovelace",
+   "author_email": "ada@example.com",
+   "author_time": 1795188602,
+   "author_offset": -330,
+   "committer_name": "Ada Lovelace",
+   "committer_email": "ada@example.com",
+   "committer_time": 1795188602,
+   "committer_offset": -330,
+   "summary": "add new.c, modify f1, delete f2"
+  }
+ ],
+ "files": [
+  {
+   "path": "docs/intro.md",
+   "status": "modified"
+  },
+  {
+   "path": "src/deep/nested/x.txt",
+   "status": "added"
+  },
+  {
+   "path": "src/f1.txt",
+   "status": "modified"
+  },
+  {
+   "path": "src/f2.txt",
+   "status": "deleted"
+  },
+  {
+   "path": "src/new.c",
+   "status": "added"
+  },
+  {
+   "path": "src/old.txt",
+   "status": "deleted"
+  },
+  {
+   "path": "src/old.txt/inner.txt",
+   "status": "added"
+  }
+ ],
+ "deltaObjects": {
+  "base": 0,
+  "range": 2
+ }
+}

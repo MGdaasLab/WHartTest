@@ -1,0 +1,199 @@
+/* 组织管理面板（设置 /settings/orgs）私有样式。
+   只复用 theme.css 的 token 与 .panel/.table/.btn/.tag/.status 等组件类，不硬编码颜色。 */
+
+.org-page .page-head {
+  margin-bottom: 12px;
+}
+
+
+/* ---------- 主布局 ---------- */
+/* 页面使用固定高度布局：插件槽在表格后按内容收缩，
+   组织树占满剩余高度，滚动只发生在 AntD 表体内部。 */
+.org-page {
+  overflow: hidden;
+}
+
+.org-plugin-slot {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  max-height: 40%;
+  min-height: 0;
+  margin-top: 12px;
+  overflow-y: auto;
+}
+
+.org-plugin-slot > .wh-slot {
+  flex: 0 0 auto;
+}
+
+
+.org-layout {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 组织树只把剩余高度分给表格；表头固定、表体内部滚动。 */
+.org-layout > section {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.org-layout > section > .table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.org-layout > section > .table-wrap > .org-table,
+.org-layout > section > .table-wrap > .org-table > .ant-spin,
+.org-layout > section > .table-wrap > .org-table > .ant-spin-nested-loading,
+.org-layout > section > .table-wrap > .org-table > .ant-spin > .ant-spin-container,
+.org-layout > section > .table-wrap > .org-table .ant-table,
+.org-layout > section > .table-wrap > .org-table .ant-table-container {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.org-layout > section > .table-wrap > .org-table .ant-table-header {
+  flex: 0 0 auto;
+}
+
+.org-layout > section > .table-wrap > .org-table .ant-table-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* ---------- 组织树表格 ---------- */
+.org-table .cell-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-md);
+  color: var(--text-1);
+  font-weight: 500;
+}
+
+.org-table tbody tr.org-row {
+  cursor: pointer;
+}
+
+.org-table tbody tr.org-row:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+/* ---------- antd 树形展开图标 ---------- */
+/* 第一列内容与 antd 缩进 / 展开箭头同行，不单独占行 */
+.org-table .cell-main {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+
+.org-table .org-expand {
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  color: var(--text-4);
+}
+
+/* 叶子行没有按钮，但必须占掉与展开按钮完全相同的 18px 宽 + 8px 右间距（合计 26px），
+   同级标题才能对齐。 */
+.org-table .org-expand-spacer {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  margin: 0 8px 0 0;
+  vertical-align: middle;
+}
+
+.org-table .org-expand .anticon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.org-table .org-expand:hover {
+  color: var(--text-1);
+}
+
+/* ---------- 加载骨架 ---------- */
+.org-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.org-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.org-skeleton-row .skeleton {
+  flex: 0 0 auto;
+}
+
+/* ---------- 新建 / 编辑组织弹窗 ---------- */
+dialog.org-dialog:not([open]) {
+  display: none;
+}
+
+dialog.org-dialog {
+  padding: 0;
+  margin: auto;
+  color: var(--text-1);
+}
+
+dialog.org-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.org-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.org-dialog::backdrop {
+  background: var(--overlay-scrim);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.org-dialog-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.org-form-error {
+  margin: 10px 0 0;
+  color: var(--danger);
+  font-size: var(--fs-xs);
+}
+
+/* ---------- 二次确认弹窗内容 ---------- */
+.org-confirm-body {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  line-height: 1.65;
+}
+
+.org-confirm-error {
+  margin: 10px 0 0;
+  color: var(--danger);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+}

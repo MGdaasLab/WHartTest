@@ -1,0 +1,1200 @@
+# WHartTest 3.0 Permission Registry (CONTRACTS-v1 C4.3)
+#
+# 平台基座现状（2026-12-09，按钮级 / 操作级权限点）：
+# - 权限点一律是操作级：point = <resource>.<action>。resource 可带命名空间（project.repo、ai.model、chat.prompt），
+#   action 取 view / create / edit / delete / archive / install / manage / test / exec / decide / export / read；
+#   resource 与 action 字段必须和 point 的拆分一致（tests 锁定），description 写清对应的页面按钮或接口；
+# - 带 replacedBy 的条目是「旧模块级权限点」（过渡别名）：它的能力已被拆成 replacedBy 里的全部操作级点
+#   （只增不减）。角色加载 / 校验时自动换算为新点、保存即回写新点；仍完整持有全部新点的角色，
+#   对旧点的校验与能力位照旧放行（放行一版）。deprecated 暂不翻 true：contracts 把 deprecated 定义为
+#   「已下线、禁止用于插件 exports、角色加载时剥离」，而旧点在过渡期仍被插件清单、API Key 范围与
+#   尚未迁移的校验使用；各处迁完后统一翻 deprecated 并收回别名放行（弃用计划见 CONTRACTS-v1 C4.3，
+#   冻结清单见 PERMISSION-ACTIONS.md）；
+# - deprecated: true 且无 replacedBy 的条目属于已移除的业务域服务，仅为兼容既有角色数据与历史审计保留，
+#   对应服务与路由均未交付，不得在新功能中引用。
+# - deprecated: true 且带 replacedBy 的条目是「能力已退役」的过渡别名 / 操作级点：其能力不再由权限管控
+#   （退化为登录即可）或已随功能下线。存量角色持有这些点时在加载 / 保存时自动剥离（apikeys 与
+#   ai.approval 两组：对应能力是用户个人偏好，改由登录态放行，见下方「登录即可」段）。
+#
+# menu 字段：权限点在角色权限树中的侧栏主菜单归属（与 apps/web 导航分组 id 一致）：
+#   project-management 项目管理 / ai 智能中心 / nodes 执行节点 / plugin-market 插件市场 /
+#   user-management 用户管理 / notifications 通知管理 / system-management 系统管理（含操作日志） / null 不在菜单中展示
+# - 前端按 menu → resource → actions 渲染三级权限树；服务端 permission_matrix 直接读取本字段，不得另写第二份映射；
+# - menu: null 表示该点不在当前菜单中出现：前端隐藏，但角色已持有的授权仍然生效，不得清除；
+# - case.write 属于已下线业务域（对话内采纳生成用例仍校验该点），标记 deprecated 并保留授权兼容；
+# - 个人通知中心（/api/v1/notifications/me/*）只读写成员自己的站内信，登录即可，不需要权限点。
+# - 当前用户的「当前项目」指针轻量读（GET /api/v1/projects/me/current）只回该用户自己的服务端指针，登录即可，不需要权限点；
+#   项目标识不得与 /api/v1/projects/ 下恰好一段的静态路径段重名（保留字 overview / options 登记在 identity.RESERVED_PROJECT_KEYS）。
+# - 用户级 UI 偏好（GET|PUT /api/v1/me/ui-prefs/{key}，侧栏菜单顺序等纯界面记忆按账号持久化）只读写本人名下的偏好，登录即可，不需要权限点。
+# - 账号设置里的个人资源分区（2026-12-23 起）登录即可，不需要权限点，相关点已在上方退役：
+#   API 密钥（/api/v1/api-keys*，所有人只看 / 只管自己创建的，签发范围仍按创建者自身权限封顶）、
+#   工具默认权限（GET|PUT /api/v1/ai/tool-approval-rules，按用户隔离的审批偏好）、
+#   平台 MCP 的个人令牌（GET /api/v1/ai/mcp/platform 与 regenerate-token，令牌按用户隔离，WHTEST-1301）；
+#   平台 MCP 的服务启停与对外工具开关仍是全局配置，照旧要 ai.mcp.view / ai.mcp.edit。
+schemaVersion: 1
+permissions:
+  # ---- 项目（项目管理） ----
+  # 项目域只读口径（WHTEST-728）：project.view 只覆盖「详情」——项目列表 / 详情 / 项目概览（含版本与仓库统计卡、
+  # 顶栏版本切换与变更集）；成员与配置模块不随 project.view 放开，页面入口与读列表按各页按钮同一管理点放行
+  # （成员=project.member.manage；版本控制=project.version.manage；代码仓库=project.repo.manage；
+  # 凭据配置=project.secret.manage，无超集；环境=project.environment.manage）。
+  # 各 *.manage 是同资源 *.view 的超集（历史口径）：加载 / 保存时自动补齐 view。
+  - point: project.view
+    domain: project
+    menu: project-management
+    resource: project
+    action: view
+    description: 查看项目列表、详情与项目概览（只读；成员与配置模块随对应管理点开放）
+    descriptionEn: "View the project list, project details, and the project overview (read-only; member and configuration modules follow their own manage points)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: project.create
+    domain: project
+    menu: project-management
+    resource: project
+    action: create
+    description: 新建项目（项目管理页「新建」按钮）；请求体带成员 / 策略时仍需 project.member.manage / project.policy.manage
+    descriptionEn: "Create a project (the \"New\" button on the Projects page); a request body with members / policies still requires project.member.manage / project.policy.manage"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: project.edit
+    domain: project
+    menu: project-management
+    resource: project
+    action: edit
+    description: 编辑项目基本信息（项目管理页「编辑」抽屉、项目配置「基本信息」）；带成员 / 策略时仍需对应管理点
+    descriptionEn: "Edit basic project information (the \"Edit\" drawer on the Projects page and \"Basic information\" in project settings); members / policies still require their own manage points"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: project.archive
+    domain: project
+    menu: project-management
+    resource: project
+    action: archive
+    description: 归档与恢复项目（项目详情「归档」「恢复」按钮）
+    descriptionEn: "Archive and restore projects (the \"Archive\" / \"Restore\" buttons in project details)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: project.delete
+    domain: project
+    menu: project-management
+    resource: project
+    action: delete
+    description: 删除项目及其成员关系，并连带清空该项目的版本、代码仓库与凭据配置（均不可恢复）
+    descriptionEn: "Delete a project and its memberships, together with that project's versions, repositories, and credentials (none of this can be undone)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: project.repo.manage
+    domain: project
+    menu: project-management
+    resource: project.repo
+    action: manage
+    description: 管理项目代码仓库（页面入口、仓库列表读与关联、编辑、解除关联；project.write 持有者同样具备）
+    descriptionEn: "Manage project repositories (page entry, reading and linking the repository list, editing, unlinking; also granted by project.write)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: project.secret.manage
+    domain: project
+    menu: project-management
+    resource: project.secret
+    action: manage
+    description: 管理项目凭据配置（页面入口、凭据列表读、令牌 / 键值对 / 数据库凭证的加密录入、轮换与删除）；无超集，需显式授予
+    descriptionEn: "Manage project credential settings (page entry, reading the credential list, encrypted entry, rotation, and deletion of tokens, key-value entries, and database credentials); has no superset and must be granted explicitly"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: project.version.manage
+    domain: project
+    menu: project-management
+    resource: project.version
+    action: manage
+    description: 管理项目版本（页面入口、版本锚点、封版、发布、归档与版本 Webhook；project.write 持有者同样具备）
+    descriptionEn: "Manage project versions (page entry, version anchors, freezing, releasing, archiving, and version webhooks; also granted by project.write)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: project.environment.manage
+    domain: project
+    menu: project-management
+    resource: project.environment
+    action: manage
+    description: 管理项目环境（页面入口、全局变量与请求头、环境变量 / 请求头 / 函数与数据库密钥引用；project.write 持有者同样具备）
+    descriptionEn: "Manage project environments (page entry, global variables and headers, environment variables / headers / functions / database secret references; also granted by project.write)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  # 概览卡片集合（2026-12-21）：项目级共享文档（图表卡定义），写权限收口在管理角色；本点是 RBAC 通道——
+  # 项目内负责人与成员系统角色「管理员」由身份服务按成员行自动授予（holds_project_overview_manage），
+  # 不走角色配置；不在 project.write 的 replacedBy 里（新权力，不随旧别名放行）。
+  - point: project.overview.manage
+    domain: project
+    menu: project-management
+    resource: project.overview
+    action: manage
+    description: 管理项目概览的卡片集合：添加 / 删除图表卡（PUT …/overview/cards，全项目成员可见同一套卡片）；项目负责人与项目成员里系统角色为「管理员」的成员在本项目内自动持有本点
+    descriptionEn: "Manage the project overview card set: add / delete chart cards (PUT …/overview/cards; all members see the same cards); the project owner and members whose system role is \"Admin\" hold this point automatically within that project"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: project.write
+    domain: project
+    menu: project-management
+    resource: project
+    action: write
+    description: （过渡别名）旧模块级项目写权限：创建、编辑、归档项目，含仓库 / 版本 / 环境管理点与仓库 / 密钥 / 环境列表读的超集，以及对话提示词库写权限；已拆为 replacedBy 中的操作级点，角色加载与保存时自动换算，不再用于新授予
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+    replacedBy: [project.create, project.edit, project.delete, project.archive, project.repo.view, project.repo.manage, project.secret.view, project.version.manage, project.environment.view, project.environment.manage, chat.prompt.view, chat.prompt.create, chat.prompt.edit, chat.prompt.delete]
+  # ---- 插件数据写（WHTEST-1319） ----
+  # 内置插件清单的写动作（entry.actionPermissions 与写 exports）统一声明此点：普通项目成员
+  # 是否能写插件承载的业务数据（需求 / 用例 / 接口 / 场景等），由角色配置里是否勾选本点决定。
+  # 不随 project.write 别名放行——project.write 是项目管理超集（含删项目 / 密钥名 / 版本环境管理），
+  # 与「插件数据写」是两种权力；成员角色只需勾选本点即可写插件数据。
+  - point: plugin.data.write
+    domain: plugin
+    menu: project-management
+    resource: plugin.data
+    action: write
+    description: 在项目内写插件承载的业务数据：新建 / 编辑 / 删除需求、用例、接口、场景等（内置插件清单的写动作统一声明此点；不随 project.write 别名放行）。升级兼容（WHTEST-1319）：升级前持有完整项目写能力（project.write 别名或其全部换算点）的存量角色在加载时自动补授本点，避免升级后内置插件写操作 403；收回本点需同时收窄该角色的项目写点
+    descriptionEn: "Write plugin-carried business data inside a project: create/edit/delete requirements, cases, APIs, scenarios, etc. (bundled plugin manifests declare this point for write actions; NOT granted via the project.write alias). Upgrade compat (WHTEST-1319): legacy roles that held the full project.write power (the alias or all of its expanded points) are granted this point automatically at load so bundled-plugin writes keep working after upgrade; revoking it requires narrowing that role's project write points as well"
+    owner: wharttest.core.plugins
+    since: "3.0.0"
+    deprecated: false
+  - point: project.member.view
+    domain: project
+    menu: project-management
+    resource: project.member
+    action: view
+    description: 查看项目成员列表与成员数（项目详情「成员」区块、成员与角色页只读视图；增删成员仍需 project.member.manage）
+    descriptionEn: "View the project member list and member count (the \"Members\" section of project details and the read-only Members & roles page; adding or removing members still requires project.member.manage)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: project.member.manage
+    domain: project
+    menu: project-management
+    resource: project.member
+    action: manage
+    description: 查看与管理项目成员（项目管理页的成员数 / 成员列表与成员接口）；角色绑定变更仍收口在平台治理
+    descriptionEn: "View and manage project members (member count / member list on the Projects page and the member APIs); role bindings are still governed at the platform level"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: project.policy.view
+    domain: project
+    menu: project-management
+    resource: project.policy
+    action: view
+    description: 查看项目治理策略（策略配置页只读视图：模型 / MCP / 技能与插件可用范围）
+    descriptionEn: "View project governance policies (the read-only Policy page: models / MCP / skills / plugins in use)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  # 执行节点已取消项目绑定（WHTEST-1018，MR !332）：按公共/私有可见性（item_scope）+ RBAC 与显式 nodeId 鉴权，
+  # nodes.allowedNodeIds 不再校验也不再生效，项目治理策略不再包含执行节点可用范围（AGENTS §3.7 / §3.10）。
+  - point: project.policy.manage
+    domain: project
+    menu: project-management
+    resource: project.policy
+    action: manage
+    description: 配置项目治理策略（模型、MCP、技能与插件可用范围；执行节点已取消项目绑定，不在项目策略内）
+    descriptionEn: "Configure project governance policies (models, MCP, skills, and plugin availability; execution nodes are no longer bound to projects and are not part of the project policy)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: project.repo.view
+    domain: project
+    menu: project-management
+    resource: project.repo
+    action: view
+    description: 查看项目代码仓库列表、引用与提交（代码仓库页只读视图、版本锚点的仓库列表；关联 / 编辑 / 解除关联仍需 project.repo.manage）
+    descriptionEn: "View the project repository list, references, and commits (read-only Repositories page and the repository list for version anchors; linking / editing / unlinking still requires project.repo.manage)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: project.secret.view
+    domain: project
+    menu: project-management
+    resource: project.secret
+    action: view
+    description: 查看凭据列表元数据（名称 / 类型 / origin 等；凭据值只写不读；录入 / 轮换 / 删除仍需 project.secret.manage）
+    descriptionEn: "View credential list metadata (name / kind / origin, etc.; values are write-only; entering / rotating / deleting still requires project.secret.manage)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: project.version.view
+    domain: project
+    menu: project-management
+    resource: project.version
+    action: view
+    description: 查看版本列表、详情、变更集、对比与差异说明（版本控制页只读视图；锚点 / 封版 / 发布 / 归档 / 删除仍需 project.version.manage）；单条提交的文件改动（含统一 diff）同样按 project.version.view 只读下发
+    descriptionEn: "View the version list, details, changesets, comparisons, and change notes (read-only Versions page; anchoring / freezing / releasing / archiving / deleting still requires project.version.manage); per-commit file changes (unified diff) are served under the same read-only capability"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: project.environment.view
+    domain: project
+    menu: project-management
+    resource: project.environment
+    action: view
+    description: 查看环境列表与详情（环境页只读视图；增删改与设默认仍需 project.environment.manage）
+    descriptionEn: "View the environment list and details (read-only Environments page; creating / editing / deleting and setting the default still require project.environment.manage)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  # ---- 审批与智能中心 ----
+  - point: approval.view
+    domain: approval
+    menu: ai
+    resource: approval
+    action: view
+    description: 查看审批单
+    descriptionEn: "View approval requests"
+    owner: wharttest.core.approvals
+    since: "3.0.0"
+    deprecated: false
+  - point: approval.decide
+    domain: approval
+    menu: ai
+    resource: approval
+    action: decide
+    description: 批准或驳回审批单
+    descriptionEn: "Approve or reject approval requests"
+    owner: wharttest.core.approvals
+    since: "3.0.0"
+    deprecated: false
+  - point: ai.model.view
+    domain: ai
+    menu: ai
+    resource: ai.model
+    action: view
+    description: 查看模型池与模块路由（智能中心「模型池」只读视图）
+    descriptionEn: "View the model pool and module routing (the read-only \"Model pool\" view in AI Hub)"
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+  - point: ai.model.create
+    domain: ai
+    menu: ai
+    resource: ai.model
+    action: create
+    description: 新建模型（「新建模型」按钮）
+    descriptionEn: "Create a model (the \"New model\" button)"
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+  - point: ai.model.edit
+    domain: ai
+    menu: ai
+    resource: ai.model
+    action: edit
+    description: 编辑模型与模块路由（修改、启停、设为模块默认）
+    descriptionEn: "Edit models and module routing (modify, enable / disable, set as the module default)"
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+  - point: ai.model.delete
+    domain: ai
+    menu: ai
+    resource: ai.model
+    action: delete
+    description: 删除模型
+    descriptionEn: "Delete a model"
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+  - point: ai.model.test
+    domain: ai
+    menu: ai
+    resource: ai.model
+    action: test
+    description: 测试模型连接并拉取推荐参数（「测试」按钮、模型目录查询 / 拉取）
+    descriptionEn: "Test a model connection and fetch recommended parameters (the \"Test\" button and model catalog lookup / fetch)"
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+  - point: ai.model.manage
+    domain: ai
+    menu: ai
+    resource: ai.model
+    action: manage
+    description: （过渡别名）旧模型池管理点：模型增删改、模块路由与流程 SOP 公共项配置；已拆为 ai.model.view / create / edit / delete / test 与 sop.*，角色加载与保存时自动换算，不再用于新授予
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+    replacedBy: [ai.model.view, ai.model.create, ai.model.edit, ai.model.delete, ai.model.test, sop.view, sop.create, sop.edit, sop.delete]
+  - point: ai.mcp.view
+    domain: ai
+    menu: ai
+    resource: ai.mcp
+    action: view
+    description: 查看外部 MCP 与平台 MCP 的列表、详情与工具清单（管理视图）
+    descriptionEn: "View the list, details, and tool lists of external and platform MCP servers (management view)"
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+  - point: ai.mcp.create
+    domain: ai
+    menu: ai
+    resource: ai.mcp
+    action: create
+    description: 新增 MCP 服务（含创建「公共」MCP；「私有」MCP 任何登录用户可自建）
+    descriptionEn: "Add an MCP server (including \"public\" MCP; any signed-in user can create their own \"private\" MCP)"
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+  - point: ai.mcp.edit
+    domain: ai
+    menu: ai
+    resource: ai.mcp
+    action: edit
+    description: 编辑 MCP（修改、启停、调整公共 / 私有范围、平台 MCP 开关与令牌重生成、工具开关）
+    descriptionEn: "Edit MCP servers (modify, enable / disable, change public / private scope, platform MCP switch and token regeneration, tool switches)"
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+  - point: ai.mcp.delete
+    domain: ai
+    menu: ai
+    resource: ai.mcp
+    action: delete
+    description: 删除 MCP 服务
+    descriptionEn: "Delete an MCP server"
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+  - point: ai.mcp.test
+    domain: ai
+    menu: ai
+    resource: ai.mcp
+    action: test
+    description: 测试 MCP 连接、查看与断开 OAuth 授权
+    descriptionEn: "Test an MCP connection, view and disconnect OAuth authorization"
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+  - point: ai.mcp.grant.view
+    domain: ai
+    menu: ai
+    resource: ai.mcp.grant
+    action: view
+    description: 查看全平台 MCP 授权记录（跨用户查看所有 OAuth 客户端授权；默认仅平台管理员持有，撤销或修改他人授权仍需 ai.mcp.delete）
+    descriptionEn: "View MCP authorization grants across the platform (all users' OAuth client grants; granted only to platform administrators by default; revoking or modifying others' grants still requires ai.mcp.delete)"
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+  - point: ai.mcp.manage
+    domain: ai
+    menu: ai
+    resource: ai.mcp
+    action: manage
+    description: （过渡别名）旧 MCP 管理点：外部与平台 MCP 的增删改、启停与测试（仅该点可创建 / 修改「公共」外部 MCP）；已拆为 ai.mcp.view / create / edit / delete / test
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+    replacedBy: [ai.mcp.view, ai.mcp.create, ai.mcp.edit, ai.mcp.delete, ai.mcp.test]
+  - point: ai.skill.view
+    domain: ai
+    menu: ai
+    resource: ai.skill
+    action: view
+    description: 查看技能列表、详情与文件（管理视图）与 SkillHub 设置（只读）
+    descriptionEn: "View the skill list, details, and files (management view) plus SkillHub settings (read-only)"
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+  - point: ai.skill.create
+    domain: ai
+    menu: ai
+    resource: ai.skill
+    action: create
+    description: 新建 / 导入技能、从 SkillHub 安装（含创建「公共」技能；「私有」技能任何登录用户可自建）
+    descriptionEn: "Create / import skills and install from SkillHub (including \"public\" skills; any signed-in user can create their own \"private\" skills)"
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+  - point: ai.skill.edit
+    domain: ai
+    menu: ai
+    resource: ai.skill
+    action: edit
+    description: 编辑技能（修改、启停、调整公共 / 私有范围、配置 SkillHub）
+    descriptionEn: "Edit skills (modify, enable / disable, change public / private scope, configure SkillHub)"
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+  - point: ai.skill.delete
+    domain: ai
+    menu: ai
+    resource: ai.skill
+    action: delete
+    description: 删除 / 卸载技能
+    descriptionEn: "Delete / uninstall skills"
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+  - point: ai.skill.test
+    domain: ai
+    menu: ai
+    resource: ai.skill
+    action: test
+    description: 测试 SkillHub 连接
+    descriptionEn: "Test the SkillHub connection"
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+  - point: ai.skill.manage
+    domain: ai
+    menu: ai
+    resource: ai.skill
+    action: manage
+    description: （过渡别名）旧技能管理点：安装、导入、启停、卸载 Skills 与配置 SkillHub（仅该点可创建 / 修改「公共」Skill）；已拆为 ai.skill.view / create / edit / delete / test
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+    replacedBy: [ai.skill.view, ai.skill.create, ai.skill.edit, ai.skill.delete, ai.skill.test]
+  - point: ai.approval.view
+    domain: ai
+    menu: null
+    resource: ai.approval
+    action: view
+    description: （已退役）工具审批规则是按用户隔离的个人偏好（账号设置「工具默认权限」分区），查看与修改都登录即可，不再设权限点；存量角色持有的点在加载 / 保存时自动剥离
+    descriptionEn: "(Retired) tool approval rules are a per-user preference in account settings; viewing and editing need only a signed-in session. Held grants are stripped from roles on load / save"
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: true
+  - point: ai.approval.edit
+    domain: ai
+    menu: null
+    resource: ai.approval
+    action: edit
+    description: （已退役）同 ai.approval.view：审批偏好按用户隔离，保存自己的偏好登录即可，不再设权限点
+    descriptionEn: "(Retired) same as ai.approval.view: saving your own approval preference needs only a signed-in session"
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: true
+  - point: ai.approval.manage
+    domain: ai
+    menu: null
+    resource: ai.approval
+    action: manage
+    description: （已退役）旧工具审批策略管理点；原拆分为 ai.approval.view / edit，两点已随审批偏好改为登录即可而退役，本别名一并退役，存量角色持有即剥离
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: true
+    replacedBy: [ai.approval.view, ai.approval.edit]
+  # 流程 SOP 路由面（WHTEST-975，sop_routes.py，/api/v1/ai/sops 及其子路由）：
+  # 管理面的读取与公共流程的创建 / 修改 / 删除、「设为默认」由 sop.* 操作级点控制（旧口径 ai.model.manage 或
+  # plugin.manage 任一，已换算进 replacedBy）；私有流程任何登录用户可自建、仅本人可见可用，
+  # 不可见一律 404 sop_not_found（口径同 Skill / 外部 MCP，AGENTS §3.10）；对话内引用流程随 project.view。
+  # 对话提示词库（/api/v1/chat/prompts）：模板的增删改是管理面能力（旧口径 project.write，已换算进 replacedBy）；
+  # 主会话专属提示词与「选择提示词」是个人自助，随 project.view。
+  - point: sop.view
+    domain: ai
+    menu: ai
+    resource: sop
+    action: view
+    description: 查看流程 SOP 管理列表与详情（含公共流程；对话内引用流程随 project.view，不需本点）
+    descriptionEn: "View the workflow SOP management list and details (including public workflows; referencing a workflow in chat follows project.view and does not need this point)"
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+  - point: sop.create
+    domain: ai
+    menu: ai
+    resource: sop
+    action: create
+    description: 新建 / 复制流程 SOP（公共流程需本点；「私有」流程任何登录用户可自建）
+    descriptionEn: "Create / duplicate workflow SOPs (public workflows need this point; any signed-in user can create their own \"private\" workflows)"
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+  - point: sop.edit
+    domain: ai
+    menu: ai
+    resource: sop
+    action: edit
+    description: 编辑流程 SOP、设为默认、调整公共 / 私有范围
+    descriptionEn: "Edit workflow SOPs, set the default, and change public / private scope"
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+  - point: sop.delete
+    domain: ai
+    menu: ai
+    resource: sop
+    action: delete
+    description: 删除流程 SOP（公共流程需本点；私有流程仅本人）
+    descriptionEn: "Delete workflow SOPs (public workflows need this point; private workflows only by their owner)"
+    owner: wharttest.core.ai_gateway
+    since: "3.0.0"
+    deprecated: false
+  - point: chat.prompt.view
+    domain: ai
+    menu: ai
+    resource: chat.prompt
+    action: view
+    description: 查看对话提示词库（模板列表与当前生效提示词；对话内选择提示词仍随 project.view）
+    descriptionEn: "View the chat prompt library (template list and the active prompt; choosing a prompt in chat still follows project.view)"
+    owner: wharttest.core.chat
+    since: "3.0.0"
+    deprecated: false
+  - point: chat.prompt.create
+    domain: ai
+    menu: ai
+    resource: chat.prompt
+    action: create
+    description: 新建 / 复制提示词模板（对话页「提示词库」）
+    descriptionEn: "Create / duplicate prompt templates (\"Prompt library\" on the chat page)"
+    owner: wharttest.core.chat
+    since: "3.0.0"
+    deprecated: false
+  - point: chat.prompt.edit
+    domain: ai
+    menu: ai
+    resource: chat.prompt
+    action: edit
+    description: 编辑提示词模板（主会话专属提示词随本人自助，不需本点）
+    descriptionEn: "Edit prompt templates (the main-conversation prompt is self-managed and does not need this point)"
+    owner: wharttest.core.chat
+    since: "3.0.0"
+    deprecated: false
+  - point: chat.prompt.delete
+    domain: ai
+    menu: ai
+    resource: chat.prompt
+    action: delete
+    description: 删除提示词模板（主会话专属提示词不可删除）
+    descriptionEn: "Delete prompt templates (the main-conversation prompt cannot be deleted)"
+    owner: wharttest.core.chat
+    since: "3.0.0"
+    deprecated: false
+  # ---- 执行节点 ----
+  - point: node.view
+    domain: platform
+    menu: nodes
+    resource: node
+    action: view
+    description: 查看执行节点与在线状态（只读；可见范围 = 公共节点 + 本人私有节点，他人私有一律不可见；签发公共注册令牌与吊销公共凭证仍需对应管理类操作级点）
+    descriptionEn: "View execution nodes and online status (read-only; visible scope = public nodes plus your own private nodes, others' private nodes are never visible; issuing public registration tokens and revoking public credentials still require node.manage-level action points)"
+    owner: wharttest.core.nodes
+    since: "3.0.0"
+    deprecated: false
+  - point: node.create
+    domain: platform
+    menu: nodes
+    resource: node
+    action: create
+    description: 登记执行节点并签发「公共」注册令牌（「签发注册令牌」按钮；「私有」令牌随节点执行权限自助签发）
+    descriptionEn: "Register an execution node and issue a \"public\" registration token (the \"Issue registration token\" button; \"private\" tokens are self-service via node.exec)"
+    owner: wharttest.core.nodes
+    since: "3.0.0"
+    deprecated: false
+  - point: node.edit
+    domain: platform
+    menu: nodes
+    resource: node
+    action: edit
+    description: 编辑执行节点、切换公共 / 私有范围、吊销公共凭证
+    descriptionEn: "Edit execution nodes, switch public / private scope, and revoke public credentials"
+    owner: wharttest.core.nodes
+    since: "3.0.0"
+    deprecated: false
+  - point: node.delete
+    domain: platform
+    menu: nodes
+    resource: node
+    action: delete
+    description: 删除执行节点（他人私有节点不可见）
+    descriptionEn: "Delete execution nodes (others' private nodes are not visible)"
+    owner: wharttest.core.nodes
+    since: "3.0.0"
+    deprecated: false
+  - point: node.exec
+    domain: platform
+    menu: nodes
+    resource: node
+    action: exec
+    description: 在对话中指定在线执行节点运行工具；可为本人签发「私有」注册令牌（私有节点仅本人可见可用）
+    descriptionEn: "Target online execution nodes for tool execution in chat; may issue a \"private\" registration token for yourself (private nodes are visible and usable only by their owner)"
+    owner: wharttest.core.nodes
+    since: "3.0.0"
+    deprecated: false
+  - point: node.package.manage
+    domain: platform
+    menu: nodes
+    resource: node.package
+    action: manage
+    description: 管理节点环境初始化包库：上传 / 删除离线安装包（按操作系统、架构、组件与版本登记，供执行节点离线初始化浏览器执行环境；下载只认节点令牌、不走本权限点）
+    descriptionEn: "Manage the node environment package library: upload / delete offline installation packages (registered by os + arch + component + version for offline node provisioning; downloads authenticate with node tokens, not this permission)"
+    owner: wharttest.core.nodes
+    since: "3.0.0"
+    deprecated: false
+  - point: node.manage
+    domain: platform
+    menu: nodes
+    resource: node
+    action: manage
+    description: （过渡别名）旧执行节点管理点：查看与管理公共节点、签发公共注册令牌、吊销公共凭证，并含节点执行权限；已拆为查看 / 新建 / 编辑 / 删除 / 执行
+    owner: wharttest.core.nodes
+    since: "3.0.0"
+    deprecated: false
+    replacedBy: [node.view, node.create, node.edit, node.delete, node.exec]
+  # ---- 插件市场 ----
+  - point: plugin.view
+    domain: platform
+    menu: plugin-market
+    resource: plugin
+    action: view
+    description: 查看插件清单、市场与插件详情（含诊断 / 授权 / 席位 / 用量只读）
+    descriptionEn: "View the plugin list, market, and plugin details (including read-only diagnostics / licenses / seats / usage)"
+    owner: wharttest.core.plugin-admin
+    since: "3.0.0"
+    deprecated: false
+  - point: plugin.install
+    domain: platform
+    menu: plugin-market
+    resource: plugin
+    action: install
+    description: 安装、离线上传、批量安装、升级与回滚插件
+    descriptionEn: "Install, upload offline, batch install, upgrade, and roll back plugins"
+    owner: wharttest.core.plugin-admin
+    since: "3.0.0"
+    deprecated: false
+  - point: plugin.edit
+    domain: platform
+    menu: plugin-market
+    resource: plugin
+    action: edit
+    description: 启用 / 停用、配置插件、重试初始化、调整菜单位置、导出插件包与使用插件工坊
+    descriptionEn: "Enable / disable, configure plugins, retry initialization, adjust menu placement, export plugin packages, and use the plugin builder"
+    owner: wharttest.core.plugin-admin
+    since: "3.0.0"
+    deprecated: false
+  - point: plugin.delete
+    domain: platform
+    menu: plugin-market
+    resource: plugin
+    action: delete
+    description: 卸载插件
+    descriptionEn: "Uninstall plugins"
+    owner: wharttest.core.plugin-admin
+    since: "3.0.0"
+    deprecated: false
+  - point: plugin.manage
+    domain: platform
+    menu: plugin-market
+    resource: plugin
+    action: manage
+    description: （过渡别名）旧插件管理点：安装、启用、停用、配置与卸载插件，并是模型 / MCP / 技能 / 工具审批 / 系统配置各管理点的超集；已拆为 replacedBy 中的操作级点（含传递换算的 sop.*），角色加载与保存时自动换算
+    owner: wharttest.core.plugin-admin
+    since: "3.0.0"
+    deprecated: false
+    replacedBy: [plugin.view, plugin.install, plugin.edit, plugin.delete, ai.model.manage, ai.mcp.manage, ai.skill.manage, ai.approval.manage, system.config.manage]
+  - point: license.view
+    domain: platform
+    menu: plugin-market
+    resource: license
+    action: view
+    description: 查看插件授权、席位与用量
+    descriptionEn: "View plugin licenses, seats, and usage"
+    owner: wharttest.core.plugin-admin
+    since: "3.0.0"
+    deprecated: false
+  - point: license.edit
+    domain: platform
+    menu: plugin-market
+    resource: license
+    action: edit
+    description: 导入插件授权文件、分配与回收席位
+    descriptionEn: "Import plugin license files, assign and revoke seats"
+    owner: wharttest.core.plugin-admin
+    since: "3.0.0"
+    deprecated: false
+  - point: license.manage
+    domain: platform
+    menu: plugin-market
+    resource: license
+    action: manage
+    description: （过渡别名）旧插件授权管理点：导入授权文件与分配席位；已拆为 license.view / edit
+    owner: wharttest.core.plugin-admin
+    since: "3.0.0"
+    deprecated: false
+    replacedBy: [license.view, license.edit]
+  # ---- 用户 / 组织 / 角色 / API Key ----
+  # 治理读口径（WHTEST-730）：user.view / org.view / role.view 三个只读点各自仅放行本模块读接口
+  # （成员 / 组织 / 角色+权限矩阵+角色绑定），不再跨模块放行；三个模块的写动作持有者保留共享读口径
+  # （任一治理写动作可读全部治理读接口，供治理三页跨页筛选与统计），写操作仍各自收口在对应操作级点。
+  - point: user.view
+    domain: identity
+    menu: user-management
+    resource: user
+    action: view
+    description: 查看平台成员列表与详情（只读；邀请、编辑、导出与删除仍需对应的 user.* 操作级点）
+    descriptionEn: "View the platform member list and details (read-only; inviting, editing, exporting, and deleting still require the corresponding user.* action points)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: user.create
+    domain: identity
+    menu: user-management
+    resource: user
+    action: create
+    description: 邀请平台成员并授予任意角色（含管理员；成员页「邀请成员」按钮）
+    descriptionEn: "Invite platform members and assign any role, including admin (the \"Invite members\" button on the Members page)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: user.edit
+    domain: identity
+    menu: user-management
+    resource: user
+    action: edit
+    description: 编辑任意成员的资料与账号状态，含管理员账号（编辑、启用 / 停用、解锁、重置密码、上传 / 删除头像）
+    descriptionEn: "Edit any member's profile and account status, including admin accounts (edit, enable / disable, unlock, reset password, upload / delete avatar)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: user.export
+    domain: identity
+    menu: user-management
+    resource: user
+    action: export
+    description: 导出成员名单 CSV（含邮箱；只读角色不可导出）
+    descriptionEn: "Export the member list as CSV (including emails; not available to read-only roles)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: user.delete
+    domain: identity
+    menu: user-management
+    resource: user
+    action: delete
+    description: 删除任意成员，含管理员账号（连带清理其 API Key 与头像）
+    descriptionEn: "Delete any member, including admin accounts (their API keys and avatar are removed as well)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: user.manage
+    domain: identity
+    menu: user-management
+    resource: user
+    action: manage
+    description: （过渡别名）旧成员管理点：邀请、编辑、停用、解锁、重置密码、导出与删除；已拆为 user.view / create / edit / export / delete
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+    replacedBy: [user.view, user.create, user.edit, user.delete, user.export]
+  - point: org.view
+    domain: identity
+    menu: user-management
+    resource: org
+    action: view
+    description: 查看组织架构与成员归属（只读；创建、编辑、导出与删除仍需对应的 org.* 操作级点）
+    descriptionEn: "View the organization structure and member assignments (read-only; creating, editing, exporting, and deleting still require the corresponding org.* action points)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: org.create
+    domain: identity
+    menu: user-management
+    resource: org
+    action: create
+    description: 新建组织（组织页「新建」按钮）
+    descriptionEn: "Create an organization (the \"New\" button on the Organizations page)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: org.edit
+    domain: identity
+    menu: user-management
+    resource: org
+    action: edit
+    description: 编辑组织（改名、负责人、停用）
+    descriptionEn: "Edit organizations (rename, owner, disable)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: org.export
+    domain: identity
+    menu: user-management
+    resource: org
+    action: export
+    description: 导出组织架构
+    descriptionEn: "Export the organization structure"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: org.delete
+    domain: identity
+    menu: user-management
+    resource: org
+    action: delete
+    description: 删除组织
+    descriptionEn: "Delete organizations"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: org.manage
+    domain: identity
+    menu: user-management
+    resource: org
+    action: manage
+    description: （过渡别名）旧组织管理点：创建、编辑、停用、导出与删除；已拆为 org.view / create / edit / export / delete
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+    replacedBy: [org.view, org.create, org.edit, org.delete, org.export]
+  # 只读绑定口径（WHTEST-735）：role.view 调角色绑定接口只返回成员姓名→角色映射，
+  # 不含邮箱与组织归属；治理写动作持有者保留完整字段（共享读口径不变）。
+  - point: role.view
+    domain: identity
+    menu: user-management
+    resource: role
+    action: view
+    description: 查看角色、权限矩阵与角色绑定（只读；绑定仅显示成员姓名与角色，不含邮箱与组织归属；新建、编辑、删除角色与配置权限仍需对应的 role.* 操作级点）
+    descriptionEn: "View roles, the permission matrix, and role bindings (read-only; bindings show only member names and roles, without emails or organization assignments; creating, editing, deleting roles and configuring permissions still require the corresponding role.* action points)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: role.create
+    domain: identity
+    menu: user-management
+    resource: role
+    action: create
+    description: 新建角色（角色页「新建角色」按钮）
+    descriptionEn: "Create a role (the \"New role\" button on the Roles page)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: role.edit
+    domain: identity
+    menu: user-management
+    resource: role
+    action: edit
+    description: 编辑角色信息与权限矩阵（「编辑信息」「保存配置」按钮）
+    descriptionEn: "Edit role information and the permission matrix (the \"Edit information\" and \"Save configuration\" buttons)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: role.delete
+    domain: identity
+    menu: user-management
+    resource: role
+    action: delete
+    description: 删除角色（系统角色不可删除）
+    descriptionEn: "Delete roles (system roles cannot be deleted)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: role.manage
+    domain: identity
+    menu: user-management
+    resource: role
+    action: manage
+    description: （过渡别名）旧角色管理点：创建、编辑、删除角色与配置权限矩阵；已拆为 role.view / create / edit / delete
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+    replacedBy: [role.view, role.create, role.edit, role.delete]
+  - point: apikey.manage
+    domain: identity
+    menu: null
+    resource: apikey
+    action: manage
+    description: （已退役）旧 API Key 管理点；API Key 本就只看 / 只管自己创建的（无管理员例外），2026-12-23 起登录即可管理自己的密钥，apikey.* 各点随之退役，本别名一并退役，存量角色持有即剥离；API Key 本身仍然不能管理 API Key
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: true
+    replacedBy: [apikey.view, apikey.create, apikey.delete]
+  - point: apikey.view
+    domain: identity
+    menu: null
+    resource: apikey
+    action: view
+    description: （已退役）API Key 列表与可授予范围目录是个人凭据视图（只看自己创建的，无管理员例外），登录即可，不再设权限点；签发范围仍按创建者自身权限封顶
+    descriptionEn: "(Retired) the API key list and scope catalog are personal-credential views (own keys only, no admin exception); a signed-in session suffices. Granted key scopes are still capped by the creator's own permissions"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: true
+  - point: apikey.create
+    domain: identity
+    menu: null
+    resource: apikey
+    action: create
+    description: （已退役）创建 API Key 登录即可；能签发出去的范围仍由服务层按创建者自身权限封顶；API Key 本身不能管理 API Key
+    descriptionEn: "(Retired) creating API keys needs only a signed-in session; grantable scopes are still capped by the creator's own permissions. An API key itself can never manage API keys"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: true
+  - point: apikey.delete
+    domain: identity
+    menu: null
+    resource: apikey
+    action: delete
+    description: （已退役）撤销自己的 API Key 登录即可（只有创建人能撤销，管理员也不例外）；API Key 本身不能管理 API Key
+    descriptionEn: "(Retired) revoking your own API keys needs only a signed-in session (creator only, no admin exception). An API key itself can never manage API keys"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: true
+  # ---- 通知 ----
+  # 只读通讯录口径（WHTEST-731）：notification.view 调接收人候选接口时成员候选仅返回 id/name，
+  # 不含邮箱与状态，关键词只按名称匹配；notification.edit 保留邮箱与状态（供规则编辑器搜索）。
+  - point: notification.view
+    domain: platform
+    menu: notifications
+    resource: notification
+    action: view
+    description: 查看通知通道、通知策略与发送记录（只读；接收人候选仅显示成员名称，不含邮箱与状态；配置、测试发送、导出与重发仍需 notification.edit）
+    descriptionEn: "View notification channels, policies, and delivery records (read-only; recipient candidates show member names only, without emails or status; configuring, test sends, exporting, and resending still require notification.edit)"
+    owner: wharttest.core.notifications
+    since: "3.0.0"
+    deprecated: false
+  - point: notification.edit
+    domain: platform
+    menu: notifications
+    resource: notification
+    action: edit
+    description: 配置通知渠道与事件规则、修改通知策略、测试发送、导出发送记录与重发（通知管理页的全部写按钮）
+    descriptionEn: "Configure notification channels and event rules, change notification policies, send test messages, export delivery records, and resend (all write buttons on the Notifications page)"
+    owner: wharttest.core.notifications
+    since: "3.0.0"
+    deprecated: false
+  - point: notification.manage
+    domain: platform
+    menu: notifications
+    resource: notification
+    action: manage
+    description: （过渡别名）旧通知管理点：配置渠道与策略、测试发送、导出与重发；已拆为 notification.view / edit
+    owner: wharttest.core.notifications
+    since: "3.0.0"
+    deprecated: false
+    replacedBy: [notification.view, notification.edit]
+  # ---- 系统管理 ----
+  # 审计 / 操作日志 / LLM 日志的「导出」按钮随各自的查看点，不单列 *.export：旧点名本身仍是生效的查看点，
+  # 若再拆出导出点，旧授权（查看 + 导出）与新授权（仅查看）在角色数据上无法区分，加载期的幂等换算会把
+  # 管理员已撤销的导出权限加回来（成员 / 组织的导出能单列，是因为旧点 user.manage / org.manage 是纯别名）。
+  - point: audit.view
+    domain: platform
+    menu: system-management
+    resource: audit
+    action: view
+    description: 查看与导出平台及插件审计日志（「导出」按钮随本点）
+    descriptionEn: "View and export platform and plugin audit logs (the \"Export\" button follows this point)"
+    owner: wharttest.core.audit
+    since: "3.0.0"
+    deprecated: false
+  - point: oplog.read
+    domain: platform
+    menu: system-management
+    resource: oplog
+    action: read
+    description: 查看与导出系统操作日志（系统管理；「导出」按钮随本点）
+    descriptionEn: "View and export system operation logs (System; the \"Export\" button follows this point)"
+    owner: wharttest.core.oplogs
+    since: "3.0.0"
+    deprecated: false
+  - point: llmlog.read
+    domain: platform
+    menu: system-management
+    resource: llmlog
+    action: read
+    description: 查看大模型请求日志与统计并导出（系统管理；「导出」按钮随本点）
+    descriptionEn: "View LLM request logs and statistics, and export them (System; the \"Export\" button follows this point)"
+    owner: wharttest.core.llm_logs
+    since: "3.0.0"
+    deprecated: false
+  - point: sso.view
+    domain: platform
+    menu: system-management
+    resource: sso
+    action: view
+    description: 查看单点登录提供方配置（只读；新增、编辑、启停与删除仍需 sso.edit）
+    descriptionEn: "View single sign-on provider settings (read-only; adding, editing, enabling / disabling, and deleting still require sso.edit)"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: sso.edit
+    domain: platform
+    menu: system-management
+    resource: sso
+    action: edit
+    description: 新增、编辑、启停、设为默认、测试与删除单点登录提供方
+    descriptionEn: "Add, edit, enable / disable, set as default, test, and delete single sign-on providers"
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+  - point: sso.manage
+    domain: platform
+    menu: system-management
+    resource: sso
+    action: manage
+    description: （过渡别名）旧单点登录管理点：配置单点登录提供方；已拆为 sso.view / edit
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: false
+    replacedBy: [sso.view, sso.edit]
+  - point: system.config.view
+    domain: platform
+    menu: system-management
+    resource: system.config
+    action: view
+    description: 查看系统配置与插件运行环境依赖（只读；修改、重置与环境安装仍需 system.config.edit）
+    descriptionEn: "View system configuration and plugin runtime dependencies (read-only; modifying, resetting, and installing environments still require system.config.edit)"
+    owner: wharttest.core.platform
+    since: "3.0.0"
+    deprecated: false
+  - point: system.config.edit
+    domain: platform
+    menu: system-management
+    resource: system.config
+    action: edit
+    description: 修改与重置系统配置、初始化运行环境、安装与卸载依赖包
+    descriptionEn: "Modify and reset system configuration, initialize the runtime environment, and install / uninstall dependency packages"
+    owner: wharttest.core.platform
+    since: "3.0.0"
+    deprecated: false
+  - point: system.config.manage
+    domain: platform
+    menu: system-management
+    resource: system.config
+    action: manage
+    description: （过渡别名）旧系统配置管理点：修改系统配置与重置、运行环境依赖管理；已拆为 system.config.view / edit
+    owner: wharttest.core.platform
+    since: "3.0.0"
+    deprecated: false
+    replacedBy: [system.config.view, system.config.edit]
+  - point: case.write
+    domain: case
+    menu: null
+    description: 对话内一键采纳生成用例（业务域服务未交付，仅对话采纳动作校验此权限点）
+    owner: wharttest.core.chat
+    since: "3.0.0"
+    deprecated: true
+  # ---- 已移除业务域（保留占位，不得当作现存能力） ----
+  - point: requirement.view
+    domain: requirement
+    menu: null
+    description: 未交付：需求域服务已移除，仅保留权限点占位
+    owner: wharttest.core.requirements
+    since: "3.0.0"
+    deprecated: true
+  - point: requirement.write
+    domain: requirement
+    menu: null
+    description: 未交付：需求域服务已移除，仅保留权限点占位
+    owner: wharttest.core.requirements
+    since: "3.0.0"
+    deprecated: true
+  - point: requirement.review
+    domain: requirement
+    menu: null
+    description: 未交付：需求域服务已移除，仅保留权限点占位
+    owner: wharttest.core.requirements
+    since: "3.0.0"
+    deprecated: true
+  - point: case.view
+    domain: case
+    menu: null
+    description: 未交付：用例域服务已移除，仅保留权限点占位
+    owner: wharttest.core.cases
+    since: "3.0.0"
+    deprecated: true
+  - point: case.run
+    domain: case
+    menu: null
+    description: 未交付：执行域服务已移除，仅保留权限点占位
+    owner: wharttest.core.cases
+    since: "3.0.0"
+    deprecated: true
+  - point: execution.view
+    domain: execution
+    menu: null
+    description: 未交付：执行编排/看板服务已移除，仅保留权限点占位
+    owner: wharttest.core.executions
+    since: "3.0.0"
+    deprecated: true
+  - point: execution.run
+    domain: execution
+    menu: null
+    description: 未交付：执行编排服务与 Runner 执行面均已移除
+    owner: wharttest.core.executions
+    since: "3.0.0"
+    deprecated: true
+  - point: execution.cancel
+    domain: execution
+    menu: null
+    description: 未交付：执行编排服务与 Runner 执行面均已移除
+    owner: wharttest.core.executions
+    since: "3.0.0"
+    deprecated: true
+  - point: defect.view
+    domain: defect
+    menu: null
+    description: 未交付：缺陷域服务已移除，仅保留权限点占位
+    owner: wharttest.core.defects
+    since: "3.0.0"
+    deprecated: true
+  - point: defect.write
+    domain: defect
+    menu: null
+    description: 未交付：缺陷域服务已移除，仅保留权限点占位
+    owner: wharttest.core.defects
+    since: "3.0.0"
+    deprecated: true
+  - point: defect.sync
+    domain: defect
+    menu: null
+    description: 未交付：缺陷同步集成（Jira 等）已移除
+    owner: wharttest.core.defects
+    since: "3.0.0"
+    deprecated: true
+  - point: security.view
+    domain: security
+    menu: null
+    description: 未交付：安全测试模块与插件已移除
+    owner: wharttest.module.security
+    since: "3.0.0"
+    deprecated: true
+  - point: security.agent
+    domain: security
+    menu: null
+    description: 未交付：安全测试模块与插件已移除
+    owner: wharttest.module.security
+    since: "3.0.0"
+    deprecated: true
+  - point: dashboard.view
+    domain: dashboard
+    menu: null
+    description: 未交付：数据总览服务与页面已移除
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: true
+  - point: file.view
+    domain: file
+    menu: null
+    description: 未交付：文件中心服务已移除
+    owner: wharttest.core.files
+    since: "3.0.0"
+    deprecated: true
+  - point: file.write
+    domain: file
+    menu: null
+    description: 未交付：文件中心服务已移除
+    owner: wharttest.core.files
+    since: "3.0.0"
+    deprecated: true
+  - point: environment.manage
+    domain: platform
+    menu: null
+    description: 未交付：环境中心服务已移除
+    owner: wharttest.core.identity
+    since: "3.0.0"
+    deprecated: true

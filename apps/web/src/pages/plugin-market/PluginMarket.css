@@ -1,0 +1,464 @@
+/* =============================================================================
+   插件市场页（.page-plugins）样式
+   - 只补页面自身的布局、卡片与抽屉，颜色/间距/圆角全部取 theme.css 的 token；
+   - 不覆盖 theme.css，不改其他页面的类名（统一 pmk- 前缀）。
+   ============================================================================= */
+
+.page-plugins {
+}
+/* ---------- 页头 / 页签 / 分类筛选工具条 ---------- */
+.pmk-tabs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+  margin-bottom: 12px;
+  min-width: 0;
+}
+.pmk-segmented.ant-segmented {
+  flex: 0 0 auto;
+}
+.pmk-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  min-width: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--border-soft);
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.pmk-tabs-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+/* 批量处理模式的「全选当前」（WHTEST-1028/1489 恢复）：勾选框走全局 .checkbox 皮肤，这里只定布局。 */
+.pmk-select-all { flex: 0 0 auto; gap: 5px; font-size: var(--fs-xs); white-space: nowrap; }
+
+.pmk-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+  margin-bottom: 14px;
+  min-width: 0;
+}
+.pmk-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: 0 1 auto;
+}
+.pmk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.pmk-chip:hover { border-color: var(--border-strong); color: var(--text-1); }
+.pmk-chip:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+.pmk-chip:active { transform: translateY(0.5px); }
+.pmk-chip.active {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+.pmk-ctrls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.pmk-search { width: 288px; max-width: 100%; flex: 0 1 288px; }
+.pmk-sort { width: 136px; flex: 0 0 auto; }
+.pmk-sort .select { height: 32px; border-radius: var(--radius-xs); font-size: var(--fs-sm); }
+
+/* ---------- 批量条 ---------- */
+.pmk-batchbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft-2);
+}
+.pmk-batch-count { color: var(--accent-ink); font-size: var(--fs-sm); font-weight: 500; white-space: nowrap; }
+.pmk-batch-count b { color: var(--accent-ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+.pmk-batch-spacer { flex: 1 1 auto; }
+.pmk-batchbar .btn { height: 28px; font-size: var(--fs-sm); }
+
+/* ---------- 卡片网格 ---------- */
+.pmk-body { min-width: 0; }
+.pmk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 4px;
+  margin: -4px;
+}
+@media (min-width: 1120px) { .pmk-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1400px) { .pmk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 780px) { .pmk-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.pmk-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 96px;
+  padding-bottom: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.pmk-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pmk-card.is-off { background: var(--surface-muted); }
+.pmk-card.is-off .pmk-card-icon { opacity: 0.85; }
+.pmk-card.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft-2);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.pmk-card.is-selected:focus-visible {
+  box-shadow: 0 0 0 1px var(--accent), 0 0 0 3px var(--ring);
+}
+/* 启用插件时只在来源卡片内铺随主题的表面色薄纱，转圈走品牌主色。 */
+.pmk-card.is-loading {
+  overflow: hidden;
+  cursor: progress;
+}
+.pmk-card .pmk-card-spin {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+}
+.pmk-card .pmk-card-spin .ant-spin-dot-item {
+  background-color: var(--accent);
+}
+.pmk-card .pmk-card-spin.ant-spin-spinning .ant-spin-description {
+  color: var(--accent);
+  text-shadow: none;
+}
+/* 批量模式下的卡片复选：左上角 12,12 常显（本体的 16×16 品牌勾选样式由全局 DS checkbox 提供）；非批量模式不渲染、悬停不出现。 */
+.pmk-card-select {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+.pmk-card-select input { margin: 0; cursor: pointer; }
+
+/* ---------- 批量处理开关（参考 .btn-bulk：白底描边，激活态品牌描边 + 品牌字 + 浅底） ---------- */
+.pmk-bulk-toggle .ic { width: 14px; height: 14px; }
+.pmk-bulk-toggle.is-active {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+}
+.pmk-bulk-toggle.is-active:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.pmk-card-head { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.pmk-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  color: var(--tint, var(--accent));
+  background: var(--tint-soft, var(--accent-soft));
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+.pmk-card-copy { flex: 1 1 auto; min-width: 0; }
+.pmk-card-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: var(--lh-md);
+}
+.pmk-card-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pmk-card-title .tag { flex: 0 0 auto; height: 20px; padding: 0 5px; font-size: var(--fs-xs); border-radius: 5px; }
+.pmk-card-scope {
+  margin-top: 1px;
+  overflow: hidden;
+  color: var(--text-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pmk-card-side { display: flex; align-items: center; flex: 0 0 auto; margin-left: auto; }
+.pmk-card-side .switch { width: 32px; height: 18px; }
+.pmk-card-side .switch::after { width: 14px; height: 14px; }
+.pmk-card-side .switch.on::after { transform: translateX(14px); }
+.pmk-card-install { height: 28px; padding: 0 12px; border-radius: var(--radius-xs); font-size: var(--fs-xs); }
+.pmk-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 48px;
+  min-width: 0;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-xs);
+  font-variant-numeric: tabular-nums;
+}
+.pmk-card-meta-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pmk-card-kind {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--surface-soft);
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+}
+
+/* ---------- 骨架 / 空态 / 错误 ---------- */
+.pmk-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.pmk-skeleton {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (min-width: 1200px) { .pmk-skeleton { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pmk-skeleton-card.ant-card > .ant-card-body {
+  display: contents;
+}
+
+.pmk-skeleton-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+}
+.pmk-skeleton-icon { width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto; }
+.pmk-skeleton-lines { display: flex; flex-direction: column; gap: 7px; flex: 1 1 auto; min-width: 0; }
+.pmk-skeleton-title { width: 62%; height: 12px; }
+.pmk-skeleton-sub { width: 82%; height: 9px; }
+.pmk-skeleton-meta { width: 48%; height: 9px; }
+.pmk-callout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(var(--danger-rgb), 0.22);
+  border-radius: 8px;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.pmk-callout-text { margin-top: 2px; color: var(--text-2); font-size: var(--fs-xs); line-height: 1.6; }
+/* 离线包选择与拖拽区：<label class="btn"> 包一层隐藏的 file input，保留按钮外观与键盘可达性 */
+.pmk-file-pick { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.pmk-file-pick:focus-within { outline: none; box-shadow: var(--focus-ring); }
+.pmk-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 18px 14px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--surface-muted);
+  text-align: center;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.pmk-dropzone.is-drag {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.pmk-drop-hint {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.pmk-file-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-xs, 6px);
+  background: var(--surface-soft);
+  font-size: var(--fs-xs);
+  color: var(--text-1);
+}
+
+/* 项目级插件按项目一键授权弹窗 */
+.pmk-optin-intro {
+  margin: 0 0 12px;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  line-height: 1.55;
+}
+.pmk-optin-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.pmk-optin-summary {
+  font-size: var(--fs-xs);
+  color: var(--text-4);
+}
+.pmk-optin-bar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.pmk-optin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 2px;
+}
+.pmk-optin-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--surface-soft);
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+.pmk-optin-row:hover:not(:has(input:disabled)) {
+  border-color: var(--border);
+  background: var(--surface-muted);
+}
+.pmk-optin-row.is-checked {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+/* 保存中（input disabled）整行降级；键盘焦点给卡片级品牌软环 */
+.pmk-optin-row:has(input:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.pmk-optin-row:has(input:focus-visible) {
+  outline: none;
+  border-color: rgba(var(--accent-rgb), 0.5);
+  box-shadow: var(--focus-ring);
+}
+.pmk-optin-row:active:not(:has(input:disabled)) {
+  transform: translateY(0.5px);
+}
+.pmk-optin-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.pmk-optin-name {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pmk-optin-key {
+  font-size: var(--fs-xs);
+  color: var(--text-4);
+}
+.pmk-optin-empty {
+  padding: 22px 14px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  background: var(--surface-muted);
+  text-align: center;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+.pmk-optin-sub {
+  margin-top: 4px;
+  font-size: var(--fs-xs);
+  color: var(--text-4);
+}

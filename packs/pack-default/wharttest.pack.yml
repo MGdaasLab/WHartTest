@@ -1,0 +1,12 @@
+# 默认方案包 (pack-default)
+# 生产基座 = 3 个 L1 核心服务 + 空插件市场：
+# - 前端平台层（登录 / 平台门户 / 项目管理 / 插件市场 / LLM 对话 + 设置页）只依赖核心服务；
+# - 业务域（需求/用例/执行/缺陷/文件/看板等）服务与路由已移除，
+#   市场里不再出现「后端有实现、前端无页面」的占位条目；
+# - 需要扩展能力时由运维在插件市场安装真实插件，而不是恢复占位实现。
+name: pack-default
+bundles:
+  - id: wharttest.core.identity
+  - id: wharttest.core.approvals
+  - id: wharttest.core.audit
+patches: []

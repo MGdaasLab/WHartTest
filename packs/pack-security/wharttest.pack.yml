@@ -1,0 +1,9 @@
+# 安全方案包 (pack-security)
+# 与默认包同构：只有 3 个 L1 核心服务。业务域模块与安全测试插件已从基座删除，
+# 需要时通过插件市场安装真实的第三方/商业插件。
+name: pack-security
+bundles:
+  - id: wharttest.core.identity
+  - id: wharttest.core.approvals
+  - id: wharttest.core.audit
+patches: []

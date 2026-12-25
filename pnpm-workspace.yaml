@@ -1,0 +1,16 @@
+packages:
+  - "packages/ui-plugin-sdk"
+  - "packages/ui-kit"
+  - "packages/plugin-frontend-kit"
+  - "apps/web"
+  - "bundled-plugins/test-cases/frontend"
+  - "bundled-plugins/api-testing/frontend"
+  - "bundled-plugins/requirements/frontend"
+  - "bundled-plugins/ui-automation/frontend"
+  - "bundled-plugins/voice-input/frontend"
+  - "plugin-devkit/frontend-scaffold"
+allowBuilds:
+  # esbuild 需要平台二进制（vite 依赖）；pnpm 11 默认拒绝构建脚本，需显式放行
+  esbuild: true
+  # sass-embedded 的可选依赖，只有 Sass CLI 的 --watch 会用到；Vite 走编译 API，用不到它的原生模块，显式拒绝构建脚本
+  '@parcel/watcher': false

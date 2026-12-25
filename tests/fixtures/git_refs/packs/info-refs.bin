@@ -1,0 +1,8 @@
+001e# service=git-upload-pack
+0000000eversion 2
+0027agent=git/2.56.0.windows.2-Windows
+0013ls-refs=unborn
+0027fetch=shallow wait-for-done filter
+0012server-option
+0017object-format=sha1
+0000

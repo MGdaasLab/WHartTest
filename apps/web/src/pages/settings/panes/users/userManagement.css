@@ -1,0 +1,228 @@
+/* 用户与成员（settings-users）页面私有样式：只补布局，不覆盖 theme.css token。 */
+
+.ump {
+  gap: 12px;
+}
+
+.ump .page-head {
+  margin-bottom: 0;
+}
+
+.ump-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+/* 滚动容器吃满面板高度并把溢出收在自己体内：表体滚动、表头与分页钉死（tableHeaderStyles 钉住）。 */
+.ump-panel .ump-table-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+/* 表体占满面板剩余高度：表头与分页固定，只让 ant-table-body 滚动；AntD v6 的 Spin 根节点是 .ant-spin。 */
+.ump-table-scroll .ump-table {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.ump-table-scroll .ump-table > .ant-spin,
+.ump-table-scroll .ump-table > .ant-spin-nested-loading,
+.ump-table-scroll .ump-table > .ant-spin > .ant-spin-container,
+.ump-table-scroll .ump-table .ant-table,
+.ump-table-scroll .ump-table .ant-table-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.ump-table-scroll .ump-table .ant-table-header {
+  flex: 0 0 auto;
+}
+
+.ump-table-scroll .ump-table .ant-table-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* 用户管理卡片内的分页脚只负责占位；视觉规格统一在 components/pagination/Pagination.css。 */
+.ump-pagination {
+  flex: 0 0 auto;
+}
+
+/* 用户列表字段样式（业主指定对齐冻结源稿 index.html 的用户管理表）：
+   36px 表头（辅文字色、列间距走右 padding，首列 16px 起边）、67px 行高、单元格省略号、
+   hover 用 --surface-muted（源稿 --bg-subtle）、容器上分隔线。
+   色值语义对位：源 --text-5 → --text-tertiary、源 --text-3 → --text-secondary（不引字面量）。
+   操作列宽 300px：四个动作全部行内平铺展示。 */
+.ump .ump-panel .ump-table {
+  border-top: 1px solid var(--border-soft);
+}
+
+.ump-col-actions {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ump-row-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.ump-danger-action {
+  color: var(--danger);
+}
+
+.ump-danger-action:hover:not(:disabled) {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.ump-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ump-user-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ump-user-name {
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ump-user-mail {
+  overflow: hidden;
+  color: var(--text-4);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ump-cell-text {
+  display: block;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ump-status-tag {
+  margin-inline-end: 0;
+}
+
+.ump-cell-sub {
+  margin-top: 2px;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+}
+
+/* 骨架屏：沿用 theme.css 的 .skeleton 微光，不另造动画 */
+.ump-skeleton-avatar {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+
+.ump-skeleton-line {
+  display: inline-block;
+  height: 10px;
+  margin: 3px 0;
+  border-radius: var(--radius-xs, 4px);
+}
+
+.ump .empty {
+  align-items: center;
+}
+
+.ump-dialog-alert {
+  margin-top: 14px;
+  font-size: 12.5px;
+}
+
+.ump-confirm-text {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+.ump-edit-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.ump-edit-meta-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ump-edit-grid {
+  gap: 12px;
+}
+
+.ump-edit-reset {
+  justify-content: flex-start;
+}
+
+.ump-actions-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ump-temp-code {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs, 4px);
+  background: var(--bg-elevated, var(--surface));
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  user-select: all;
+}
+
+.ump-footer-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.ump-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+

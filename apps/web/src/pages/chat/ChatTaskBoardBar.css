@@ -1,0 +1,185 @@
+/* 会话级任务看板条（复用 _theme.scss Token，禁止硬编码色值）。 */
+
+.chat-task-board {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.chat-task-board--chat {
+  width: min(780px, 100%);
+  margin: 0 auto 8px;
+}
+
+.chat-task-board--quickchat {
+  width: 100%;
+  margin: 0 0 8px;
+}
+
+.chat-task-board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.chat-task-board-head:hover {
+  background: var(--surface-hover);
+  color: var(--text-1);
+}
+
+.chat-task-board-head:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+.chat-task-board-title {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+}
+
+.chat-task-board-count {
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-task-board-meta {
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.chat-task-board-meta--active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.chat-task-board-meta--blocked {
+  background: var(--warning-soft);
+  color: var(--warning-ink);
+}
+
+.chat-task-board-meta--done {
+  background: var(--success-soft);
+  color: var(--success-ink);
+}
+
+.chat-task-board-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  color: var(--text-4);
+}
+
+.chat-task-board-progress {
+  width: 56px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  overflow: hidden;
+}
+
+.chat-task-board-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+
+.chat-task-board-list {
+  margin: 0;
+  padding: 4px 10px 8px;
+  list-style: none;
+  max-height: 200px;
+  overflow-y: auto;
+  border-top: 1px solid var(--border-soft);
+}
+
+.chat-task-board-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  min-width: 0;
+}
+
+.chat-task-board-icon {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  color: var(--text-4);
+}
+
+.chat-task-board-item.is-completed .chat-task-board-icon {
+  color: var(--success);
+}
+
+.chat-task-board-item.is-completed .chat-task-board-subject {
+  color: var(--text-4);
+  text-decoration: line-through;
+}
+
+.chat-task-board-item.is-active .chat-task-board-icon {
+  color: var(--accent);
+}
+
+.chat-task-board-item.is-active .chat-task-board-subject {
+  color: var(--text-1);
+  font-weight: 500;
+}
+
+.chat-task-board-item.is-blocked .chat-task-board-icon {
+  color: var(--warning-ink);
+}
+
+.chat-task-board-subject {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-task-board-reason {
+  flex: 0 1 38%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--warning-ink);
+}
+
+.chat-task-board-spin {
+  animation: chat-task-board-spin 1s linear infinite;
+}
+
+@keyframes chat-task-board-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

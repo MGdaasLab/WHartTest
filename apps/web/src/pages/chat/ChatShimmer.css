@@ -1,0 +1,99 @@
+/* 文本扫光（dsh TextShimmer 口径）：斜向 mask 的高亮副本从左扫到右。
+   语义底色留在真实内容上，扫光副本只提供一层同文本的高亮着色（取 --text-1 的低透明度 mix，
+   明暗主题分别 30% / 45%），行内装饰点（data-shimmer-decoration）在副本里跟随高亮色。 */
+
+.chat-shimmer {
+  position: relative;
+  display: inline-grid;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  vertical-align: top;
+  color: inherit;
+}
+
+.chat-shimmer-content {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.chat-shimmer-decoration {
+  position: absolute;
+  inset: 0;
+  /* 移动的 mask 不得撑大任何祖先的可滚动区域。 */
+  overflow: clip;
+  pointer-events: none;
+  user-select: none;
+}
+
+.chat-shimmer-sweep {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: color-mix(in srgb, var(--text-1) 30%, transparent);
+  mask-image: linear-gradient(105deg, transparent 0%, black 40% 60%, transparent 100%);
+  transform: translateX(-100%);
+  animation-name: chat-shimmer-sweep;
+}
+
+:root[data-theme="dark"] .chat-shimmer-sweep {
+  color: color-mix(in srgb, var(--text-1) 45%, transparent);
+}
+
+.chat-shimmer-sweep * {
+  color: inherit !important;
+}
+
+.chat-shimmer-sweep [data-shimmer-decoration] {
+  background: currentColor;
+}
+
+/* 两个副本取相反的平移，共享的 mask 移动时每个字形始终对齐。 */
+.chat-shimmer-highlight {
+  width: 100%;
+  height: 100%;
+  transform: translateX(100%);
+  animation-name: chat-shimmer-highlight;
+}
+
+.chat-shimmer-sweep,
+.chat-shimmer-highlight {
+  animation-duration: 1.5s;
+  animation-delay: 0.3s;
+  animation-timing-function: steps(48, end);
+  animation-iteration-count: infinite;
+}
+
+@keyframes chat-shimmer-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  66.6667%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes chat-shimmer-highlight {
+  0% {
+    transform: translateX(100%);
+  }
+
+  66.6667%,
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-shimmer-decoration {
+    display: none;
+  }
+
+  .chat-shimmer-sweep,
+  .chat-shimmer-highlight {
+    animation: none;
+  }
+}

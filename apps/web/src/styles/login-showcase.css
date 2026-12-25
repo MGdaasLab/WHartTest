@@ -1,0 +1,361 @@
+/* =============================================================================
+  WHartTest 3.0 · 登录页粒子成形舞台
+  -----------------------------------------------------------------------------
+  颜色全部经 _theme.scss 语义 Token 与 --login-* 派生变量解析（零硬编码色值），
+  深色主题自动跟随；动效尊重 prefers-reduced-motion。
+  ============================================================================= */
+
+.login-page[data-preset="particles"] :is(.login-backdrop-blob, .login-backdrop-blob-busy) {
+  display: none;
+}
+
+.login-page[data-preset="particles"] {
+  background: var(--bg-subtle);
+}
+
+.login-page[data-preset="particles"] .login-backdrop {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--surface) 78%, transparent) 0%, transparent 42%),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--accent) 6.5%, transparent) 0%,
+      transparent 24%,
+      transparent 76%,
+      color-mix(in srgb, var(--success) 5.8%, transparent) 100%
+    );
+}
+
+.login-page[data-preset="particles"] .login-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: -12% -12%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(44% 64% at 14% 38%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 66%),
+    radial-gradient(42% 62% at 88% 68%, color-mix(in srgb, var(--success) 15%, transparent), transparent 68%),
+    radial-gradient(36% 42% at 62% 16%, color-mix(in srgb, var(--cyan) 9%, transparent), transparent 70%);
+  filter: blur(18px);
+}
+
+.login-page[data-preset="particles"] .login-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--text-1) 12%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(ellipse 82% 76% at 44% 46%, var(--text-1) 0%, transparent 74%);
+  mask-image: radial-gradient(ellipse 82% 76% at 44% 46%, var(--text-1) 0%, transparent 74%);
+  opacity: 0.45;
+}
+
+.login-beam {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  filter: blur(2px);
+  opacity: 0.7;
+}
+
+.login-beam-a {
+  left: -20%;
+  top: -40%;
+  width: 62%;
+  height: 180%;
+  transform: rotate(23deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--surface) 85%, transparent) 38%,
+    color-mix(in srgb, var(--accent) 16%, transparent) 55%,
+    transparent 78%
+  );
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, var(--text-1) 18%, var(--text-1) 68%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, var(--text-1) 18%, var(--text-1) 68%, transparent 100%);
+}
+
+.login-beam-b {
+  right: -14%;
+  top: -30%;
+  width: 44%;
+  height: 160%;
+  transform: rotate(-25deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--success) 14%, transparent) 42%,
+    color-mix(in srgb, var(--accent) 12%, transparent) 58%,
+    transparent 84%
+  );
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, var(--text-1) 18%, var(--text-1) 68%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, var(--text-1) 18%, var(--text-1) 68%, transparent 100%);
+}
+
+:root[data-theme="dark"] .login-page[data-preset="particles"] {
+  background: var(--bg);
+}
+
+:root[data-theme="dark"] .login-page[data-preset="particles"] .login-backdrop::before {
+  opacity: 0.52;
+}
+
+:root[data-theme="dark"] .login-page[data-preset="particles"] .login-backdrop::after {
+  opacity: 0.3;
+}
+
+:root[data-theme="dark"] .login-page[data-preset="particles"] .login-beam {
+  opacity: 0.28;
+}
+
+/* ============================================================
+ * 通用眉题 / 标题 / 副文案 / 特征 / 技术要点 / 互动提示
+ * ============================================================ */
+.sc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--text-2);
+}
+
+.sc-eyebrow-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.sc-eyebrow-tag {
+  padding: 1px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.sc-headline {
+  margin: 0;
+  font-size: clamp(42px, 4.1vw, 58px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--text-1);
+  text-wrap: balance;
+}
+
+.sc-headline-kicker {
+  display: block;
+  margin: 0 0 8px;
+  font-size: clamp(20px, 1.9vw, 26px);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--text-1);
+}
+
+.sc-headline em {
+  display: inline-block;
+  font-style: normal;
+  background: linear-gradient(100deg, var(--accent) 0%, var(--viz-line-end) 48%, var(--success) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  /* 渐变裁字只画盒子内的墨迹：紧行高（1.08）下英文下降部（g 的尾巴）会超出盒底被齐口裁掉
+     （WHTEST-2646），用 padding 扩出背景绘制区、负 margin 抵消，布局逐像素不变。 */
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
+}
+
+.sc-sub {
+  margin: 24px 0 0;
+  max-width: 620px;
+  font-size: var(--fs-md);
+  line-height: 1.7;
+  color: var(--text-2);
+}
+
+.sc-lead {
+  display: inline-block;
+  margin-left: 2px;
+  font-weight: 600;
+  color: var(--text-1);
+  white-space: nowrap;
+}
+
+
+
+
+
+
+/* ============================================================
+ * 粒子成形
+ * ============================================================ */
+.stage-particles {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(392px, 436px);
+  align-items: center;
+  gap: clamp(44px, 5vw, 84px);
+  max-width: 1360px;
+}
+
+.pt-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.pt-hero-row {
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 2.8vw, 44px);
+  width: 100%;
+}
+
+.pt-hero-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.pt-anchor {
+  flex: 0 0 auto;
+  width: clamp(190px, 19vw, 248px);
+  aspect-ratio: 1;
+  margin: -26px 6px 0 8px;
+}
+
+.pt-left .sc-headline {
+  font-size: clamp(44px, 4.2vw, 64px);
+}
+
+.pt-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  width: 100%;
+  max-width: 640px;
+  margin: 26px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+}
+
+.pt-pillar {
+  min-width: 0;
+}
+
+.pt-pillar dt {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-1);
+  letter-spacing: -0.01em;
+}
+
+.pt-pillar dd {
+  margin: 4px 0 0;
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--text-4);
+}
+
+.login-card.is-particles-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid color-mix(in srgb, var(--surface) 72%, var(--border));
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(24px) saturate(1.18);
+  -webkit-backdrop-filter: blur(24px) saturate(1.18);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--surface) 90%, transparent) inset,
+    0 2px 6px color-mix(in srgb, var(--text-1) 4%, transparent),
+    0 28px 68px -28px color-mix(in srgb, var(--text-1) 24%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.login-card.is-particles-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    transparent 10%,
+    var(--accent) 36%,
+    var(--viz-line-end) 56%,
+    var(--success) 76%,
+    transparent 90%
+  );
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+.is-particles-card .login-submit {
+  height: 46px;
+  border-radius: 12px;
+  background: linear-gradient(
+    135deg,
+    var(--btn-primary-bg) 0%,
+    var(--btn-primary-active) 100%
+  );
+  color: var(--btn-primary-text);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--btn-primary-text) 24%, transparent) inset,
+    0 12px 26px -10px color-mix(in srgb, var(--accent) 56%, transparent);
+}
+
+.is-particles-card .login-submit:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  opacity: 1;
+  background: linear-gradient(
+    135deg,
+    var(--btn-primary-hover) 0%,
+    var(--btn-primary-active) 100%
+  );
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--btn-primary-text) 28%, transparent) inset,
+    0 16px 32px -10px color-mix(in srgb, var(--accent) 68%, transparent);
+}
+
+/* ============================================================
+ * 响应式
+ * ============================================================ */
+@media (max-width: 1120px) {
+  .pt-hero-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .pt-anchor {
+    width: 148px;
+    margin: 0 0 4px 12px;
+  }
+}
+
+@media (max-width: 900px) {
+  .stage-particles {
+    grid-template-columns: minmax(0, 432px);
+    justify-content: center;
+  }
+
+  .pt-left {
+    display: none;
+  }
+}

@@ -1,0 +1,33 @@
+.app-menu--nav.ant-menu {
+  display: contents;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  list-style: none;
+}
+
+.app-menu--nav.ant-menu .ant-menu-item {
+  display: contents;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  list-style: none;
+  box-shadow: none;
+}
+
+.app-menu--nav.ant-menu .ant-menu-title-content {
+  display: contents;
+}
+
+.app-menu--nav.ant-menu .ant-menu-item::before,
+.app-menu--nav.ant-menu .ant-menu-item::after {
+  content: none;
+}

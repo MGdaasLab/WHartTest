@@ -1,0 +1,392 @@
+/* 圆形发送按钮 + 外圈上下文进度环 + 悬浮明细卡（完整对话页与快捷对话抽屉共用） */
+
+/* 环色 Token：--ctx-ring-fill / --ctx-ring-track 由 antd Progress 经内联样式 stroke 消费
+   （rc-progress 以 style.stroke 应用 strokeColor / railColor，var() 必须有定义才解析，
+   未定义时 stroke 回退 none —— WHTEST-1447 光环消失的根因之一）。 */
+.chat-send-ring-wrap {
+  --ctx-ring-size: 38px;
+  --ctx-send-size: 28px;
+  --ctx-send-inset: 0px;
+  --ctx-ring-track: var(--border-strong);
+  --ctx-ring-fill: var(--text-2);
+  position: relative;
+  /* 环与发送键叠放在同一 grid 单元：环是 38px 外圈，28px 发送键居中叠在其上 */
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: var(--ctx-ring-size);
+  height: var(--ctx-ring-size);
+}
+
+.chat-send-ring-wrap--compact {
+  --ctx-ring-size: 36px;
+  --ctx-send-size: 26px;
+}
+
+.chat-send-ring-wrap[data-tone='warn'] {
+  --ctx-ring-fill: var(--warning);
+}
+
+.chat-send-ring-wrap[data-tone='danger'] {
+  --ctx-ring-fill: var(--danger);
+}
+
+/* AntD Progress：圆形进度环与发送键叠放在同一 grid 单元，视觉尺寸由组件 size 控制。 */
+.chat-send-ring-progress.ant-progress {
+  grid-area: 1 / 1;
+  width: var(--ctx-ring-size);
+  height: var(--ctx-ring-size);
+  margin: 0;
+  pointer-events: none;
+}
+
+.chat-send-ring-progress.ant-progress .ant-progress-body {
+  width: 100%;
+  height: 100%;
+}
+/* 与外环共用同一布局盒，用等宽 padding + background-clip: content-box 裁出内圆，
+   避免非整数缩放（110%/125%/133% 等）下内外两盒各自像素取整导致间隙左右/上下偏移 */
+.chat-send-circle-btn {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ctx-send-size);
+  height: var(--ctx-send-size);
+  padding: var(--ctx-send-inset);
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--btn-primary-bg, var(--accent));
+  background-clip: content-box;
+  color: var(--btn-primary-text, var(--text-inverse));
+  cursor: pointer;
+  outline: none;
+  box-shadow: none !important;
+}
+
+/* 停止键与发送键共用同一 grid 单元叠在进度环上；antd Button 默认尺寸与全局 .ant-btn 的不对称
+   padding 会让图标偏移，这里对齐发送键尺寸并清零 padding，保持 text/primary 透明底蓝图标 */
+.chat-send-ring-wrap .is-stopping {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ctx-send-size);
+  height: var(--ctx-send-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+}
+
+.chat-send-ring-wrap .is-stopping.ant-btn {
+  width: var(--ctx-send-size);
+  min-width: var(--ctx-send-size);
+  height: var(--ctx-send-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+}
+
+.chat-send-circle-btn .ic {
+  width: 18px;
+  height: 18px;
+}
+
+.chat-send-ring-wrap--compact .chat-send-circle-btn .ic {
+  width: 11px;
+  height: 11px;
+}
+
+@media (hover: hover) {
+  .chat-send-circle-btn:not([aria-disabled='true']):hover {
+    background-color: var(--btn-primary-hover);
+    box-shadow: var(--apple-shadow-sm);
+  }
+}
+
+.chat-send-circle-btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+/* AntD runtime styles load later; pin the two composer states with a higher-specificity AntD selector. */
+.chat-send-ring-wrap .chat-send-circle-btn.ant-btn {
+  width: var(--ctx-send-size);
+  min-width: var(--ctx-send-size);
+  height: var(--ctx-send-size);
+  padding: var(--ctx-send-inset);
+  border-radius: 50%;
+  background-color: var(--btn-primary-bg);
+  background-clip: content-box;
+  color: var(--on-accent);
+}
+
+.chat-send-ring-wrap .chat-send-circle-btn.ant-btn[aria-disabled='true'] {
+  background-color: var(--border-strong);
+  color: var(--on-accent);
+}
+
+.chat-send-ring-wrap .chat-send-circle-btn.ant-btn[aria-disabled='true']:active {
+  background-color: var(--border-strong);
+}
+
+.chat-send-ring-wrap .chat-send-circle-btn.ant-btn:not([aria-disabled='true']):active {
+  background-color: var(--btn-primary-active);
+  color: var(--on-accent);
+}
+
+/* 禁用态走 aria-disabled（保持可聚焦，WHTEST-983）：未输入时实灰底白图标，输入后品牌实底白图标 */
+.chat-send-circle-btn[aria-disabled='true'] {
+  background-color: var(--border-strong);
+  color: var(--on-accent);
+  cursor: not-allowed;
+}
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat-send-circle-btn {
+    transition: background-color 0.14s ease, opacity 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease;
+  }
+
+  .chat-send-circle-btn:not([aria-disabled='true']):active {
+    transform: scale(0.95);
+  }
+}
+
+/* 禁用态激活的瞬时输入提示：右对齐向上展开，两个承载面（对话页 / 快捷对话抽屉）都不越界；
+   复用悬浮卡的表面 / 边框 / 阴影 Token，pointer-events 穿透避免挡住发送键 */
+.chat-send-blocked-hint {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: var(--z-inline-overlay);
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-2);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-xs);
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* 悬浮上下文占用明细卡（portal 到 body，避开抽屉 overflow: hidden 裁切） */
+.chat-ctx-hovercard.ant-card > .ant-card-body {
+  display: contents;
+}
+
+.chat-ctx-hovercard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(304px, calc(100vw - 32px));
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-1);
+  box-shadow: var(--shadow-pop);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat-ctx-hovercard {
+    animation: chat-ctx-card-in 120ms ease-out;
+  }
+}
+
+@keyframes chat-ctx-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.chat-ctx-hovercard-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chat-ctx-hovercard-title {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-1);
+}
+
+.chat-ctx-hovercard-pct {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+
+.chat-ctx-hovercard[data-tone='warn'] .chat-ctx-hovercard-pct {
+  color: var(--warning-ink);
+}
+
+.chat-ctx-hovercard[data-tone='danger'] .chat-ctx-hovercard-pct {
+  color: var(--danger);
+}
+
+.chat-ctx-hovercard-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-soft);
+  overflow: hidden;
+}
+
+.chat-ctx-hovercard-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--text-2);
+}
+
+.chat-ctx-hovercard[data-tone='warn'] .chat-ctx-hovercard-bar > i {
+  background: var(--warning);
+}
+
+.chat-ctx-hovercard[data-tone='danger'] .chat-ctx-hovercard-bar > i {
+  background: var(--danger);
+}
+
+.chat-ctx-hovercard-ratio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-xs);
+  color: var(--text-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-ctx-hovercard-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.chat-ctx-hovercard-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+
+.chat-ctx-hovercard-group-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-ctx-hovercard-group-val {
+  flex: 0 0 auto;
+  color: var(--text-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-ctx-telemetry {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 7px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.chat-ctx-telemetry-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chat-ctx-telemetry-title {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.chat-ctx-telemetry-meta {
+  font-size: var(--fs-xs);
+  color: var(--text-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-ctx-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.chat-ctx-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--surface-muted);
+}
+
+.chat-ctx-metric-label {
+  font-size: var(--fs-xs);
+  line-height: 1.25;
+  color: var(--text-4);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-ctx-metric-val {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-ctx-metric.is-positive .chat-ctx-metric-val {
+  color: var(--success-ink);
+}
+
+.chat-ctx-metric-sub {
+  font-size: var(--fs-xs);
+  line-height: 1.25;
+  color: var(--text-4);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-ctx-hovercard-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.chat-ctx-hovercard-badge {
+  font-size: 10.5px;
+  color: var(--text-4);
+}

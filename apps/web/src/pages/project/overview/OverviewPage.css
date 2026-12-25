@@ -1,0 +1,1107 @@
+/* =============================================================================
+   项目概览页私有样式（pages/project/overview/OverviewPage.css）。
+   - 页面根类 .project-overview-page 作前缀：既是作用域，也是相对 theme.css 的特异性来源（页面 CSS 先于 theme.css 加载）。
+   - 画布做法同平台概览页：当前主题下 .page 是一张白卡、嵌套的 .panel 会被置透明，所以页面根类透出画布底色，
+     卡片（.ov-card）自带底色与边框，不用 .panel。
+   - 卡片落在自由网格里（位置 / 跨格数由页面内联 grid-column / grid-row）：标准画布 12 列、格子是正方形
+     （行高 = 实测列宽，页面内联 --ov-row-h）、内容去适配，卡体裁掉放不下的内容，不会被撑高；
+     自定义态显示底座格子线（淡虚线、向边缘渐隐），下方多留几行画布供拖放。
+   - 只补布局与信息密度；颜色 / 圆角一律复用 theme.css token，深色主题自动跟随，不写明暗专属色值。
+   ============================================================================= */
+
+/* 透出画布底色，让每张卡片形成清晰层次（DashboardPage.css 同）。
+   overflow-x: hidden：.page 的 overflow-y 是 auto（overflow-x 跟着算成 auto），拖动中 / 拿起的卡片被 transform 挪到栅格外时
+   会撑大它的可滚动区、闪出横向滚动条；栅格是 minmax(0, 1fr)，横向本来就不会溢出 */
+.app-shell .content .page.project-overview-page .tag.ant-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-end: 0;
+  border: 0;
+}
+
+.project-overview-page {
+  /* 顶部留白挪进吸顶页头的 padding-top（theme.css 页头吸顶规则），静态布局不变 */
+  padding: 0 24px 24px;
+  /* 焦点 / 锚点 / scrollIntoView 向上滚动时停在实底页头之下：66px = 页头 padding-top 20 + 按钮行 32 + padding-bottom 14
+     （theme.css 通用值是 60px，本页页头带实底且更高，按本页对齐） */
+  scroll-padding-top: 66px;
+  overflow-x: hidden;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* 页头吸顶（theme.css 通用规则）：本页顶部留白是 20px。
+   本页 .page 透出画布（透明），吸顶页头必须自带实底，否则滚动时卡片会从标题底下透出（ONES WHTEST-1091）；
+   实底取 --surface：浅 / 深主题下都正好等于画布顶部的颜色（--main-grad 的起始色），静止与滚动都没有接缝。
+   下间距 14px 并入 padding-bottom、margin 归零（总高不变）：实底一直盖到栅格上缘，滚上来的卡片在栅格顶边齐平裁断。 */
+.app-shell .content .page.project-overview-page > .page-head {
+  padding-top: 20px;
+  padding-bottom: 14px;
+  margin-bottom: 0;
+  background: var(--surface);
+}
+
+/* ---- 自由网格：列数由页面内联（12 / 2 / 1）；卡片按自己的矩形落在格子上 ---- */
+/* --ov-row-h 是一行的高度：标准画布上由页面按实测列宽内联（格子是正方形），这里的值只在窄屏（重新打包）时用；
+   --ov-gap 是格子间距：页面拖动 / 缩放的吸附换算用同一组值（OverviewPage.layout.ts 的常量）。 */
+.project-overview-page {
+  --ov-row-h: 120px;
+  --ov-gap: 14px;
+}
+
+/* position: relative 给淡出中的卡片（ghost，绝对定位）与格子线覆盖层当参照。
+   不写 align-items（默认 stretch）：每张卡都撑满自己占的那几行 */
+.project-overview-page .ov-grid {
+  position: relative;
+  display: grid;
+  grid-auto-rows: var(--ov-row-h);
+  gap: var(--ov-gap);
+}
+
+/* 自定义态：显示底座的格子线，下方多留几行空白画布供拖放（方形格较小，多留几行才有地方拖）。
+   ::before / ::after 绝对定位铺满（含 padding），z-index 0 在卡片（z-index ≥ 1）与落点预览之下 */
+.project-overview-page.is-customizing .ov-grid {
+  padding-bottom: calc(4 * (var(--ov-row-h) + var(--ov-gap)));
+}
+
+/* 格子线：淡虚线 + 向画布下缘渐隐，不抢卡片。竖线、横线各占一层伪元素：每层画 1px 的线（列宽 = (100% + 间距) / 列数，
+   行距 = 行高 + 间距），再用两张蒙版取交集——重复渐变把线切成短虚线，纵向渐变让格子线到下方淡出。
+   左 / 右 / 上外边界各叠一条 1px 线，走同一套蒙版，让格子线封边；下缘按设定渐隐，不加底边。 */
+.project-overview-page.is-customizing .ov-grid::before,
+.project-overview-page.is-customizing .ov-grid::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: var(--radius);
+}
+
+.project-overview-page.is-customizing .ov-grid::before {
+  background-image:
+    linear-gradient(to right, transparent calc(100% - 1px), var(--border-strong) calc(100% - 1px)),
+    linear-gradient(var(--border-strong), var(--border-strong)),
+    linear-gradient(var(--border-strong), var(--border-strong));
+  background-size:
+    calc((100% + var(--ov-gap)) / var(--ov-cols, 12)) calc(var(--ov-row-h) + var(--ov-gap)),
+    1px 100%,
+    1px 100%;
+  background-position: 0 0, left top, right top;
+  background-repeat: repeat, no-repeat, no-repeat;
+  -webkit-mask-image:
+    repeating-linear-gradient(to bottom, #000 0 5px, transparent 5px 11px),
+    linear-gradient(to bottom, #000 55%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    repeating-linear-gradient(to bottom, #000 0 5px, transparent 5px 11px),
+    linear-gradient(to bottom, #000 55%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.project-overview-page.is-customizing .ov-grid::after {
+  background-image:
+    linear-gradient(to bottom, transparent calc(100% - 1px), var(--border-strong) calc(100% - 1px)),
+    linear-gradient(var(--border-strong), var(--border-strong));
+  background-size:
+    calc((100% + var(--ov-gap)) / var(--ov-cols, 12)) calc(var(--ov-row-h) + var(--ov-gap)),
+    100% 1px;
+  background-position: 0 0, left top;
+  background-repeat: repeat, no-repeat;
+  -webkit-mask-image:
+    repeating-linear-gradient(to right, #000 0 5px, transparent 5px 11px),
+    linear-gradient(to bottom, #000 55%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    repeating-linear-gradient(to right, #000 0 5px, transparent 5px 11px),
+    linear-gradient(to bottom, #000 55%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* 拖动 / 缩放中的落点预览：被拖的卡片视觉在指针下，它自己的格子空着——虚线框标出会落在哪 */
+.project-overview-page .ov-drop-preview {
+  z-index: 1;
+  border: 1px dashed var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Slot 的根与条目包裹层不产生盒子：插件卡 section 直接成为栅格项，order 与 grid-column 才对它生效 */
+.project-overview-page .ov-grid > .wh-slot,
+.project-overview-page .ov-grid .wh-slot > [data-slot-item] {
+  display: contents;
+}
+
+.project-overview-page .ov-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  /* 栅格项的 min-height 是 auto：内容比行高时会把卡片撑出行外、盖到下一行上——固定画布不允许 */
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  /* 拿起 / 落位时阴影渐入渐出；transform 不设过渡（FLIP 与拖动都直接写它） */
+  transition: box-shadow 0.2s ease;
+}
+
+/* antd Card 外壳：卡体默认自带 24px 内边距且是块级盒，重置回原卡片的纵向 flex，头与体的排布不变 */
+.project-overview-page .ov-card.ant-card > .ant-card-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+}
+
+/* 拖动中 / 落位中的卡片浮在其它卡片与吸顶页头（z-index 30）之上（位移由 OverviewPage.motion.ts 直接写在元素上） */
+.project-overview-page .ov-card[data-dragging] {
+  z-index: 40;
+  will-change: transform;
+}
+
+.project-overview-page .ov-card.is-dragging {
+  box-shadow: var(--shadow-pop);
+}
+
+/* 刚被隐藏的卡片：按最后的格子绝对定位留在栅格里，原地缩小淡出（OverviewPage.tsx 的 ghost；过渡完卸掉） */
+.project-overview-page .ov-card.is-leaving {
+  z-index: 1;
+  margin: 0;
+  pointer-events: none;
+  animation: ov-leave 0.2s ease forwards;
+}
+
+@keyframes ov-leave {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.92); }
+}
+
+/* 拖动期间 iframe 不吃指针事件（指针事件挂在 window 上，但 iframe 会截走 pointerup）；也不选中文 */
+.is-ov-dragging .project-overview-page iframe {
+  pointer-events: none;
+}
+
+.is-ov-dragging,
+.is-ov-dragging * {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* ---- 卡片头：手柄 + 标题 + 工具（手柄与工具只在自定义态渲染） ---- */
+.project-overview-page .ov-card-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* 查看态没有手柄：标题左缘与卡体留白（14px）对齐 */
+  padding: 11px 12px 0 14px;
+}
+
+/* 自定义态：有拖动手柄的卡片（标准画布上的布局卡）留出手柄的位置；窄屏没有手柄，标题照查看态对齐 */
+.project-overview-page.is-customizing .ov-card-head {
+  padding: 8px 12px 0 14px;
+}
+
+.project-overview-page.is-customizing.is-placeable .ov-card:not(.ov-card--static) .ov-card-head {
+  padding: 8px 8px 0 6px;
+}
+
+.project-overview-page .ov-card-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-1);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 标准画布上不进布局的卡片没有手柄：标题缩进一个手柄的宽度（22 + 间距 6），与其它卡的标题对齐 */
+.project-overview-page.is-customizing.is-placeable .ov-card--static .ov-card-title {
+  padding-left: 28px;
+}
+
+.project-overview-page .ov-card-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-4);
+  font: inherit;
+  line-height: 1;
+  cursor: grab;
+  /* touch-action: none 只给手柄：卡身上按住不动拿起是触屏也要能用的，而卡身一禁掉默认手势，自定义态里就划不动页面了——
+     触屏长按拿起后的手势归属由 OverviewPage.motion.ts 取消 touchmove 来拿（卡身与它的其它部分都不要声明 touch-action） */
+  touch-action: none;
+}
+
+.project-overview-page .ov-card-handle .ic {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.4;
+}
+
+.project-overview-page .ov-card-handle:hover {
+  background: var(--surface-soft);
+  color: var(--text-2);
+}
+
+/* 手柄是自定义态拖动的唯一键盘入口：全局默认 outline 已移除，用品牌软环补回（与 a / .btn 的焦点环同一条家法） */
+.project-overview-page .ov-card-handle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+/* 保存中（OverviewPage.tsx 的 is-saving）：手柄拿不起来、长按不算（卡片上也不再接指针事件），按钮各自 disabled 变灰 */
+.project-overview-page.is-saving .ov-card-handle {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.project-overview-page .ov-card-tools {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  flex: 0 0 auto;
+}
+
+.project-overview-page .ov-card-tools .btn {
+  height: 22px;
+  min-width: 22px;
+  padding: 0 5px;
+  color: var(--text-4);
+  font-size: 13px;
+}
+
+/* 自定义态工具条在窄屏里的一句说明：位置只读、卡片按顺序排列 */
+.project-overview-page .ov-hint {
+  align-self: center;
+  color: var(--text-4);
+  font-size: 12px;
+}
+
+.project-overview-page .ov-card-tools .btn-icon .ic {
+  width: 12px;
+  height: 12px;
+}
+
+/* ---- 缩放手柄（自定义态、标准画布）：右边缘 / 下边缘 / 右下角，触屏上不参与页面滚动 ---- */
+.project-overview-page .ov-resize {
+  position: absolute;
+  z-index: 2;
+  touch-action: none;
+}
+
+.project-overview-page .ov-resize--e {
+  top: 14px;
+  right: 0;
+  bottom: 14px;
+  width: 8px;
+  cursor: ew-resize;
+}
+
+.project-overview-page .ov-resize--s {
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 8px;
+  cursor: ns-resize;
+}
+
+.project-overview-page .ov-resize--se {
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+}
+
+/* 右下角画一个小折角，给人一种「这里能拉大」的暗示（颜色只用语义 token） */
+.project-overview-page .ov-resize--se::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid var(--text-4);
+  border-bottom: 2px solid var(--text-4);
+  border-radius: 1px;
+}
+
+.project-overview-page.is-saving .ov-resize {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* 卡片工具钮与「添加」钮均为全局 .btn，焦点环由 theme.css 统一提供（品牌软环），不再本地覆写 */
+
+/* ---- 卡体：固定画布的剩余部分，放不下的裁掉（清单的条数按尺寸限定在 OverviewPage.cards.tsx，这里只是兜底） ---- */
+.project-overview-page .ov-card-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 10px 14px 14px;
+  overflow: hidden;
+}
+
+/* 插件 iframe：铺满画布的剩余部分（宽高由宿主定，正文自带留白） */
+.project-overview-page .ov-card-body--flush {
+  padding: 0 0 8px;
+}
+
+/* 卡体的直接子元素不收缩：放不下的靠 overflow 裁掉，而不是被压扁（要撑满的那几个各自声明 flex: 1 1 auto） */
+.project-overview-page .ov-card-body > * {
+  flex-shrink: 0;
+}
+
+/* 空态占满画布并居中：.empty 本来就是纵向居中的 flex，去掉它的内边距、让它撑满卡体剩余的高度 */
+.project-overview-page .ov-card-body > .empty {
+  flex: 1 1 auto;
+  padding: 0;
+}
+
+.project-overview-page .ov-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.project-overview-page .ov-sk {
+  display: block;
+  height: 12px;
+  margin: 0;
+}
+
+.project-overview-page .ov-sk--short {
+  width: 55%;
+}
+
+.project-overview-page .ov-callout {
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
+
+.project-overview-page .ov-callout-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.project-overview-page .ov-muted {
+  color: var(--text-4);
+  font-size: 14px;
+}
+
+/* ---- 版本卡：大数 + 分段条 + 图例 + 当前版本 ---- */
+.project-overview-page .ov-big {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.project-overview-page .ov-big-value {
+  color: var(--text-1);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.project-overview-page .ov-bar {
+  display: flex;
+  flex: 1 1 auto;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface-soft);
+}
+
+.project-overview-page .ov-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--c, var(--accent));
+}
+
+/* 贴在画布底部的一行（版本卡的「当前版本」、仓库卡的「最近同步」）：上面的内容在顶上、它在底上，一行高的卡里上下有着落 */
+.project-overview-page .ov-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-soft);
+}
+
+.project-overview-page .ov-current {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.project-overview-page .ov-current-name {
+  min-width: 0;
+  color: var(--text-1);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- 仓库卡：三个数字一行 + 清单 ---- */
+.project-overview-page .ov-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+}
+
+.project-overview-page .ov-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.project-overview-page .ov-stat-value {
+  color: var(--text-1);
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.project-overview-page .ov-stat-label {
+  color: var(--text-4);
+  font-size: 13px;
+}
+
+.project-overview-page .ov-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.project-overview-page .ov-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.project-overview-page .ov-list-name {
+  color: var(--text-1);
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.project-overview-page .ov-list-sub {
+  color: var(--text-4);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- 自定义态工具条：「添加卡片」的浮层（外观照顶栏下拉 app.css 的 .project-dropdown，那套只作用于顶栏） ---- */
+.project-overview-page .ov-add {
+  position: relative;
+}
+
+.project-overview-page .ov-add-caret {
+  margin-left: 4px;
+  transition: transform 0.15s ease;
+}
+
+.project-overview-page .ov-add .btn[aria-expanded='true'] .ov-add-caret {
+  transform: rotate(180deg);
+}
+
+.project-overview-page .ov-add-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  translate: calc(-50% + var(--popover-shift-x, 0px)) 0;
+  z-index: 80;
+  width: max(100%, 240px);
+  max-width: min(360px, calc(100vw - 32px));
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  animation: pop-in 0.14s ease;
+}
+
+.project-overview-page .ov-add-list {
+  display: grid;
+  gap: 2px;
+}
+
+.project-overview-page .ov-add-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 4px 0 8px;
+  border-radius: var(--radius-xs);
+  transition: background-color 0.15s ease;
+}
+
+.project-overview-page .ov-add-row:hover {
+  background: var(--surface-hover);
+}
+
+.project-overview-page .ov-add-row-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.project-overview-page .ov-add-row .btn {
+  color: var(--text-2);
+}
+
+/* 「添加」钮走全局 .btn 焦点环，不再本地覆写 */
+
+.project-overview-page .ov-add-empty {
+  padding: 8px;
+  color: var(--text-4);
+  font-size: 14px;
+}
+
+/* ---- 图表卡：卡片正文铺满格子；缩放时 G2 自己按容器重排 ---- */
+.ov-chart-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ov-chart-body {
+  display: grid;
+}
+
+/* 数字指标卡（stat）：大数字在卡内水平垂直居中；字号沿用 .ov-stat-value（20px），样式预览里略小。 */
+.ov-chart-stat {
+  align-items: center;
+  display: flex;
+  height: 100%;
+  justify-content: center;
+}
+
+.ov-chart-stat--compact .ov-stat-value {
+  font-size: 16px;
+}
+
+.ov-chart-size {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.ov-chart-size > :first-child {
+  width: 100%;
+  height: 100%;
+}
+
+.ov-chart-resize {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 16px;
+  height: 16px;
+  border-right: 2px solid var(--border-strong);
+  border-bottom: 2px solid var(--border-strong);
+  border-bottom-right-radius: 4px;
+  background:
+    linear-gradient(135deg, transparent 0 55%, var(--accent) 55% 65%, transparent 65%) center / 8px 8px no-repeat;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+/* 添加图表组件弹框是 AppDialog 的 portal，不挂在页面根类下：预览与配置两栏并排，lg 的 760px 放不下，
+   覆盖到 1080px（antd 把 width 写成内联样式要带 !important；排除最大化，免得「全屏」被钉回固定宽）。 */
+.ov-chart-dialog.app-dialog.modal--lg:not(.is-maximized) {
+  width: min(1080px, calc(100vw - 32px)) !important;
+}
+
+.ov-chart-dialog .modal-body {
+  min-height: 0;
+}
+
+/* 左：实时预览舞台；右：配置栏（独立滚动，预览始终可见） */
+.ov-chart-studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  height: min(60vh, 560px);
+  min-height: 380px;
+}
+
+/* 最大化时撑满弹窗（顶栏 48 + 正文上下留白 30 + 页脚 57 之外都归预览与配置） */
+.ov-chart-dialog.is-maximized .ov-chart-studio {
+  height: calc(100dvh - 150px);
+  min-height: 0;
+}
+
+.ov-chart-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  padding-right: 20px;
+}
+
+.ov-chart-stage-head {
+  display: flex;
+  align-items: center;
+  min-height: 20px;
+}
+
+.ov-chart-section-title {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: var(--lh-sm);
+}
+
+/* 预览卡：按概览里真实图表卡的样子画（标题 + 图表正文），所见即所得 */
+.ov-chart-preview-card {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.ov-chart-preview-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-width: 0;
+  /* 预览卡是栅格卡的 1:1 画布：标题左上角对齐（外层居中容器的 text-align 不继承进来） */
+  padding: 11px 12px 0 14px;
+  text-align: left;
+}
+
+/* 与自定义态真实卡片头完全一致（OverviewPage.cards.tsx）：拖拽手柄 + 标题 + 隐藏 / 删除占位图标 */
+.ov-chart-preview-card-head--customizing {
+  gap: 6px;
+  padding: 8px 8px 0 6px;
+}
+
+.ov-chart-preview-handle,
+.ov-chart-preview-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  color: var(--text-4);
+  pointer-events: none;
+}
+
+.ov-chart-preview-handle .ic {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.4;
+}
+
+.ov-chart-preview-tools {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  flex: 0 0 auto;
+}
+
+.ov-chart-preview-tool .ic {
+  width: 14px;
+  height: 14px;
+}
+
+.ov-chart-preview-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: var(--lh-md);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-chart-preview-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 10px 14px 14px;
+  overflow: hidden;
+}
+
+.ov-chart-preview-center {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 8px;
+  text-align: center;
+}
+
+/* 复刻预览铺在底座虚线格子上（与自定义态画布同一口径）：零内边距让世界坐标与视口重合，
+   内部缩放舞台层统一承载格子线、现有卡占位框与新卡（保证留白、零裁切、零像素错位）。 */
+.ov-chart-preview-center--canvas {
+  position: relative;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background: var(--bg-app);
+}
+
+.ov-chart-canvas-stage {
+  position: relative;
+}
+
+.ov-chart-canvas-card {
+  position: absolute;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.ov-chart-canvas-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ov-chart-preview-center--canvas .ov-chart-preview-card {
+  position: relative;
+  z-index: 1;
+}
+
+.ov-chart-preview-center .empty-data {
+  width: 100%;
+  height: auto;
+}
+
+.ov-chart-preview-center .empty-data__body {
+  padding: 20px;
+}
+
+.ov-chart-preview-center .callout {
+  width: 100%;
+  max-width: 460px;
+  margin: 0;
+}
+
+.ov-chart-preview-surface {
+  position: relative;
+  display: grid;
+  flex: 1 1 auto;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  background:
+    radial-gradient(circle at 88% -10%, var(--surface-soft-2), transparent 42%),
+    var(--surface-soft);
+}
+
+.ov-chart-preview-surface > .ov-chart-size {
+  padding: 8px;
+}
+
+.ov-chart-loading {
+  display: grid;
+  gap: 10px;
+  width: min(320px, 82%);
+}
+
+.ov-chart-loading--rail {
+  width: 100%;
+}
+
+.ov-chart-loading-line {
+  display: block;
+  height: 12px;
+  border-radius: var(--radius-xs);
+}
+
+.ov-chart-loading-line--title {
+  width: 44%;
+  height: 18px;
+}
+
+.ov-chart-loading-line--label {
+  width: 30%;
+  height: 10px;
+}
+
+.ov-chart-loading-line--short {
+  width: 64%;
+}
+
+/* 右：配置栏（数据来源 → 指标清单 → 图表类型 → 样式） */
+.ov-chart-config {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 4px 0 20px;
+  border-left: 1px solid var(--border-soft);
+  scrollbar-gutter: stable;
+}
+
+.ov-chart-dialog .ov-chart-config-form .ant-form-item {
+  margin-bottom: 12px;
+}
+
+.ov-chart-dialog .ov-chart-config-form .ant-form-item-label {
+  padding-bottom: 4px;
+}
+
+.ov-chart-dialog .ov-chart-config-form .ant-form-item-label > label {
+  height: auto;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: var(--lh-sm);
+}
+
+.ov-chart-dialog .ov-chart-config-form .ov-chart-section > .ant-form-item:last-child {
+  margin-bottom: 0;
+}
+
+.ov-chart-section {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.ov-chart-section:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.ov-chart-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 20px;
+}
+
+/* 指标清单：复选框行（一次只勾一个指标用于当前图表），右侧标数据格式 */
+.ov-chart-metric-list {
+  display: grid;
+  gap: 2px;
+  max-height: 188px;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  scrollbar-gutter: stable;
+}
+
+.ov-chart-dialog .ov-chart-metric-row.ant-checkbox-wrapper {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 34px;
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  transition: background-color 0.14s ease;
+}
+
+.ov-chart-dialog .ov-chart-metric-row.ant-checkbox-wrapper:hover {
+  background: var(--surface-soft);
+}
+
+.ov-chart-dialog .ov-chart-metric-row.ant-checkbox-wrapper.is-selected,
+.ov-chart-dialog .ov-chart-metric-row.ant-checkbox-wrapper.is-selected:hover {
+  background: var(--accent-soft);
+}
+
+.ov-chart-metric-row .ant-checkbox-label {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ov-chart-metric-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-chart-metric-row.is-selected .ov-chart-metric-name {
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+.ov-chart-dialog .ov-chart-format.ant-tag {
+  flex: 0 0 auto;
+  height: 20px;
+  padding: 0 6px;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+}
+
+.ov-chart-color-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+}
+
+.ov-chart-size-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ov-chart-size-grid .ant-input-number {
+  width: 100%;
+}
+
+.ov-chart-slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.ov-chart-slider-value {
+  min-width: 42px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.ov-chart-checks {
+  display: grid;
+  gap: 10px;
+}
+
+.ov-chart-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: var(--fs-md);
+}
+
+/* 弹框是 portal，页面根类下的 callout / 统计数字样式覆盖不到这里，补同一套外观 */
+.ov-chart-dialog .ov-callout {
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
+
+.ov-chart-dialog .ov-callout-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ov-chart-dialog .ov-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+/* 数字指标字号与栅格卡一致（20px / 13px）：预览卡就是真实卡片的 1:1 画布，不再单独放大。 */
+.ov-chart-dialog .ov-stat-value {
+  color: var(--text-1);
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-chart-dialog .ov-stat-label {
+  color: var(--text-4);
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .ov-chart-studio {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    height: auto;
+    min-height: 0;
+  }
+
+  .ov-chart-stage {
+    min-height: 300px;
+    padding-right: 0;
+  }
+
+  .ov-chart-preview-card {
+    min-height: 280px;
+  }
+
+  .ov-chart-config {
+    overflow: visible;
+    padding: 16px 0 0;
+    border-top: 1px solid var(--border-soft);
+    border-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ov-chart-dialog .ov-chart-metric-row.ant-checkbox-wrapper {
+    transition: none;
+  }
+}
+
+/* ---- 响应式：列数由页面内联（columnsFor：≤1180 = 2 列、≤860 = 1 列，窄屏卡片按顺序重新打包） ---- */

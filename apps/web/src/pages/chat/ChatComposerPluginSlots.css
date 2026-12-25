@@ -1,0 +1,211 @@
+/* 预留给插件扩展的输入区上下卡槽样式（完整对话页 + 快捷对话抽屉共用），全量复用 theme.css token。 */
+
+.chat-composer-status-tray {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.chat-composer-status-tray:has(
+    .chat-voice-notice,
+    .chat-composer-status-bar,
+    .chat-composer-status-frame
+  ) {
+  margin-bottom: 8px;
+}
+
+.page-chat .composer > .chat-composer-status-tray {
+  width: min(780px, 100%);
+  margin-inline: auto;
+}
+
+.chat-composer-status-tray .chat-voice-notice {
+  margin: 0;
+  width: 100%;
+}
+
+/* 保持 <Slot> 外层包装对流式/栅格排版的透明性，不改动 SlotRenderer.tsx。 */
+.chat-composer-status-tray > .wh-slot,
+.chat-composer-status-tray > .wh-slot > [data-slot-item] {
+  display: contents;
+}
+
+.chat-composer-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border-soft);
+  background: var(--surface-soft);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
+.chat-composer-status-bar--active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-1);
+}
+
+.chat-composer-status-bar--warning {
+  border-color: var(--warning);
+  background: var(--warning-soft);
+  color: var(--text-1);
+}
+
+.chat-composer-status-bar--error {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.chat-composer-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--text-2);
+  flex: 0 0 auto;
+}
+
+.chat-composer-status-bar--active .chat-composer-status-dot {
+  background: var(--accent);
+}
+
+.chat-composer-status-bar--warning .chat-composer-status-dot {
+  background: var(--warning);
+}
+
+.chat-composer-status-bar--error .chat-composer-status-dot {
+  background: var(--danger);
+}
+
+.chat-composer-status-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-composer-status-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.chat-composer-status-btn {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 24px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-1);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.chat-composer-status-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.chat-composer-status-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.chat-composer-status-frame {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--border-soft);
+  background: var(--surface-soft);
+  overflow: hidden;
+}
+
+.chat-composer-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-inline-size: 28px;
+  min-block-size: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.chat-composer-action-btn--icon {
+  width: 28px;
+  padding: 0;
+}
+
+.chat-composer-action-btn .ic {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+.chat-composer-action-label {
+  white-space: nowrap;
+  max-width: 112px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-composer-action-btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.chat-composer-action-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.chat-composer-action-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.chat-composer-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .chat-composer-status-btn:hover:not(:disabled) {
+    background: var(--surface-hover);
+  }
+
+  /* 按压选中（aria-pressed）的按钮不被 hover 洗回中性灰：选中项 hover 走品牌浅底加深 */
+  .chat-composer-action-btn:hover:not(:disabled):not([aria-pressed='true']) {
+    border-color: var(--border);
+    background: var(--surface-soft);
+    color: var(--text-1);
+  }
+
+  .chat-composer-action-btn[aria-pressed='true']:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(var(--accent-rgb), 0.16);
+    color: var(--accent);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat-composer-action-btn {
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, transform 0.1s ease;
+  }
+}

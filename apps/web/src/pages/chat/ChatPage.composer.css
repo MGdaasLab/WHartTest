@@ -1,0 +1,151 @@
+/* LLM 对话页：输入区与底部单行操作区（左工具 / 右配置与发送）。 */
+
+/* ---------------- 输入区 ---------------- */
+.page-chat .composer {
+  flex: 0 0 auto;
+  padding: 8px 24px 18px;
+  background: transparent;
+}
+
+.page-chat .composer-box {
+  width: min(780px, 100%);
+  margin: 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.page-chat .composer-box .ant-input:focus {
+  box-shadow: none;
+}
+
+.page-chat .composer-box:focus-within {
+  border-color: rgba(var(--accent-rgb), 0.55);
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.page-chat .composer-box--builder {
+  border-color: rgba(var(--accent-rgb), 0.52);
+  box-shadow: 0 2px 12px rgba(var(--accent-rgb), 0.08);
+}
+
+/* 提示词触发胶囊行：空会话态在对话盒子（带边框输入容器）外上方一行——盒子边框之外、
+   与盒子同宽（780px 列）左对齐悬浮、与盒子间距 8px；对话态移到头部标题旁 */
+.page-chat .composer-top {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  width: min(780px, 100%);
+  margin: 0 auto 8px;
+  min-width: 0;
+}
+
+/* 胶囊脱离 toolbar-flow 后保持既有 20px 图标与不收缩行为 */
+.page-chat .composer-top .chat-prompt-trigger svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* 项目显示胶囊与提示词胶囊同款：盒子上方行内图标同为 20px */
+.page-chat .composer-top .chat-project-pill svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* 对话态：胶囊移到头部标题行标题右侧；取消省略容器的裁剪以完整显示胶囊聚焦环
+   （标题省略仍在 chat-head-title-text 上，不受影响） */
+.page-chat .chat-head .ellipsis-title {
+  overflow: visible;
+}
+
+.page-chat .chat-head .ellipsis-title .chat-prompt-trigger {
+  flex: 0 0 auto;
+  /* 对话态：会话标题与胶囊保持 12px 一档间距（标题行容器 6px gap + 胶囊起始外距 6px）；仅头部标题行，输入框上方形态不共享该外距 */
+  margin-inline-start: 6px;
+  /* 对话态文字与该行会话标题（.ellipsis-title--sm）同款字号 Token */
+  font-size: var(--fs-sm);
+}
+
+/* 图标（spark / caret）随标题字号联动：直接复用标题的 --fs-sm Token，视觉与标题文字同高 */
+.page-chat .chat-head .ellipsis-title .chat-prompt-trigger svg {
+  width: var(--fs-sm);
+  height: var(--fs-sm);
+}
+
+.page-chat .composer-input {
+  display: block;
+  width: 100%;
+  min-height: 72px;
+  max-height: 150px;
+  padding: 10px 12px 4px;
+  border: 0;
+  border-radius: 14px 14px 0 0;
+  background: transparent;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  resize: none;
+  outline: none;
+  overflow-y: auto;
+}
+
+/* 底部单行：工具组（+ 添加菜单［图片 / 插件开发模式］ → 节点）；右侧模型胶囊 → 语音 → 发送成组（提示词胶囊在输入框上方 / 头部标题旁） */
+.page-chat .composer-bar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+  min-width: 0;
+  width: 100%;
+  padding: 4px 10px;
+}
+
+.page-chat .composer-bar > .toolbar-flow {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* 模型配置 + 语音 + 发送成组靠右（胶囊 → 话筒 → 发送键，同 8px 间距） */
+.page-chat .composer-actions {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 auto;
+  gap: 8px;
+  margin-left: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* 禁用原因：占单行中段剩余空间、省略号收缩；挤占时工具与右侧成组优先保位 */
+.page-chat .composer-disabled-reason {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 46%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  text-align: right;
+}
+
+.toolbar-flow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 窄屏：输入区留白收紧 */
+@media (max-width: 1024px) {
+  .page-chat .composer {
+    padding: 6px 12px 12px;
+  }
+
+  .page-chat .composer-disabled-reason {
+    max-width: 38%;
+  }
+}

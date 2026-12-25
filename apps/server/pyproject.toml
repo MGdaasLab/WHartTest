@@ -1,0 +1,56 @@
+[project]
+name = "wharttest-server"
+version = "1.0.0"
+description = "WHartTest 3.0 Control Plane Server (FastAPI) & CLI"
+requires-python = ">=3.12"
+license = { text = "WHartTest Open Source License" }
+dependencies = [
+    "wharttest-contracts",
+    "wharttest-kernel",
+    "wharttest-licensing",
+    "wharttest-services",
+    "wharttest-plugins",
+    "wharttest-ai",
+    # T1 插件后端 SDK：随控制面一起安装，插件 worker 从运行环境 site-packages 导入
+    # （不再逐文件拷贝进插件目录）。
+    "wharttest-plugin-sdk",
+    "fastapi>=0.115",
+    "cryptography>=42.0",
+    "python-multipart>=0.0.9",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.9",
+    "pyyaml>=6.0.2",
+    # Regex assertions of the bundled api-testing plugin run under this engine's match
+    # timeout (WHTEST-831/895): a direct declaration keeps it provisioned even if the
+    # transitive tiktoken chain drops it. The plugin's requires.packages mirrors it.
+    "regex>=2024.11.6",
+    # Hook scripts of the bundled api-testing plugin run in a quickjs-ng sandbox with
+    # CPU / memory / stack limits; kept forward-declared like regex so tests provision it
+    # without waiting for the plugin venv. The plugin's requires.packages mirrors it.
+    "quickjs-ng>=0.18",
+    # SQL hooks (前置 / 后置数据库操作) of the bundled api-testing plugin: the prod image
+    # installs only the control-plane packages, and `requires.packages` auto-install is
+    # fail-closed, so without these the deployed environment has no DB driver at all.
+    # Both are wheel-only / pure-Python; the plugin's requires.packages mirrors them.
+    "psycopg[binary]>=3.2",
+    "PyMySQL>=1.1",
+]
+
+[project.scripts]
+wharttest = "wharttest_server.cli:main"
+
+[tool.uv.sources]
+wharttest-contracts = { workspace = true }
+wharttest-kernel = { workspace = true }
+wharttest-licensing = { workspace = true }
+wharttest-services = { workspace = true }
+wharttest-plugins = { workspace = true }
+wharttest-ai = { workspace = true }
+wharttest-plugin-sdk = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/wharttest_server"]

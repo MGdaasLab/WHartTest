@@ -1,0 +1,20 @@
+# 本地依赖、运行时数据与构建机上的前端产物不进镜像。
+# 注意：packs/ docs/ apps/ migrations/ examples/ bundled-plugins/ 是运行必需内容，不要排除。
+/node_modules
+/apps/web/dist
+/bundled-plugins/*/frontend/dist
+/bundled-plugins/*/frontend/node_modules
+/data
+/.venv
+/.git
+/.env
+/.env.*
+**/.env
+**/.env.*
+__pycache__
+*.py[cod]
+.pytest_cache
+.ruff_cache
+.mypy_cache
+*.tsbuildinfo
+*.egg-info

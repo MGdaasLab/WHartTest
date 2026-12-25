@@ -1,0 +1,242 @@
+/* 对话系统提示词抽屉（完整对话页与快捷对话抽屉共用）。 */
+
+/* ---------------- 提示词抽屉 ---------------- */
+.chat-prompt-drawer {
+  --drawer-width: 520px;
+}
+
+.chat-prompt-drawer .chat-drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 18px 10px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.chat-prompt-drawer .chat-drawer-title {
+  color: var(--text-1);
+  font-size: var(--fs-lg);
+  font-weight: 500;
+}
+
+.chat-prompt-drawer .chat-drawer-toolbar {
+  display: flex;
+  gap: 6px;
+  padding: 10px 18px;
+}
+
+.chat-prompt-drawer .chat-drawer-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 18px 18px;
+  overflow: auto;
+}
+
+.chat-prompt-drawer .chat-prompt-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border-soft);
+}
+
+.chat-prompt-drawer .chat-prompt-row.is-active {
+  margin: 0 -8px;
+  padding: 10px 8px;
+  border-top-color: transparent;
+  border-radius: 8px;
+  background: var(--accent-soft-2);
+}
+
+.chat-prompt-drawer .chat-prompt-main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.chat-prompt-drawer .chat-prompt-main:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+.chat-prompt-drawer .chat-prompt-main:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.chat-prompt-drawer .chat-prompt-main:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.chat-prompt-drawer .chat-prompt-main:disabled {
+  cursor: default;
+}
+
+.chat-prompt-drawer .chat-prompt-main:disabled .chat-prompt-row-head strong {
+  color: var(--text-4);
+}
+
+.chat-prompt-drawer .chat-prompt-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.chat-prompt-drawer .chat-prompt-row-head strong {
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+
+.chat-prompt-drawer .chat-prompt-row-head .tag {
+  height: 16px;
+  padding: 0 5px;
+  font-size: var(--fs-sm);
+}
+
+.chat-prompt-drawer .chat-prompt-current {
+  color: var(--accent);
+  font-size: var(--fs-sm);
+}
+
+.chat-prompt-drawer .chat-prompt-row-desc {
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.chat-prompt-drawer .chat-prompt-row-meta {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-prompt-drawer .chat-prompt-row-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+}
+
+.chat-prompt-drawer .chat-prompt-row-actions .btn {
+  height: 22px;
+  padding: 0 6px;
+  font-size: var(--fs-sm);
+}
+
+.chat-prompt-drawer .chat-inline-confirm {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+}
+
+.chat-prompt-drawer .chat-prompt-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 0 16px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.chat-prompt-drawer .chat-prompt-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chat-prompt-drawer .chat-prompt-editor-title {
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.chat-prompt-drawer .chat-prompt-content {
+  min-height: 220px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+  resize: vertical;
+}
+
+.chat-prompt-drawer .chat-prompt-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.chat-prompt-drawer .chat-prompt-section {
+  margin-bottom: 12px;
+}
+
+.chat-prompt-drawer .chat-prompt-section-label {
+  padding: 6px 0 4px;
+  color: var(--text-4);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.chat-prompt-drawer .chat-prompt-row--main {
+  border-top: 1px solid var(--border-soft);
+  padding: 10px 0;
+}
+
+.chat-prompt-drawer .chat-prompt-row--main.is-active {
+  margin: 0 -8px;
+  padding: 10px 8px;
+  border-top-color: transparent;
+}
+
+.chat-prompt-drawer .chat-prompt-main-wrap {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chat-prompt-drawer .chat-prompt-main-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chat-prompt-drawer .chat-prompt-main-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chat-prompt-drawer .chat-prompt-preview {
+  margin: 0;
+  max-height: 180px;
+  padding: 8px 10px;
+  overflow: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+
+  /* 全局字体唯一事实源是 --font-ui（使用规范 §4.1）：这里不再自带中文字体栈。 */
+  font-family: var(--font-ui);
+}

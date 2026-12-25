@@ -1,0 +1,448 @@
+/* =============================================================================
+   插件详情「开放接口」页签 & 跨插件消费方预警样式
+   - 纯复用 theme.css token，零硬编码明暗色值；
+   - 遵循 modern-web-guidance：AntD Collapse 展开动画、窄抽屉参数表横向滚动、
+     copy-button 可访问状态气泡（仅用 opacity 显隐，不移除无障碍树）。
+   ============================================================================= */
+
+.pmk-interop-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.pmk-interop-filters {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pmk-interop-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-block-size: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.pmk-interop-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--text-1);
+}
+
+.pmk-interop-chip.active {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.pmk-interop-chip-count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+}
+
+.pmk-interop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---------- 单个开放接口卡片（AntD Collapse 手风琴） ---------- */
+.pmk-interop-item.ant-collapse {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.pmk-interop-item.ant-collapse > .ant-collapse-item {
+  border-bottom: 0;
+}
+
+.pmk-interop-summary {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  gap: 8px;
+}
+
+.pmk-interop-summary-main {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pmk-interop-summary-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pmk-interop-title {
+  font-size: var(--fs-md);
+  font-weight: 500;
+  color: var(--text-1);
+  line-height: 1.35;
+}
+
+.pmk-interop-contract {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-soft);
+  color: var(--text-2);
+  border: 1px solid var(--border-soft);
+  word-break: break-all;
+}
+
+.pmk-interop-tags {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.pmk-interop-pill.ant-tag {
+  margin-inline-end: 0;
+}
+
+.pmk-interop-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.5;
+  border: 1px solid var(--border-soft);
+  background: var(--surface-soft);
+  color: var(--text-2);
+}
+
+.pmk-interop-pill--data {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent-ink);
+}
+
+.pmk-interop-pill--write {
+  background: var(--warning-soft);
+  border-color: var(--warning);
+  color: var(--warning-ink);
+}
+
+.pmk-interop-pill--perm {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.pmk-interop-pill--deprecated {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.pmk-interop-item .ant-collapse-header {
+  padding: 10px 12px;
+  color: var(--text-1);
+  transition: background-color 0.15s ease;
+}
+
+.pmk-interop-item .ant-collapse-header:hover {
+  background: var(--surface-hover);
+}
+
+.pmk-interop-item .ant-collapse-content {
+  background: transparent;
+  border-top: 0;
+}
+
+.pmk-interop-item .ant-collapse-content-box {
+  padding: 0;
+}
+
+.pmk-interop-body {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--surface-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pmk-interop-desc {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+/* ---------- 结构化参数表（窄抽屉横向滚动） ---------- */
+.pmk-interop-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-2);
+  margin-bottom: 4px;
+}
+
+.pmk-interop-table-wrap {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+}
+
+/* 参数表横向滚动条跟随全局滚动条样式（实际滚动容器可能落在 AntD 内层）。 */
+.pmk-interop-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--fs-sm);
+  text-align: left;
+}
+
+.pmk-interop-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+
+.pmk-interop-table thead th {
+  background: var(--table-head);
+  color: var(--text-4);
+  font-weight: 500;
+  font-size: var(--fs-sm);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border-soft);
+  white-space: nowrap;
+}
+
+.pmk-interop-table tbody th,
+.pmk-interop-table tbody td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: top;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+
+.pmk-interop-table tbody tr:last-child th,
+.pmk-interop-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.pmk-interop-table tbody th {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--text-1);
+  white-space: nowrap;
+}
+
+.pmk-interop-req {
+  color: var(--danger);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.pmk-interop-opt {
+  color: var(--text-4);
+  white-space: nowrap;
+}
+
+.pmk-interop-type {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+
+/* ---------- 集成代码片段与无障碍复制按钮 ---------- */
+.pmk-interop-snippet-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pmk-interop-copy-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pmk-interop-copy-btn {
+  min-inline-size: 28px;
+  min-block-size: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.pmk-interop-copy-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text-1);
+}
+
+.pmk-interop-copy-btn[data-copied] {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success-ink);
+}
+
+.pmk-interop-copy-btn[data-failed] {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* 提示气泡本身即 live region：用 opacity 控制显隐，不脱离无障碍树 */
+.pmk-interop-copy-status {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--success-ink);
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity 0.15s ease;
+}
+
+.pmk-interop-copy-status[data-visible="true"] {
+  opacity: 1;
+}
+
+.pmk-interop-copy-status[data-state="failed"] {
+  color: var(--danger);
+}
+
+.pmk-interop-code {
+  margin: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  color: var(--text-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+/* ---------- 消费方 / 反向依赖行 ---------- */
+.pmk-interop-rel-card.ant-card > .ant-card-body {
+  display: contents;
+}
+
+.pmk-interop-rel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.pmk-interop-rel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pmk-interop-rel-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+}
+
+.pmk-interop-rel-name {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-1);
+}
+
+.pmk-interop-rel-reason {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  line-height: 1.45;
+}
+
+/* ---------- 停用 / 卸载弹窗中的消费方预警列表 ---------- */
+.pmk-interop-warn-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--warning);
+  background: var(--warning-soft);
+  margin-block: 8px;
+}
+
+.pmk-interop-warn-title {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--warning-ink);
+}
+
+.pmk-interop-warn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pmk-interop-warn-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: var(--fs-sm);
+  color: var(--text-1);
+}
+
+.pmk-interop-warn-exports {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}

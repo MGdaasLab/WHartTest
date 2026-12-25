@@ -1,0 +1,609 @@
+/* 助手消息统一执行过程（dsh 流式 UI 口径：行首图标盒 / 扫光 / 33px 回合头 / 限高滚动体）：
+   完整对话页与快捷对话抽屉共用，只复用主题 Token。 */
+
+.chat-activity {
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 10px;
+}
+
+.chat-activity--quick {
+  width: 96%;
+  max-width: 96%;
+  align-self: flex-start;
+  margin-bottom: 8px;
+}
+
+/* 这些行是铺满整行的文本型按钮，antd v6 点击时的 wave 扩散圈在整行上呈现为「框框闪一下」，
+   dsh 也没有点击涟漪——wave 挂在按钮内部（ant-wave 前缀类），本区块内一律禁用。 */
+.chat-activity .ant-btn .ant-wave {
+  display: none;
+}
+
+/* ---------------- 收起态摘要（dsh 回合折叠头：33px 行 + 0.5px 下缘线） ---------------- */
+.chat-activity-process {
+  min-width: 0;
+}
+
+.chat-activity .chat-activity-head.ant-btn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  height: 33px;
+  padding: 0 0 8px;
+  border: 0;
+  border-bottom: 0.5px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-4);
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  font-weight: 400;
+  line-height: 24px;
+  text-align: left;
+  box-shadow: none;
+}
+
+.chat-activity .chat-activity-head.ant-btn:hover:not(:disabled):not(.ant-btn-disabled),
+.chat-activity .chat-activity-head.ant-btn:focus:not(:disabled):not(.ant-btn-disabled),
+.chat-activity .chat-activity-head.ant-btn:active:not(:disabled):not(.ant-btn-disabled) {
+  /* antd v6 的 hover/active 规则会整段重置 border（把 0.5px 下缘线打掉），这里显式钉回。 */
+  border: 0;
+  border-bottom: 0.5px solid var(--border);
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-2);
+}
+
+.chat-activity .chat-activity-head.ant-btn:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.chat-activity-head-shimmer {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.chat-activity-duration {
+  flex: 0 0 auto;
+  color: inherit;
+  /* 与「已完成」同字体同字号（用户裁决：整行字体统一），仅用等宽数字防止计时跳动。 */
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-activity-head-dot {
+  flex: 0 0 auto;
+  width: 2px;
+  height: 2px;
+  margin: 0 8px;
+  border-radius: 1px;
+  background: var(--text-ph);
+}
+
+/* 回合刚开始 / 尚无任何输出：仅「耗时 Ns」计时行（暂无可展开步骤）。 */
+.chat-activity-live-head {
+  display: flex;
+  align-items: center;
+  min-height: 20px;
+  color: var(--text-4);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+
+.chat-activity-live-head + .chat-activity-generating {
+  margin-top: 6px;
+}
+
+.chat-activity-summary-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------------- dsh 行首图标盒：业务图标悬停淡出、换上箭头；展开为向上箭头 ---------------- */
+.chat-activity-leading {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  color: inherit;
+}
+
+.chat-activity-leading .ic {
+  width: 14px;
+  height: 14px;
+}
+
+.chat-activity-leading-idle {
+  display: inline-flex;
+  opacity: 1;
+  transition: opacity 100ms ease;
+}
+
+.chat-activity-leading-chevron {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  opacity: 0;
+  transition: opacity 100ms ease;
+}
+
+.chat-activity-head:hover .chat-activity-leading-idle,
+.chat-activity-row-head:hover .chat-activity-leading-idle,
+.chat-activity-head[aria-expanded="true"] .chat-activity-leading-idle,
+.chat-activity-thought.is-open .chat-activity-leading-idle {
+  opacity: 0;
+}
+
+.chat-activity-head:hover .chat-activity-leading-chevron,
+.chat-activity-row-head:hover .chat-activity-leading-chevron,
+.chat-activity-head[aria-expanded="true"] .chat-activity-leading-chevron,
+.chat-activity-thought.is-open .chat-activity-leading-chevron {
+  opacity: 1;
+}
+
+/* ---------------- 展开态过程稿（dsh 流式行距 4px；收起后再展开限高竖向滚动 + 上下渐隐） ---------------- */
+.chat-activity-body {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+  padding-top: 8px;
+}
+
+.chat-activity-body.is-capped {
+  max-height: min(400px, 50vh);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: auto;
+  scrollbar-gutter: stable;
+}
+
+/* 渐隐只在还能往该方向滚动时出现（边界由组件按滚动位置切换）。 */
+.chat-activity-body.fade-top {
+  mask-image: linear-gradient(to bottom, transparent 0, black 24px, black 100%);
+}
+
+.chat-activity-body.fade-bottom {
+  mask-image: linear-gradient(to bottom, black 0, black calc(100% - 24px), transparent 100%);
+}
+
+.chat-activity-body.fade-top.fade-bottom {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    black 24px,
+    black calc(100% - 24px),
+    transparent 100%
+  );
+}
+
+.chat-activity-output {
+  min-width: 0;
+  margin: 6px 0 8px;
+  color: var(--text-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.chat-activity-output:first-child {
+  margin-top: 0;
+}
+
+.chat-activity-output .chat-md > :first-child {
+  margin-top: 0;
+}
+
+.chat-activity-output .chat-md > :last-child {
+  margin-bottom: 0;
+}
+
+/* ---------------- 思考行（dsh ReasoningRow 口径：24px 单行 ↔ 缩进全文） ---------------- */
+.chat-activity-thought {
+  min-width: 0;
+}
+
+/* 收起态行高锁死 24px，展开后由内容撑开（dsh contain: size 的等价做法，不用 contain 以免裁掉焦点样式）。
+   overflow hidden 与 dsh .row 同口径：任何子块的 max-content 都不得撑宽行、把横向溢出漏给外层。 */
+.chat-activity .chat-activity-row-head.ant-btn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  /* antd v6 按钮默认带 icon gap，会把行首图标盒与内容推开、和摘要头行错位，这里显式归零。 */
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-4);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  line-height: var(--lh-sm);
+  text-align: left;
+  box-shadow: none;
+  overflow: hidden;
+  transition: color 100ms ease;
+}
+
+.chat-activity .chat-activity-row-head.ant-btn:hover:not(:disabled):not(.ant-btn-disabled),
+.chat-activity .chat-activity-row-head.ant-btn:focus:not(:disabled):not(.ant-btn-disabled),
+.chat-activity .chat-activity-row-head.ant-btn:active:not(:disabled):not(.ant-btn-disabled) {
+  outline: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-2);
+}
+
+.chat-activity .chat-activity-row-head.ant-btn:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* 标题盒随行伸缩：内层摘要的 max-content 不得把行撑破（收缩 + 行内裁剪，右缘渐隐照常生效）。 */
+.chat-activity-title-box {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.chat-activity-row-title {
+  flex: 0 0 auto;
+  color: inherit;
+}
+
+/* 2×2 分隔点（dsh separator）：摘要为空时思考行只剩标题，不渲染点。 */
+.chat-activity-kind-dot {
+  flex: 0 0 auto;
+  width: 2px;
+  height: 2px;
+  margin: 0 8px;
+  border-radius: 1px;
+  background: var(--text-ph);
+}
+
+/* 思考收起摘要（dsh summary 原生口径）：settled 取全文首行、省略号截断；
+   流式右缘 48px 渐隐 + 硬裁（不出省略号），摘要随段落推进切换首行。 */
+.chat-activity-thought-preview {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 20px;
+}
+
+.chat-activity-thought-preview[data-streaming] {
+  text-overflow: clip;
+  mask-image: linear-gradient(to right, black calc(100% - 48px), transparent);
+}
+
+/* 展开后的思考全文：缩进到标题文字下（16px 盒 + 6px 间距 = 22px），compact 排版、无底色；
+   竖向滚动由外层过程体承载（流式中不限高、收起后再展开限高）。 */
+.chat-activity-thought-body {
+  min-width: 0;
+  padding: 4px 0 4px 22px;
+  color: var(--text-4);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+  overflow-wrap: anywhere;
+}
+
+.chat-activity-thought-body .chat-md > :first-child {
+  margin-top: 0;
+}
+
+.chat-activity-thought-body .chat-md > :last-child {
+  margin-bottom: 0;
+}
+
+/* ---------------- 工具步骤行（dsh ToolRow 口径：图标 / 名称 / 入参摘要在同一行） ---------------- */
+.chat-activity-step {
+  position: relative;
+  min-width: 0;
+}
+
+.chat-activity-step-body {
+  min-width: 0;
+}
+
+/* ---------------- 步骤卡（ChatToolCallCard 的 step 布局）：过程线里的一行 ---------------- */
+.chat-activity .chat-activity-step .chat-step {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+
+.chat-activity .chat-activity-step .chat-step > summary {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+  height: 24px;
+  padding: 0;
+  color: var(--text-4);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  line-height: var(--lh-sm);
+  list-style: none;
+  cursor: pointer;
+  overflow: hidden;
+  transition: color 100ms ease;
+}
+
+.chat-activity .chat-activity-step .chat-step > summary::-webkit-details-marker {
+  display: none;
+}
+
+.chat-activity .chat-activity-step .chat-step > summary:hover,
+.chat-activity .chat-activity-step .chat-step[open] > summary {
+  color: var(--text-2);
+}
+
+.chat-activity .chat-activity-step .chat-step > summary:focus-visible {
+  outline: none;
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+/* details 步骤行的行首箭头（dsh DisclosureRow 口径）：收起态悬停时图标淡出、只换上向下箭头；
+   展开态固定为向上箭头、不再随悬停切换——悬停规则用 :not([open]) / :not(--open) 收窄，
+   避免两个箭头同时点亮叠影。 */
+.chat-activity .chat-activity-step .chat-step > summary:hover .chat-activity-leading-idle,
+.chat-activity .chat-activity-step .chat-step[open] > summary .chat-activity-leading-idle {
+  opacity: 0;
+}
+
+.chat-activity .chat-activity-step .chat-step:not([open]) > summary:hover .chat-activity-leading-chevron:not(.chat-activity-leading-chevron--open) {
+  opacity: 1;
+}
+
+.chat-activity .chat-activity-step .chat-step[open] > summary .chat-activity-leading-chevron {
+  opacity: 0;
+}
+
+.chat-activity .chat-activity-step .chat-step[open] > summary .chat-activity-leading-chevron--open {
+  opacity: 1;
+}
+
+.chat-activity-step .chat-step-summary-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-step-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-step-sep {
+  flex: 0 0 auto;
+  width: 2px;
+  height: 2px;
+  margin: 0 8px;
+  border-radius: 1px;
+  background: var(--text-ph);
+}
+
+.chat-step-summary-box {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.chat-step-status {
+  flex: 0 0 auto;
+  margin-left: 4px;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.chat-step-status.is-error {
+  color: var(--danger);
+}
+
+.chat-step-status.is-warn {
+  color: var(--warning);
+}
+
+.chat-activity .chat-activity-step .chat-step .chat-apr-ai-tag {
+  flex: 0 0 auto;
+  margin-left: 8px;
+}
+
+/* ---------------- 工具 IN/OUT 卡（dsh ioCard 口径：IN/OUT 侧栏标签 + 各自限高滚动） ---------------- */
+.chat-tool-io {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 14px;
+  margin: 4px 0 4px 4px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+}
+
+.chat-tool-io-section {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding: 10px 12px;
+  max-height: 150px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* 侧栏标签随所在 section 自身滚动吸顶，长输出滚动时标签始终可读。 */
+.chat-tool-io-label {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  color: var(--text-ph);
+  font-family: var(--font-ui);
+  font-weight: 500;
+}
+
+.chat-tool-io-divider {
+  grid-column: 1 / -1;
+  height: 1px;
+  background: var(--border-soft);
+}
+
+.chat-tool-io-text {
+  min-width: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text-2);
+}
+
+.chat-tool-io-text[data-error] {
+  color: var(--danger);
+}
+
+.chat-activity .chat-activity-step .chat-step .chat-tool-progress {
+  margin: 4px 0 0;
+}
+
+.chat-activity .chat-activity-step .chat-step .msg-tool-images,
+.chat-activity .chat-activity-step .chat-step .qc-tool-images {
+  padding: 6px 0 0;
+  border-top: 0;
+}
+
+/* ---------------- 生成状态 ---------------- */
+.chat-activity-generating {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  color: var(--text-4);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+
+.chat-activity-generating-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 20px;
+  color: var(--accent);
+}
+
+.chat-activity-generating-icon .ic {
+  width: 14px;
+  height: 14px;
+  transform-origin: center;
+}
+
+/* 星标呼吸微闪：轻量提示仍在生成，不抢正文注意力；减弱动效偏好下保持静止。 */
+@keyframes chat-generating-twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08) rotate(12deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat-activity-generating-icon .ic {
+    animation: chat-generating-twinkle 1.5s ease-in-out infinite;
+  }
+}
+
+/* ---------------- 审批卡始终可见（不随过程收起） ---------------- */
+.chat-activity-approvals {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.chat-activity > .chat-activity-approvals:first-child {
+  margin-top: 0;
+}
+
+.chat-activity-approval {
+  min-width: 0;
+}
+
+.chat-activity-approval > * {
+  width: 100%;
+}
+
+/* ---------------- 工具执行期进度行（tool_progress 心跳）：挂在运行中的步骤卡内 ---------------- */
+.chat-tool-progress {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-xs);
+  color: var(--text-4);
+}
+
+.chat-tool-progress-label {
+  flex: 0 0 auto;
+  font-weight: 500;
+}
+
+.chat-tool-progress-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .chat-activity-leading-idle,
+  .chat-activity-leading-chevron {
+    transition: none;
+  }
+}

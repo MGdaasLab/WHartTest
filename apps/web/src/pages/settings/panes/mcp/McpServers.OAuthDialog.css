@@ -1,0 +1,105 @@
+/* MCP OAuth 授权：对话框（McpServers.OAuthDialog.tsx）与行内授权入口共用。
+   颜色一律走 theme.css token，禁止硬编码明暗专属色值。 */
+
+.mcp-oauth {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mcp-oauth-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mcp-oauth-head .status {
+  flex: 0 0 auto;
+}
+
+.mcp-oauth-meta {
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+}
+
+.mcp-oauth-refresh {
+  margin-left: auto;
+}
+
+.callout.mcp-oauth-callout {
+  display: block;
+  margin: 0;
+  font-size: var(--fs-xs);
+  line-height: 1.65;
+}
+
+.mcp-oauth-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.mcp-oauth-section-title {
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.mcp-oauth-section .input-group .input {
+  min-width: 0;
+}
+
+.mcp-oauth-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mcp-oauth-btns .mcp-oauth-meta {
+  flex: 1 1 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mcp-oauth-footer-spacer {
+  flex: 1 1 auto;
+}
+
+.mcp-oauth-disconnect {
+  color: var(--danger);
+}
+
+.mcp-oauth-disconnect:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* 行内授权入口：未授权强调、已授权收敛为状态色。 */
+.mcp-oauth-btn.is-needed {
+  color: var(--accent);
+}
+
+.mcp-oauth-btn.is-authorized {
+  color: var(--text-2);
+}
+
+.mcp-oauth-btn.is-authorized .ic {
+  color: var(--success);
+}
+
+/* 窄屏只留图标 + title / aria-label，避免挤压操作列。 */
+@media (max-width: 1180px) {
+  .mcp-oauth-btn .mcp-action-label {
+    display: none;
+  }
+
+  .mcp-oauth-btn {
+    padding: 0 6px;
+  }
+}

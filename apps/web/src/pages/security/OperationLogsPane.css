@@ -1,0 +1,182 @@
+/* 操作日志（security-oplogs）页面私有样式：只补布局，不覆盖 theme.css token。 */
+
+.olp {
+  gap: 12px;
+}
+
+.olp .page-head {
+  margin-bottom: 0;
+}
+
+.olp-feedback {
+  display: flex;
+  align-items: center !important;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: var(--fs-sm);
+}
+
+/* 时间范围：antd RangePicker 自带开始 / 结束输入，容器只负责在筛选行内收缩与换行。 */
+.olp-range {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.olp-range .olp-range-picker {
+  max-width: 100%;
+}
+
+@media (max-width: 720px) {
+  .olp-range {
+    flex: 1 1 100%;
+  }
+
+  .olp-range .olp-range-picker {
+    width: 100%;
+  }
+}
+
+/* 分页脚视觉统一走 components/pagination/Pagination.css */
+
+.olp-panel .table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* 滚动容器固定在面板内；antd 分离表头随内容一起吸顶，纵向翻看时不被滚走。 */
+.olp-table .ant-table-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--table-head);
+}
+
+/*
+ * 固定布局 + colgroup：时间 / 操作人 / 模块 / 结果 / IP / 操作 各有确定的像素宽度（内容放得下），
+ * 剩余宽度全部给最关键的「动作」列。表格不窄于 --olp-min-width（由组件按 7 列 / 5 列形态给出），
+ * 所以窄屏不会把每一列都挤成省略号；内容区放不下 7 列时组件会隐藏「模块」「来源 IP」。
+ */
+.olp-table {
+  table-layout: fixed;
+  width: 100%;
+  min-width: var(--olp-min-width, 836px);
+}
+
+/* 本表列多且窄，收紧左右内边距；单元格内容一律裁切，绝不压进相邻列。 */
+.olp-table th,
+.olp-table td {
+  overflow: hidden;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.olp-col-actions {
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 操作列表头与行内按钮均居中（WHTEST-817） */
+th.olp-col-actions {
+  text-align: center;
+}
+
+.olp-actor {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.olp-actor-name {
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.olp-action {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.olp-action-line {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.olp-action-text {
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-family: var(--font-mono, monospace);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 被合并的匿名事件次数（×N），语言无关 */
+.olp-repeat {
+  flex: 0 0 auto;
+  font-size: var(--fs-xs);
+}
+
+/* 骨架屏：沿用 theme.css 的 .skeleton 微光 */
+
+.olp .empty {
+  align-items: center;
+}
+
+/* 详情弹窗：字段网格 + detail JSON */
+
+.olp-detail-field dt {
+  margin-bottom: 2px;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+}
+
+.olp-detail-value {
+  margin: 0;
+  color: var(--text-1);
+  font-size: var(--fs-xs);
+  word-break: break-all;
+}
+
+.olp-detail-payload {
+  margin-top: 14px;
+}
+
+.olp-detail-payload-title {
+  margin-bottom: 6px;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+}
+
+.olp-detail-pre {
+  max-height: 220px;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--surface-soft);
+  color: var(--text-2);
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+@media (max-width: 720px) {
+
+  .olp-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

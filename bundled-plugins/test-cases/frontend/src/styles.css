@@ -1,0 +1,977 @@
+/* Plugin styles consume host-pushed design tokens only; no local theme colors. */
+@import "./_base.scss";
+@import "./_ant.scss";
+@import "./_common.scss";
+
+.tc-app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+  background: var(--bg);
+  font-family: var(--font-ui, -apple-system, "Segoe UI", sans-serif);
+}
+
+/* Header + optional alerts are fixed rows; tc-body owns and fills the remaining height. */
+.tc-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 24px 24px;
+  overflow: hidden;
+}
+
+.tc-page .tc-page {
+  padding: 0;
+}
+
+.tc-header,
+.tc-scope-notice {
+  flex: 0 0 auto;
+}
+
+.tc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.tc-header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  /* 页头标题删除（t-1299）：工具区靠右（同 api-testing at-head-tools 口径）。 */
+  margin-left: auto;
+}
+
+.tc-scope-notice {
+  margin-bottom: 12px;
+}
+
+.tc-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  overflow: hidden;
+}
+
+/* Tree and main content scroll independently within the constrained body. */
+.tc-tree {
+  width: 240px;
+  min-width: 180px;
+  flex-shrink: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  padding: 0;
+}
+
+.tc-tree > [role="navigation"] {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* One row rhythm for both sidebar trees (AntDesign §2.5: 28px row content + the 5px vertical
+ * treenode padding = 38px), so requirement tags and the module actions menu never change row
+ * spacing between the two views. */
+.tc-tree .app-tree .ant-tree-treenode {
+  min-height: 38px;
+}
+
+.tc-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  /* gap: 12px; */
+  overflow: hidden;
+}
+
+/* The table owns scrolling; AppPagination stays pinned to the bottom of tc-main. */
+.tc-table-area {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.tc-table-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* The visible area owns both scroll axes; otherwise antd puts a wide table's
+   horizontal bar below all rows, outside the current viewport. */
+.tc-table-scroll .ant-table-content {
+  overflow: visible !important;
+}
+
+/* Freeze the header inside the same scroll box, so only data rows scroll vertically. */
+.tc-table-scroll .ant-table-wrapper .ant-table-thead > tr > th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--table-head);
+}
+
+/* Keep the collapsed action trigger centered like the host's user table. */
+.tc-row-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.tc-batch-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 12px;
+  background: var(--surface-soft);
+  border-radius: 6px;
+  font-size: var(--fs-sm);
+  flex: 0 0 auto;
+}
+
+/* Stat chips in the toolbar's right slot: quiet pills that light up while their filter is on. */
+.tc-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tc-stats-chip {
+  border-color: var(--border);
+  background: var(--surface);
+  border-radius: 6px !important;
+}
+
+.tc-stats-chip .tc-stats-num {
+  font-weight: 600;
+}
+
+.tc-stats-chip .tc-stats-label {
+  color: var(--text-secondary);
+  margin-inline-start: 5px;
+}
+
+.tc-stats-chip--active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.tc-stats-chip--active .tc-stats-label {
+  color: var(--accent-ink);
+}
+
+.tc-steps-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* 模块 + 优先级一行：模块自适应占宽，优先级定宽，窄屏换行不挤压。 */
+.tc-form-grid {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tc-form-grid-module {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.tc-form-grid-priority {
+  flex: 0 0 120px;
+}
+
+/* 步骤区的添加入口：右下角一个小加号，不再占整行。 */
+.tc-steps-add {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 2px;
+}
+
+/* 模块树选择里选中的行（需求点 / 模块目录）以标签显示在输入框里：长标题只在文字部分截断，
+ * 关闭按钮始终可见；窄窗口下标签换行、不撑宽输入框。 */
+.ant-tag.tc-module-tag {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.tc-module-tag-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tc-step-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.tc-step-handle {
+  flex: 0 0 auto;
+  padding: 0 4px;
+  cursor: grab;
+}
+
+.tc-step-handle:active {
+  cursor: grabbing;
+}
+
+.tc-step-num {
+  width: 28px;
+  text-align: right;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.tc-req-tag {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tc-req-tag--deleted {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+/* Review modal: read-only case detail + review / AI actions in one dialog. */
+.tc-review-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.tc-review-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tc-review-code {
+  font-size: var(--fs-sm);
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+
+.tc-review-head .ant-tag,
+.tc-case-detail .ant-tag {
+  font-size: var(--fs-sm);
+}
+
+.tc-review-title {
+  margin: 0 !important;
+  font-size: 15px !important;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.tc-review-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+/* ── 容器 ─────────────────────────────────────────── */
+.tc-case-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+/* ── 基本信息双列网格（模块 / 优先级、标签 / 备注）── */
+.tc-case-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+
+.tc-case-detail-field {
+  min-width: 0;
+}
+
+/* ── 内容区块（需求 / 前置条件）：浅底色区分内容 ── */
+.tc-case-detail-section {
+  min-width: 0;
+}
+
+.tc-case-detail-section--content {
+  padding: 10px 12px;
+  background: var(--surface-soft);
+  border-radius: 6px;
+}
+
+/* ── 步骤区块：卡片式编号列表 ── */
+.tc-case-detail-section--steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ── 字段标签与值 ── */
+.tc-case-detail-label {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+}
+
+.tc-case-detail-value {
+  margin: 0;
+  font-size: var(--fs-md);
+  line-height: 22px;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ── 步骤列表 ── */
+.tc-case-detail-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tc-case-detail-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+}
+
+.tc-case-detail .tc-step-num {
+  font-size: var(--fs-md);
+  line-height: 22px;
+  color: var(--text-secondary);
+  flex: 0 0 24px;
+  text-align: right;
+}
+
+.tc-case-detail-step-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--fs-md);
+  line-height: 22px;
+}
+
+.tc-case-detail-step-line {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tc-case-detail-step-label {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  font-size: var(--fs-md);
+}
+
+.tc-case-detail-step-value {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Overview card */
+.tc-card {
+  height: 100%;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tc-card-stats {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tc-card-stat {
+  text-align: center;
+}
+
+.tc-card-stat-num {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.tc-card-stat-label {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+/* Import preview */
+.tc-import-errors {
+  max-height: 200px;
+  overflow: auto;
+}
+
+.tc-import-error {
+  display: flex;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  padding: 2px 0;
+}
+
+@media (max-width: 768px) {
+  .tc-tree {
+    display: none;
+  }
+}
+
+/* The copied AppPagination is pinned to the bottom edge of tc-main. */
+.tc-table-pagination {
+  flex: 0 0 auto;
+  background: var(--surface);
+}
+
+/* “All cases” is an icon-led anchor row in the reference sidebar. The icon uses the current
+ * selected state color, while the label keeps the tree's one-line truncation behavior. */
+.tc-tree-all-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tc-tree-all-title > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Tagged-requirement row inside a one-line tree node: shrink the label so the trailing
+ * revision tag stays visible; the ellipsis renders on the label itself. */
+.tc-req-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tc-req-title > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Plain-text tree row shared by both sidebar views (requirement tree rows use the same text
+ * style). Directory rows add the actions menu pinned to the right edge; the row stretches
+ * across the node title box so the menu is reachable anywhere. */
+.tc-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.tc-tree-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tc-tree-actions {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  margin-left: auto;
+}
+
+.tc-tree-row .ant-btn.tc-tree-action {
+  width: 16px;
+  min-width: 16px;
+  height: 26px;
+  padding: 0;
+}
+
+.tc-tree-row .ant-btn.tc-tree-action:not(:disabled):hover {
+  background: transparent;
+}
+
+/* Requirement revision tag on a tree row, matching the Requirements plugin's .tag styles
+ * (accent = 新增, warning = 修改): pill shaped, soft background, semantic foreground. */
+.tc-req-change-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 21px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: var(--fs-xs, 13px);
+  line-height: 1;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tc-req-change-tag--warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.tc-req-change-tag--accent {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Update-Cases confirm dialog: the scope renders in the left tree's hierarchy — document →
+ * module → requirement points (WHTEST-2415) — scrollable so a long list cannot stretch the
+ * modal. Doc / module rows are quiet group headers; leaves keep the tag + reason row layout. */
+.tc-sync-scope-list {
+  max-height: 240px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0 10px 6px;
+}
+
+.tc-sync-scope-doc + .tc-sync-scope-doc {
+  margin-top: 4px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.tc-sync-scope-doc-name,
+.tc-sync-scope-mod-name,
+.tc-sync-scope-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tc-sync-scope-doc-name {
+  padding-top: 8px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.tc-sync-scope-mod {
+  margin-top: 4px;
+}
+
+.tc-sync-scope-mod-name {
+  padding-left: 8px;
+  font-size: var(--fs-sm);
+  color: var(--text-4);
+}
+
+.tc-sync-scope-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tc-sync-scope-points li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0 4px 16px;
+  min-width: 0;
+}
+
+.tc-sync-scope-points li + li {
+  border-top: 1px solid var(--border-soft);
+}
+
+.tc-sync-scope-title {
+  flex-shrink: 1;
+}
+
+.tc-sync-scope-reason {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  font-size: var(--fs-sm);
+  color: var(--text-4);
+}
+
+/* Linked-case count badge on the AI generation picker's requirement rows, and the per-row
+ * version tag shown in the all-versions scope (WHTEST-2402): quiet, stays visible while the
+ * label ellipsizes. */
+.tc-req-count,
+.tc-req-version {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* AI picker requirement rows: the name takes the whole row and the count is pinned to the far
+ * right edge so counts line up across rows (the title box above stretches to make it reach). */
+.tc-req-title--picker {
+  display: flex;
+  width: 100%;
+}
+
+.tc-req-title--picker > span:first-child {
+  flex: 1 1 auto;
+}
+
+/* ---------- AI 优化对照：编辑弹窗 / 评审抽屉内切换的审阅视图 ---------- */
+.tc-ai-dialog-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tc-ai-title-count {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.tc-ai-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tc-ai-summary {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  line-height: var(--lh-md);
+}
+
+.tc-ai-summary-icon {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  color: var(--accent-ink);
+}
+
+.tc-ai-summary-text {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tc-ai-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.tc-ai-toolbar-count {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: 20px;
+}
+
+.tc-ai-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tc-ai-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.tc-ai-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.tc-ai-card-check {
+  flex: 0 0 auto;
+  margin-top: 3px;
+}
+
+.tc-ai-card-headmain {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tc-ai-field {
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: var(--lh-md);
+}
+
+.tc-ai-reason {
+  margin-top: 2px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tc-ai-card-body {
+  transition: opacity 0.15s ease;
+}
+
+.tc-ai-card--unpicked .tc-ai-card-body {
+  opacity: 0.5;
+}
+
+.tc-ai-card--unpicked .tc-ai-reason {
+  color: var(--text-4);
+}
+
+.tc-ai-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+}
+
+.tc-ai-compare-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 10px 10px;
+}
+
+.tc-ai-compare-col--before {
+  background: var(--surface-soft);
+}
+
+.tc-ai-compare-col + .tc-ai-compare-col {
+  border-inline-start: 1px solid var(--border-soft);
+}
+
+.tc-ai-compare-label {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.tc-ai-compare-value {
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  line-height: var(--lh-md);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tc-ai-steps {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+}
+
+.tc-ai-steps-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: var(--surface-soft);
+}
+
+.tc-ai-steps-head > span {
+  padding: 6px 10px;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: 20px;
+}
+
+.tc-ai-steps-head > span + span {
+  border-inline-start: 1px solid var(--border-soft);
+}
+
+.tc-ai-steps-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border-top: 1px solid var(--border-soft);
+}
+
+.tc-ai-steps-cell {
+  min-width: 0;
+  padding: 7px 10px;
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  line-height: var(--lh-md);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tc-ai-steps-cell--before {
+  background: var(--surface-soft);
+}
+
+.tc-ai-steps-cell + .tc-ai-steps-cell {
+  border-inline-start: 1px solid var(--border-soft);
+}
+
+.tc-ai-steps-same {
+  display: flex;
+  gap: 6px;
+  padding: 6px 10px;
+  border-top: 1px solid var(--border-soft);
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.tc-ai-step-no {
+  margin-inline-end: 4px;
+  color: var(--text-4);
+}
+
+.tc-ai-seg-del {
+  padding: 0 1px;
+  border-radius: 2px;
+  background: var(--danger-soft);
+  color: var(--text-1);
+  text-decoration: line-through;
+}
+
+.tc-ai-seg-ins {
+  padding: 0 1px;
+  border-radius: 2px;
+  background: var(--success-soft);
+  color: var(--text-1);
+}
+
+.tc-ai-empty {
+  color: var(--text-5);
+}
+
+.tc-ai-waiting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 48px 16px;
+  text-align: center;
+}
+
+.tc-ai-waiting-title {
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: var(--lh-md);
+}
+
+.tc-ai-waiting-meta {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  line-height: 20px;
+}
+
+.tc-ai-waiting-hint {
+  max-width: 360px;
+  color: var(--text-5);
+  font-size: var(--fs-sm);
+  line-height: 20px;
+}
+
+.tc-ai-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.tc-ai-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tc-ai-trigger-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  margin-inline-start: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-ai-card-body {
+    transition: none;
+  }
+}

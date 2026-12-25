@@ -1,0 +1,631 @@
+/* 通知管理（notifications）页面私有样式：只补布局，颜色一律走 theme.css token，不写明暗专属色值。 */
+
+.ntf {
+  gap: 12px;
+}
+
+.ntf .page-head {
+  margin-bottom: 0;
+}
+
+.ntf-segmented.ant-segmented {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+.ntf-pane {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 面板占满剩余高度；panel-header 固定，内容只在面板内部的主体区滚动。 */
+.ntf-pane > .ntf-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ntf-panel > .ntf-cards {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.ntf-panel > .table-wrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 只有 ChannelsTab 的加载失败 EmptyState（.empty.ntf-empty）是 .ntf-panel 直接子级；
+   DeliveriesTab / PolicyTab 的空态走 EmptyData（.empty-data），不存在 .table-wrap > .empty 形态。 */
+.ntf-panel > .empty {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+
+.ntf-denied {
+  flex: 0 0 auto;
+}
+
+/* ---------- 面板骨架：页头 + 提示 + 工具栏 + 表体滚动区 + 页脚 ---------- */
+.ntf-panel .table-wrap .ntf-table {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.ntf-panel .table-wrap .ntf-table > .ant-spin,
+.ntf-panel .table-wrap .ntf-table > .ant-spin-nested-loading,
+.ntf-panel .table-wrap .ntf-table > .ant-spin > .ant-spin-container,
+.ntf-panel .table-wrap .ntf-table .ant-table,
+.ntf-panel .table-wrap .ntf-table .ant-table-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.ntf-panel .table-wrap .ntf-table .ant-table-body {
+  flex: 1 1 auto;
+  height: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.ntf-panel-notice {
+  flex: 0 0 auto;
+  padding: 8px 12px 0;
+}
+
+.ntf-notice {
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: var(--fs-sm);
+}
+
+.ntf-panel-notice .ntf-notice {
+  margin-top: 0;
+}
+
+/* ---------- 表格：固定布局，剩余宽度给最关键的一列，窄屏按信息价值整列隐藏 ---------- */
+
+/* 旧原型的 .ant-table-header overflow:visible 覆盖已删（MFErdR）：antd scroll.y 的固定表头
+   靠 overflow:hidden 裁掉补偿列并跟随表体横向滚动，强制 visible 会造成表头错位。 */
+.ntf-table {
+  width: 100%;
+}
+
+.ntf-table table {
+  table-layout: fixed;
+  width: 100%;
+  min-width: var(--ntf-min-width, 860px);
+}
+
+.ntf-table th,
+.ntf-table td {
+  overflow: hidden;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.ntf-table tbody tr.is-off .ntf-cell-title,
+.ntf-table tbody tr.is-off .ntf-cell-sub {
+  color: var(--text-4);
+}
+
+.ntf-col-actions {
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 操作列表头与行内按钮均居中（WHTEST-817） */
+th.ntf-col-actions {
+  text-align: center;
+}
+
+.ntf-col-num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.ntf-cell-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ntf-cell-title {
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ntf-cell-sub {
+  overflow: hidden;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ntf-cell-ellipsis {
+  display: block;
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ntf-cell-error {
+  color: var(--text-2);
+}
+
+.ntf-rule-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ntf .tag.ant-tag,
+.ntf .status.ant-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-end: 0;
+  border: 0;
+}
+
+.ntf-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* ---------- 通知策略：一张表（内置行在前、自定义行在后），页签整页滚动、表格按内容自然撑开 ---------- */
+/* 固定布局：宽形态「事件」列固定 360px、「说明」列吃剩余宽度；中 / 窄形态「事件」列吃剩余宽度。
+   表格不设最小宽度（`.table--auto` 会把表级 min-width 归零），更窄的容器里事件列跟着收窄、不出表内横向滚动。 */
+.ntf-policy-table {
+  --ntf-min-width: 0;
+}
+
+.ntf-policy-table table {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 0;
+}
+
+.ntf-policy-kind {
+  white-space: nowrap;
+}
+
+/* 窄形态并入「事件」格第二行的说明：允许换行，不放 ellipsis（截断会丢限定词）。 */
+.ntf-policy-caption {
+  white-space: normal;
+}
+
+/* 「邮件（个人自选）」：默认流转固定带站内信，邮件是成员自己勾的——比通道标签弱一档。 */
+.ntf-policy-method-opt {
+  color: var(--text-4);
+}
+
+.ntf-policy-na {
+  color: var(--text-4);
+}
+
+.ntf .btn.ntf-danger {
+  color: var(--danger);
+}
+
+/* ---------- 通道卡片：对齐项目卡的卡片骨架与底部操作栏 ---------- */
+.ntf-card.ant-card > .ant-card-body {
+  display: contents;
+}
+
+.ntf-cards {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
+  gap: 16px;
+  min-height: 0;
+  padding: 12px;
+}
+
+.ntf-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card-bg);
+  box-shadow: var(--apple-shadow-sm);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+  padding: 16px 16px 0;
+}
+
+.ntf-card.is-off {
+  background: var(--surface-muted);
+}
+
+.ntf-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  min-height: 40px;
+  gap: 8px;
+}
+
+.ntf-card-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ntf-card-foot {
+  padding: 12px 0 4px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.ntf-card-foot .app-card-actions {
+  border-top: none;
+}
+
+.ntf-card-ic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--btn-primary-bg);
+}
+
+.ntf-card-ic svg {
+  width: 20px;
+  height: 20px;
+}
+
+.ntf-card.is-off .ntf-card-ic {
+  opacity: 0.85;
+}
+
+.ntf-card-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ntf-card-name {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--text-1);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ntf-card-state {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.ntf-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  min-width: 0;
+  padding: 0 4px 0 6px;
+}
+
+.ntf-fact {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  font-size: 13px;
+  line-height: 18px;
+  min-width: 0;
+}
+
+.ntf-fact-label {
+  color: var(--text-4);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.ntf-fact-value {
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ntf-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* 「最近触发」独立在页脚外、沉到卡片底部：同一行卡片被 grid 拉成等高后，
+   上边线对齐项目卡的分隔线，操作行始终落在底部。 */
+.ntf-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  margin-top: auto;
+  min-width: 0;
+  overflow: hidden;
+
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  line-height: 18px;
+
+  justify-content: space-between;
+  padding: 0 0 2px;
+}
+
+.ntf-card-meta-left{
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-width: 0;
+  overflow: hidden;
+}
+
+.ntf-card-meta svg {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+}
+
+.ntf-card-meta-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 骨架屏：沿用 theme.css 的 .skeleton 微光 */
+
+.ntf-skeleton-card {
+  gap: 8px;
+}
+
+/* ---------- 多选清单（事件 / 通道 / 接收人） ---------- */
+.ntf-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ntf-picker-list {
+  max-height: 220px;
+  overflow-y: auto;
+  scroll-padding-top: 32px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+}
+
+.ntf-picker-group + .ntf-picker-group {
+  border-top: 1px solid var(--border-soft);
+}
+
+.ntf-picker-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  background: var(--table-head);
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.ntf-picker-head label,
+.ntf-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.ntf-picker-item {
+  padding: 6px 10px 6px 12px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.ntf-picker-item:hover {
+  background: var(--row-hover);
+}
+
+.ntf-picker-item.is-selected {
+  color: var(--text-1);
+  background: var(--accent-soft-2);
+}
+
+.ntf-picker-item input,
+.ntf-picker-head input {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.ntf-picker-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+}
+
+.ntf-picker-hint {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ntf-picker-count {
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.ntf-picker-empty {
+  padding: 14px 12px;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.ntf-picker-selected {
+  margin-left: auto;
+  color: var(--text-4);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+
+/* ---------- 弹窗内的零散元素 ---------- */
+.ntf-mono {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-sm);
+}
+
+.ntf-switch-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.ntf-dialog-alert {
+  margin-top: 12px;
+  font-size: var(--fs-sm);
+}
+
+/* 页脚右侧是「取消 / 保存」，测试发送靠左，避免把测试当成保存流程的一步。 */
+.ntf-test-button {
+  margin-right: auto;
+}
+
+.ntf-confirm-text {
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+}
+
+/* 自定义文案：AntD Collapse 折叠，默认收起，不干扰主流程。 */
+.ntf-details.ant-collapse {
+  margin-top: 14px;
+  border: 0;
+  border-top: 1px solid var(--border-soft);
+  border-radius: 0;
+  background: transparent;
+}
+
+.ntf-details.ant-collapse > .ant-collapse-item {
+  border-bottom: 0;
+}
+
+.ntf-details .ant-collapse-header {
+  padding: 10px 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+
+.ntf-details .ant-collapse-content {
+  background: transparent;
+  border-top: 0;
+}
+
+.ntf-details .ant-collapse-content-box {
+  padding: 4px 0 0;
+}
+
+.ntf .empty {
+  align-items: center;
+}
+
+@media (max-width: 1649px) {
+  .ntf-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1240px) {
+  .ntf-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .ntf-cards {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px;
+  }
+
+  .ntf-fact {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ntf .ntf-card,
+  .ntf .ntf-details summary::before {
+    transition: none;
+  }
+}

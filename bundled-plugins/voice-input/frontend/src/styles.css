@@ -1,0 +1,5 @@
+/* Plugin styles consume host-pushed design tokens only; no local theme colors. */
+@import "./_base.scss";
+@import "./_ant.scss";
+@import "./_common.scss";
+@import "./pages/voice-input/voiceInput.css";

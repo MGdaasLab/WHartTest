@@ -1,0 +1,29 @@
+{
+ "commit": {
+  "sha": "5a7547249988b9a62c6f1f24409f2ef21842af09",
+  "parents": [],
+  "committedAt": 1796086801,
+  "title": "initial commit",
+  "grandparent": null
+ },
+ "files": [
+  {
+   "path": "init.txt",
+   "status": "A",
+   "binary": false,
+   "additions": 1,
+   "deletions": 0,
+   "sizeBefore": 0,
+   "sizeAfter": 6
+  },
+  {
+   "path": "sub/seed.md",
+   "status": "A",
+   "binary": false,
+   "additions": 1,
+   "deletions": 0,
+   "sizeBefore": 0,
+   "sizeAfter": 7
+  }
+ ]
+}

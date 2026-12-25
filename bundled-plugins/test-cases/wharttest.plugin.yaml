@@ -1,0 +1,587 @@
+manifestVersion: 1
+id: com.wharttest.test-cases
+name: 测试用例
+nameEn: Test Cases
+version: 0.1.0
+apiVersion: "1.x"
+kind: module
+tier: T1
+distribution: source
+description: 功能用例的编写与评审；可关联需求管理插件的需求，可用 AI 按需求生成用例、优化单条用例，支持 Excel 导入与导出，数据绑定项目版本。
+descriptionEn: "Write and review functional test cases; link requirements, generate cases from requirements with AI, optimize individual cases, import/export Excel, and bind data to project versions."
+publisher:
+  id: com.wharttest
+  name: WHartTest Official
+  verified: true
+source:
+  repo: https://github.com/wharttest/wharttest-plugins
+  ref: test-cases-v0.1.0
+  lockfile: uv.lock
+  build: source
+  license: WHartTest Open Source License
+  checksum: sha256:0000000000000000000000000000000000000000000000000000000000000000
+entry:
+  transport: jsonrpc
+  command:
+    - python
+    - -u
+    - backend/worker.py
+  timeout: 60
+  actionPermissions:
+    status: project.view
+    status/counts: project.view
+    overview/metric: project.view
+    cases/list: project.view
+    cases/list-by-requirements: project.view
+    cases/get: project.view
+    cases/requirement-usage: project.view
+    cases/tool-list: project.view
+    cases/tool-get: project.view
+    ai/prepare-generate: project.view
+    ai/prepare-improve: project.view
+    ai/improve-begin: project.view
+    ai/improve-suggest: project.view
+    ai/improve-finish: project.view
+    ai/improve-get: project.view
+    ai/improve-save: project.view
+    ai/job-create: project.view
+    ai/job-get: project.view
+    ai/job-resume: project.view
+    ai/job-interrupt: project.view
+    ai/job-heartbeat: project.view
+    ai/job-cancel: project.view
+    ai/job-batch: project.view
+    ai/job-discard: project.view
+    exports/cases: project.view
+    imports/template: project.view
+    imports/preview: project.view
+    cases/create: plugin.data.write
+    cases/update: plugin.data.write
+    cases/delete: plugin.data.write
+    cases/delete-batch: plugin.data.write
+    cases/review: plugin.data.write
+    cases/review-batch: plugin.data.write
+    cases/tool-create: plugin.data.write
+    cases/tool-update: plugin.data.write
+    cases/tool-delete: plugin.data.write
+    cases/apply-improve: plugin.data.write
+    modules/create: plugin.data.write
+    modules/rename: plugin.data.write
+    modules/delete: plugin.data.write
+    library/clone-from-version: plugin.data.write
+    imports/apply: plugin.data.write
+    cases/notify-requirement-change: plugin.data.write
+    cases/ack-requirement-changes: plugin.data.write
+requires:
+  python: ">=3.12"
+  platform: ">=3.0 <4"
+# 项目环境（docs/PROJECT-CONFIG.md §15）：AI 生成任务的宿主 runner 只给声明了这个能力位的
+# 项目级插件注入 _host.environmentTestAccounts（各环境测试账号，登录 / 权限类用例的测试数据）。
+capabilities:
+  - environment:read
+  # 用例、AI 生成任务与优化草稿落插件私有存储（SQLite cases/ai_* 表）。
+  - data:store:test_cases
+# 服务端驱动生成任务：页面只负责创建 / 观察 / 取消，离开页面、切版本、刷新或关标签都不再中断任务
+# （动作名按契约默认值，docs/FRONTEND-PLUGIN-CONTRACT.md §8）。
+aiJobs:
+  driver: server
+  # 工具模式（§8.4）：模型在任务回合里直接调用本插件声明的下面这几个 aiTools 写用例，
+  # 不再产出待解析的 JSON，也没有 apply 步骤；每批只处理 1 条需求（one requirement per
+  # model turn / AI chat session，最小化上下文污染），maxToolIters 是一批回合的工具上限
+  #（每条用例一次 create / update，其余留给查重与少量改写；提示词不规定固定条数）。
+  # delete_test_case 供「更新用例」用：变更需求由模型自行判断修改还是删除重建，只在本任务
+  # 版本内生效，任务外一律拒绝（工具自身 fail-closed）。
+  tools:
+    - list_test_cases
+    - get_test_case
+    - create_test_case
+    - update_test_case
+    - delete_test_case
+  maxToolIters: 48
+# 模型可直接调用的测试用例操作（工具模式与平台对话共用；写工具走 actionPermissions 的 plugin.data.write）。
+aiTools:
+  - name: list_test_cases
+    description: 查询当前项目（生成任务里为本任务版本）的测试用例，可按关键词、模块、状态、关联需求筛选；返回值附带完整模块目录列表 modules（含空目录），可用于新建目录前查重与查看已有覆盖。
+    action: cases/tool-list
+    mode: read
+    inputSchema:
+      type: object
+      properties:
+        keyword: { type: string, description: "按编号、标题或模块名搜索" }
+        module: { type: string, description: "按模块名筛选" }
+        status: { type: string, enum: [pending, approved, rejected], description: "评审状态筛选" }
+        priority: { type: string, enum: [P0, P1, P2], description: "优先级筛选" }
+        requirementId: { type: string, description: "只看关联了该需求的用例" }
+        projectVersionId: { type: string, description: "可选项目版本；生成任务里留空即为任务版本" }
+        page: { type: integer, minimum: 1, default: 1 }
+        pageSize: { type: integer, minimum: 1, maximum: 50, default: 20 }
+  - name: get_test_case
+    description: 按用例 ID 或编号读取一条用例的完整内容（前置条件、步骤、关联需求），用于判断某个场景是否已被覆盖。
+    action: cases/tool-get
+    mode: read
+    inputSchema:
+      type: object
+      properties:
+        caseId: { type: string, description: "用例 ID" }
+        caseCode: { type: string, description: "用例编号，如 TC-0012（与 caseId 二选一）" }
+  # AI 优化建议工具：只写当前用户的优化草稿（页面状态，project.view 与 ai/improve-save 同档），
+  # 不改用例主数据，因此按 read 声明、经 host.ai.complete 的只读工具通道挂载；模型逐字段调用、
+  # 服务端校验取值并返回可读错误供同一回合修正重试，不再输出 JSON。
+  - name: suggest_case_improvement
+    description: 为指定测试用例记录一条字段级优化建议（AI 优化用；按当前用户 × 用例保存为页面状态，不修改用例本身）。同一字段再次调用会覆盖上一条。服务端会校验字段名与 value，不合法时返回 ok=false 与原因，请修正参数后重试。
+    action: ai/improve-suggest
+    mode: read
+    inputSchema:
+      type: object
+      required: [caseId, field, value]
+      properties:
+        caseId: { type: string, description: "要优化的测试用例 ID（提示词里的 caseId）" }
+        field: { type: string, enum: [title, priority, preconditions, steps, remark], description: "建议替换的字段" }
+        reason: { type: string, maxLength: 500, description: "建议这样改的原因" }
+        value:
+          description: "该字段建议替换成的完整值：title / priority / preconditions / remark 为字符串（priority 只能是 P0 / P1 / P2），steps 为完整步骤数组 [{action, expected}]，每步一句话"
+  - name: create_test_case
+    description: 新建一条测试用例，直接落库为待评审。同一需求下标题相同或步骤完全相同的用例不会重复创建，返回 duplicate=true。
+    action: cases/tool-create
+    mode: write
+    inputSchema:
+      type: object
+      required: [title, steps]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200, description: "用例标题" }
+        module: { type: string, maxLength: 100, description: "所属目录，只能是项目里已有的目录（不存在时先调 create_module 新建），留空取需求的模块。生成 / 更新任务里忽略本参数" }
+        priority: { type: string, enum: [P0, P1, P2], description: "优先级，默认 P1" }
+        requirementId: { type: string, description: "关联需求 ID；生成任务里须是本批需求" }
+        requirementCode: { type: string, description: "关联需求编号，如 REQ-0001；生成任务里按它匹配本批需求" }
+        caseType: { type: string, description: "场景类型：positive / negative / boundary（存为标签）" }
+        preconditions: { type: string, maxLength: 5000, description: "前置条件" }
+        steps:
+          type: array
+          description: "步骤列表，每步 {action, expected}"
+          items:
+            type: object
+            properties:
+              action: { type: string, maxLength: 500 }
+              expected: { type: string, maxLength: 500 }
+        remark: { type: string, maxLength: 5000, description: "备注" }
+        projectVersionId: { type: string, description: "可选项目版本；只在生成任务外使用" }
+  - name: update_test_case
+    description: 修改一条已有用例，只改给出的字段；步骤不能改空，关联需求在现有基础上合并（不丢其他关联）；改成与已有用例同标题或同步骤时返回 duplicate=true 不写入；生成任务里只能改本任务版本的用例。
+    action: cases/tool-update
+    mode: write
+    inputSchema:
+      type: object
+      properties:
+        caseId: { type: string, description: "用例 ID" }
+        caseCode: { type: string, description: "用例编号，如 TC-0012（与 caseId 二选一）" }
+        title: { type: string, minLength: 1, maxLength: 200 }
+        module: { type: string, maxLength: 100, description: "所属目录，只能改成项目里已有的目录；不能用它新建目录，生成 / 更新任务里忽略本参数" }
+        priority: { type: string, enum: [P0, P1, P2] }
+        preconditions: { type: string, maxLength: 5000 }
+        steps:
+          type: array
+          items:
+            type: object
+            properties:
+              action: { type: string, maxLength: 500 }
+              expected: { type: string, maxLength: 500 }
+        remark: { type: string, maxLength: 5000 }
+        requirementId: { type: string, description: "改为关联该需求；生成任务里须是本批需求" }
+  - name: delete_test_case
+    description: 删除一条测试用例（按 caseId 或 caseCode）。「更新用例」生成任务中只能删除本任务版本的用例；外部 MCP 可直接删除当前项目内的用例。删除会同步通知关联插件。
+    action: cases/tool-delete
+    mode: write
+    inputSchema:
+      type: object
+      properties:
+        caseId: { type: string, description: "用例 ID" }
+        caseCode: { type: string, description: "用例编号，如 TC-0012（与 caseId 二选一）" }
+  - name: create_module
+    description: 在当前项目版本下新建测试用例目录（多级路径用「 / 」分隔，如「用户中心 / 登录」）；新建前先用 list_test_cases 查看返回的 modules 查重，目录已存在时返回 duplicate_name。
+    action: modules/create
+    mode: write
+    inputSchema:
+      type: object
+      required: [projectVersionId, name]
+      properties:
+        projectVersionId: { type: string, description: "目标项目版本 ID" }
+        name: { type: string, maxLength: 100, description: "目录名称或多级路径（以「 / 」分隔）" }
+provides:
+  - test_cases.cases
+permissions:
+  - project.view
+  - plugin.data.write
+license:
+  free: true
+  editions:
+    - community
+    - pro
+    - enterprise
+data:
+  class: none
+optionalConsumes:
+  - pluginId: com.wharttest.requirements
+    export: requirements.acknowledge_changes@1
+    mode: write
+    reason: 生成 / 重新生成用例落定后，把该批需求的 new / modified 修订标记清掉（变更标记是「待处理」提示，已生成即已处理，WHTEST-2228）；提供方不可用时照常生成，只是需求侧标记保留。
+    reasonEn: After a generation job settles, clear the new / modified revision tags of the covered requirements (the mark is a to-handle hint and generating counts as handled, WHTEST-2228); generation still works when the provider is unavailable, the marks just stay.
+  - pluginId: com.wharttest.requirements
+    export: requirements.list@1
+    mode: read
+    reason: 页面从需求管理插件选需求来关联、生成用例；提供方未安装或停用时本插件照常工作，只是不能新增关联与生成。
+    reasonEn: The page picks requirements from Requirements Management to link cases and generate drafts; the plugin keeps working when the provider is absent or disabled, it just cannot add new links or generate.
+  - pluginId: com.wharttest.requirements
+    export: requirements.source_text@1
+    mode: read
+    aiTools: true
+    reason: AI 生成 / 优化用例时批量读取需求原文，并允许调用使用需求插件的只读文档工具（目录 / 检索 / 按章节读原文）查阅关联章节；提供方不支持、未授权或读取失败时照常生成与优化，只是没有原文与文档查阅。
+    reasonEn: Generation / review batch-reads each requirement's source excerpt and may use the Requirements plugin's read-only document tools (outline / search / read section) for related sections; when unavailable or unauthorized, both still run without them.
+  - pluginId: com.wharttest.requirements
+    export: requirements.coords@1
+    mode: read
+    reason: 左侧树按需求所属的文档与模块分层；关联之后需求可能换模块 / 改文档名，页面按需求 id 批量解析最新坐标。提供方不可用时退回用例快照里的坐标，树照常显示。
+    reasonEn: The case tree groups linked requirements by document and module; they may move or be renamed after linking, so the page batch-resolves current coordinates by id. Falls back to the case snapshot when the provider is unavailable.
+  - pluginId: com.wharttest.requirements
+    export: documents.list@1
+    mode: read
+    reason: 左侧树按需求管理插件的文档与功能模块展示（模块下没有测试用例也保留节点），方便看整体；提供方不可用时退回由关联需求快照分组。
+    reasonEn: The navigation tree shows the documents and functional modules of Requirements Management, keeping modules without test cases too so the overall structure stays visible; when the provider is unavailable it falls back to grouping by linked-requirement snapshots.
+  - pluginId: com.wharttest.requirements
+    export: requirements.get@1
+    mode: read
+    reason: 更新用例时按需求 ID 读取每条变更需求的最新描述与验收标准，随 AI 任务交给模型更新对应测试用例；提供方不可用时更新用例关闭。
+    reasonEn: Update Cases reads each changed requirement's latest description and acceptance criteria by id and hands them to the AI job that reworks its test cases; when the provider is unavailable updating is unavailable.
+  # 用例变更通知（弱依赖）：接口测试插件开放 links.notify_change@1，本插件的页面在用例被改 / 被删之后调用它，
+  # 让接口测试里关联了这些用例的接口用例 / 场景用例打上变更标记。提供方未安装 / 停用 / 未授权时调用被宿主拒绝，页面静默跳过。
+  - pluginId: com.wharttest.api-testing
+    export: links.notify_change@1
+    mode: write
+    reason: 用例被修改或删除后通知接口测试插件，让它给关联了这些用例的接口用例与场景用例打上变更标记；提供方不可用时照常保存用例，只是那边不再打标。
+    reasonEn: After a case is edited or deleted, tell API Testing so it can mark the test items and scenarios linked to these cases; cases are still saved when the provider is unavailable, it just stops marking them.
+  # 「生成UI自动化」深链：跳转前探测 UI 自动化插件是否可用（只作可用性探针，不调用其接口；
+  # 提供方未安装 / 停用时批量条里的入口按钮隐藏）。
+  - pluginId: com.wharttest.ui-automation
+    export: cases.list@1
+    mode: read
+    reason: 页面把勾选的用例经 host.navigate 深链交给 UI 自动化插件的 AI 生成流程（用例内容由对端按 id 反查本插件的 cases.get@1 自取）；本插件只探测对端在位与否，不调用该接口。提供方不可用时入口隐藏，用例管理照常。
+    reasonEn: >-
+      The page hands selected cases to UI Automation's AI generation flow via a host.navigate deep
+      link; the peer reads case content back through this plugin's cases.get@1. This plugin only
+      probes the peer's presence. The entry hides when the provider is absent.
+exports:
+  - name: cases.list@1
+    kind: data
+    mode: read
+    title: 分页查询测试用例
+    titleEn: List Test Cases
+    description: 按项目版本、关键词、模块、优先级、评审状态、关联需求与来源分页查询当前项目的测试用例（默认每页 50 条，上限 200）；requirementUnlinked 只看未关联任何需求的用例（WHTEST-2398，供消费方的「未关联需求」兜底组专项拉取）。
+    descriptionEn: Paginated test cases of the current project filtered by version, keyword, module, priority, review status, linked requirement, and origin (default pageSize 50, max 200); requirementUnlinked keeps only cases with no linked requirement (WHTEST-2398, for consumers' dedicated unlinked bucket fetch).
+    action: cases/list
+    permission: project.view
+    scope: project
+    inputSchema:
+      type: object
+      properties:
+        projectVersionId: { type: string, description: "可选项目版本 ID；留空返回全部版本" }
+        keyword: { type: string, description: "按编号、标题或模块名搜索" }
+        module: { type: string, description: "按模块名筛选" }
+        priority: { type: string, enum: [P0, P1, P2], description: "优先级筛选（单值，保留兼容）" }
+        priorities:
+          type: array
+          items: { type: string, enum: [P0, P1, P2] }
+          description: "只看其为其中任一优先级的用例（多选筛选；与 priority 同时给出时取并集）"
+        status: { type: string, enum: [pending, approved, rejected], description: "评审状态筛选（单值，保留兼容）" }
+        statuses:
+          type: array
+          items: { type: string, enum: [pending, approved, rejected] }
+          description: "只看其为其中任一状态的用例（多选筛选；与 status 同时给出时取并集）"
+        requirementId: { type: string, description: "只看关联了该需求的用例（需求管理插件的需求 ID；单值，保留兼容）" }
+        requirementIds: { type: array, items: { type: string }, description: "只看关联了其中任一需求的用例（多选筛选；与 requirementId 同时给出时取并集）" }
+        requirementUnlinked: { type: boolean, description: "只看未关联任何需求的用例（与 requirementId / requirementIds 互斥，同时给出按 invalid_input 拒绝）" }
+        origin: { type: string, enum: [manual, ai], description: "用例来源筛选" }
+        page: { type: integer, minimum: 1, default: 1 }
+        pageSize: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        sortBy: { type: string, description: "排序列（白名单：code / title / module / priority / status / creator / updatedAt / version）" }
+        sortDir: { type: string, enum: [asc, desc], description: "排序方向（asc / desc）" }
+    outputSchema:
+      type: object
+      required: [ok, items, total, page, pageSize]
+      properties:
+        ok: { type: boolean }
+        items: { type: array }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+        modules: { type: array, description: "当前筛选范围下的模块名列表" }
+  # 读接口：需求管理插件的需求列表 / 需求详情要显示每条需求「关联了哪些用例」。按需求 ID 批量查，
+  # 一页需求只发一次调用（逐条调 cases.list@1 会撞上跨插件网关的读限流：60 次 / 分钟）。
+  - name: cases.list_by_requirements@1
+    kind: data
+    mode: read
+    title: 按需求批量查询关联用例
+    titleEn: List Cases by Requirements
+    description: 一次查询多条需求（1–100 个需求 ID）各自关联的测试用例：每个需求 ID 返回关联用例总数与用例摘要列表（编号、标题、模块、优先级、评审状态、来源、步骤数、所属项目版本），每条需求最多返回 limitPerRequirement 条（默认 20，上限 100），超出的需求 ID 列在 truncated。可按项目版本收窄，留空查全部版本。
+    descriptionEn: Look up the test cases linked to each of several requirement ids (1–100) in one call. Every id gets its linked-case total and a list of case summaries (code, title, module, priority, review status, origin, step count, project version), at most limitPerRequirement each (default 20, max 100); ids whose list was cut are listed in truncated. Optionally narrowed by projectVersionId; empty means all versions.
+    action: cases/list-by-requirements
+    permission: project.view
+    scope: project
+    inputSchema:
+      type: object
+      required: [requirementIds]
+      properties:
+        requirementIds:
+          type: array
+          description: "需求 ID 列表（需求管理插件的需求 ID），1–100 个，重复的只算一次"
+          items: { type: string, minLength: 1, maxLength: 128 }
+        projectVersionId: { type: string, description: "可选项目版本 ID；留空返回全部版本" }
+        limitPerRequirement: { type: integer, minimum: 1, maximum: 100, default: 20, description: "每条需求最多返回的用例数，默认 20；关联总数见 byRequirement[id].total" }
+    outputSchema:
+      type: object
+      required: [ok, byRequirement, truncated]
+      properties:
+        ok: { type: boolean }
+        byRequirement:
+          type: object
+          description: "需求 ID → { total: 关联用例总数, cases: [用例摘要] }；每个传入的需求 ID 都有一项，没有关联用例时 total 为 0、cases 为空"
+        truncated: { type: array, description: "用例数超过 limitPerRequirement、列表被截断的需求 ID", items: { type: string } }
+  - name: cases.get@1
+    kind: data
+    mode: read
+    title: 获取用例详情
+    titleEn: Get Test Case Detail
+    description: 按用例 ID 获取完整用例（前置条件、步骤、备注、关联需求、评审历史）；用例 ID 按项目内寻址。
+    descriptionEn: Fetch a full test case (preconditions, steps, remark, linked requirements, review history) by case id; ids are addressed within the project.
+    action: cases/get
+    permission: project.view
+    scope: project
+    inputSchema:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, description: "用例 ID" }
+    outputSchema:
+      type: object
+      required: [ok, item]
+      properties:
+        ok: { type: boolean }
+        item: { type: object }
+  # 写接口：需求管理插件按需求点生成用例后，经页面的 host.plugin.call 落到本插件，
+  # 关联关系随 cases.requirement_ids_json 持久化（traceability），origin 固定 manual。
+  - name: cases.create@1
+    kind: action
+    mode: write
+    title: 新建测试用例
+    titleEn: Create Test Case
+    description: 在当前项目版本下新建一条测试用例，可携带关联需求快照（需求管理插件的 id / 编号 / 标题，可选带来源文档与模块的 ID 与名称），供需求点生成用例后回写并建立可追溯关联。
+    descriptionEn: Create a test case in the current project version, optionally carrying the linked-requirement snapshot (id / code / title from Requirements Management, plus the optional source-document and module ids and names) so generated drafts stay traceable to their source requirement.
+    action: cases/create
+    permission: plugin.data.write
+    scope: project
+    inputSchema:
+      type: object
+      required: [projectVersionId, title]
+      properties:
+        projectVersionId: { type: string, minLength: 1, description: "用例归属的项目版本 ID" }
+        title: { type: string, minLength: 1, maxLength: 200, description: "用例标题" }
+        module: { type: string, maxLength: 100, description: "所属模块名" }
+        priority: { type: string, enum: [P0, P1, P2], description: "优先级，默认 P1" }
+        preconditions: { type: string, maxLength: 5000, description: "前置条件" }
+        steps:
+          type: array
+          description: "步骤列表，每步 {action, expected}"
+          items:
+            type: object
+            properties:
+              action: { type: string, maxLength: 2000 }
+              expected: { type: string, maxLength: 2000 }
+        tags:
+          type: array
+          description: "标签，最多 20 个"
+          items: { type: string, maxLength: 32 }
+        remark: { type: string, maxLength: 5000, description: "备注" }
+        requirements:
+          type: array
+          description: "关联需求快照（需求管理插件），最多 50 条；建立可追溯关联。documentId / documentName / moduleId / moduleName 是需求来源文档与它里面的模块（左侧树按它们分「文档 → 模块」层），旧调用可以不带"
+          items:
+            type: object
+            required: [id]
+            properties:
+              id: { type: string, minLength: 1, maxLength: 128 }
+              code: { type: string, maxLength: 64 }
+              title: { type: string, maxLength: 300 }
+              documentId: { type: string, maxLength: 128, description: "需求来源文档 ID（可选）" }
+              documentName: { type: string, maxLength: 200, description: "需求来源文档名（可选）" }
+              moduleId: { type: string, maxLength: 128, description: "需求在来源文档里的模块 ID（可选）" }
+              moduleName: { type: string, maxLength: 200, description: "需求在来源文档里的模块名（可选）" }
+    outputSchema:
+      type: object
+      required: [ok, item]
+      properties:
+        ok: { type: boolean }
+        item: { type: object, description: "新建的用例详情（含 code、requirements 快照）" }
+  # 需求变更通知：需求管理插件在需求被删除 / 内容变动后调用（弱依赖，从它的页面经 host.plugin.call 发起）。
+  # 本插件给关联了这些需求的用例打上变更标记——用例的关联需求快照多一个 change 字段
+  # ({ state: deleted | changed, at })：删除 = 红色删除线，变动 = 黄色变动标记。标记在用例保存时
+  # 清除「变动」、「删除」保留到解除关联。按需求 ID 寻址、跨项目下全部版本，不要求 projectVersionId。
+  # 入参是两个平铺的数组而不是带枚举的对象数组：互操作 Schema 的嵌套深度上限是 6。
+  - name: cases.notify_requirement_change@1
+    kind: action
+    mode: write
+    title: 通知需求变更
+    titleEn: Notify Requirement Change
+    # 描述里有冒号与引号：用块标量（裸文本里的「: 」会让整份清单解析失败）。块标量折行处会拼进一个
+    # 英文空格，所以中文描述不折行。
+    description: >-
+      需求管理插件在需求被删除或内容变动后调用：给本插件里关联了这些需求的用例打上变更标记（已删除的需求点不再出现在左侧树，变动的显示「变更」标签），变动条目可带变更原因（显示在左侧需求树标题悬停提示，并在「更新用例」时交给 AI 参考）。一次可通知 1–200 条需求。
+    descriptionEn: >-
+      Called by Requirements Management after a requirement is deleted or its content changes: marks
+      the cases that link these requirements (deleted requirement points leave the tree, changed
+      ones get a change tag); a changed entry may carry the reason, which shows in the requirement tree tooltip and
+      guides the Update-Cases AI job. 1-200 requirements per call.
+    action: cases/notify-requirement-change
+    permission: plugin.data.write
+    scope: project
+    inputSchema:
+      type: object
+      properties:
+        deleted:
+          type: array
+          description: "已删除的需求 ID（需求管理插件的需求 ID，按原样精确匹配）；两个数组至少给一个，合计 1–200 条"
+          items: { type: string, minLength: 1, maxLength: 128 }
+        changed:
+          type: array
+          description: "内容已变动的需求；可带需求当前的编号 / 标题（用来刷新用例里保存的快照）与变更原因 reason（左侧需求标题悬停显示、一键同步时交给 AI）。同一 ID 同时出现在两个数组里时按变动处理"
+          items:
+            type: object
+            required: [id]
+            properties:
+              id: { type: string, minLength: 1, maxLength: 128 }
+              code: { type: string, maxLength: 64, description: "可选：需求当前编号" }
+              title: { type: string, maxLength: 300, description: "可选：需求当前标题" }
+              reason: { type: string, maxLength: 300, description: "可选：需求变更原因" }
+    outputSchema:
+      type: object
+      required: [ok, changes]
+      properties:
+        ok: { type: boolean }
+        changes:
+          type: array
+          description: "每条通知一项：{ id, change, cases }；cases 是本项目里关联了该需求、已打上标记的用例数，没有关联用例时为 0"
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              change: { type: string }
+              cases: { type: integer }
+# 事件目录（notification.event@1，docs/NOTIFICATIONS.md §11）：AI 生成用例解析成功后上报
+# cases.generated；link 是本插件页面的站内路径前缀，宿主拼 linkQuery 后跳转。
+notifications:
+  events:
+    - key: cases.generated
+      title: 用例生成完毕
+      titleEn: Test case generation finished
+      level: info
+      link: /test-cases
+      facts:
+        - key: accepted
+          label: 生成
+          labelEn: Generated
+        - key: rejected
+          label: 忽略
+          labelEn: Rejected
+client:
+  runtime: iframe
+  entry: frontend/dist/index.html
+  sdk: "^2.0"
+  scope: project
+  placement:
+    mode: standalone
+    order: 30
+    icon: list-checks
+  apiAllowlist:
+    - host.context
+    - host.modal.mask
+    - host.ai.complete
+    - host.ai.cancel
+    - plugin.invoke
+    - host.download
+    - host.plugin.listAvailable
+    - host.plugin.call
+    # 「生成UI自动化」深链：勾选用例经桥跳到 UI 自动化插件页并预填其 AI 生成
+    # （host:read/write 不隐含；目标页只限当前项目已下发的插件页，宿主侧校验）。
+    - host.navigate
+    # AI 生成开跑后弹出宿主 AI 对话面板并聚焦本任务的系统会话（精确声明，host:read/write 不隐含）。
+    - host.openChatSession
+  slots:
+    - slot: project.nav.item
+      id: com.wharttest.test-cases.nav
+      label: 用例
+      order: 30
+      path: /test-cases
+      permission: project.view
+      contract: project.nav.item@1
+      icon: list-checks
+      data:
+        labelEn: Test Cases
+        shortLabelEn: Cases
+    - slot: project.page.route
+      id: com.wharttest.test-cases.page
+      label: 用例
+      order: 30
+      path: /test-cases
+      permission: project.view
+      contract: project.page.route@1
+      data:
+        labelEn: Test Cases
+overview:
+  # 项目概览的指标目录（前端插件契约 §9）：概览图表卡由基座统一绘制，插件只声明并供数。
+  # 目录按《质量指标》清单收口：本插件承担 §5（需求类）与 §7-§11（用例类）共 6 条。比率类指标
+  # worker 回「value = 百分比、total = 100」；带 denominator 的比率只回分子，分母取另一个插件的
+  # 计数指标、由宿主合成（两个插件的 worker 之间不互通）。
+  # 分组显示名对齐《质量指标》的类型列（前端插件契约 §9.1 overview.name）
+  name: 用例
+  nameEn: Test Cases
+  metrics:
+    # 《质量指标》§5 需求覆盖率 = 已生成用例的需求点 ÷ 需求点总数（需求管理插件）
+    - id: requirement-coverage
+      format: number
+      charts: [stat, gauge, progress]
+      name: 需求覆盖率
+      nameEn: Requirement coverage
+      denominator:
+        pluginId: com.wharttest.requirements
+        metric: requirements-total
+    # §7 用例总数：全部版本的用例
+    - id: cases-total
+      format: number
+      charts: [stat]
+      name: 用例总数
+      nameEn: Total cases
+    # §8 每个版本的用例数：跨版本 series，宿主注入 _host.projectVersions（从旧到新）供出点标签
+    - id: cases-by-version
+      format: series
+      charts: [column, bar, line]
+      name: 每个版本的用例数
+      nameEn: Cases by version
+    # §9 用例优先级分布：按 P0 / P1 / P2 分别计数
+    - id: cases-by-priority
+      format: distribution
+      charts: [pie, donut, column, bar]
+      name: 用例优先级分布
+      nameEn: Cases by priority
+    # §10 用例评审覆盖率 = 已评审（通过 + 驳回）÷ 用例总数
+    - id: case-review-coverage
+      format: number
+      charts: [stat, gauge, progress]
+      name: 用例评审覆盖率
+      nameEn: Case review coverage
+    # §11 用例采纳率 = 评审通过的 AI 生成用例 ÷ AI 生成用例总数
+    - id: case-adoption-rate
+      format: number
+      charts: [stat, gauge, progress]
+      name: 用例采纳率
+      nameEn: AI case adoption rate
+compatibility:
+  kernel: ">=3.0 <4"
+  protocol: wharttest.rpc/1
+  sdk: "^2.0"

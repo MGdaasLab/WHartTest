@@ -1,0 +1,148 @@
+/* 快捷对话形象图标（预设形状、2D SVG 矢量动画、沙箱 HTML/3D 与图片）。 */
+
+.qc-art {
+  --qc-art-size: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: 5px;
+  height: var(--qc-art-size);
+  min-width: var(--qc-art-size);
+  padding: 0;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--qc-tone, var(--viz-1)) 74%, var(--viz-on-fill)) 0%,
+    var(--qc-tone, var(--viz-1)) 52%,
+    color-mix(in srgb, var(--qc-tone, var(--viz-1)) 82%, #0f172a) 100%
+  );
+  color: var(--viz-on-fill);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--viz-on-fill) 34%, transparent),
+    0 2px 6px -1px color-mix(in srgb, var(--qc-tone, var(--viz-1)) 34%, transparent);
+}
+
+.qc-art--pill,
+.qc-art--orb {
+  width: var(--qc-art-size);
+  padding: 0;
+  border-radius: 50%;
+}
+
+.qc-art--tile {
+  width: var(--qc-art-size);
+  padding: 0;
+  border-radius: 9px;
+}
+
+.qc-art--bubble {
+  width: calc(var(--qc-art-size) + 4px);
+  padding: 0;
+  border-radius: 10px 10px 10px 3px;
+}
+
+.qc-art--badge {
+  width: calc(var(--qc-art-size) + 4px);
+  padding: 0;
+  border-radius: 0;
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+  box-shadow: none;
+  filter: drop-shadow(0 2px 5px color-mix(in srgb, var(--qc-tone, var(--viz-1)) 32%, transparent));
+}
+
+.qc-art--free {
+  width: var(--qc-art-size);
+  height: var(--qc-art-size);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-1);
+}
+
+.qc-art--rich {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  min-width: 0;
+  width: var(--qc-art-width, var(--qc-art-size));
+  height: var(--qc-art-height, var(--qc-art-size));
+  box-shadow: none;
+}
+
+.qc-art--rich:not(.qc-art--free) {
+  background: transparent;
+}
+
+.qc-art--md {
+  --qc-art-size: 34px;
+}
+
+.qc-art--lg {
+  --qc-art-size: 40px;
+}
+
+.qc-art--rich.qc-art--md {
+  --qc-art-width: min(var(--qc-entry-width, var(--qc-entry-size, 68px)), calc(100vw - 24px));
+  --qc-art-height: min(var(--qc-entry-height, var(--qc-entry-size, 68px)), calc(100vh - 24px));
+}
+
+.qc-art--rich.qc-art--lg {
+  --qc-art-width: min(var(--qc-entry-width, var(--qc-entry-size, 72px)), calc(100vw - 24px));
+  --qc-art-height: min(var(--qc-entry-height, var(--qc-entry-size, 72px)), calc(100vh - 24px));
+}
+
+.qc-art--rich.qc-art--sm {
+  --qc-art-size: 32px;
+}
+
+.qc-media-root,
+.qc-media-frame,
+.qc-media-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+}
+
+.qc-media-root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qc-media-root > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.qc-media-frame {
+  background: transparent;
+  overflow: hidden;
+  /* 阻止深色模式从宿主继承 color-scheme: dark，避免与 srcdoc 失配时 Chromium 画出白色不透明底板 */
+  color-scheme: light;
+}
+
+.qc-media-img {
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.qc-art--free .qc-media-img {
+  object-fit: contain;
+}
+
+.qc-art-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.qc-art--lg .qc-art-icon {
+  width: 19px;
+  height: 19px;
+}
+

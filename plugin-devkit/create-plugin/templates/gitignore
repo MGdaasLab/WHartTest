@@ -1,0 +1,16 @@
+# Node
+node_modules/
+*.log
+
+# Build output
+frontend/dist/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# 离线安装包打包产物
+release/

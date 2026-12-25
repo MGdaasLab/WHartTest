@@ -1,0 +1,31 @@
+{
+ "commit": {
+  "sha": "339983f4d18e060e058ee8737d3739d4fafe88b9",
+  "parents": [
+   "9bc72c209b74bf78900dac1ffd0a101dbb8e2067"
+  ],
+  "committedAt": 1796086802,
+  "title": "second commit",
+  "grandparent": null
+ },
+ "files": [
+  {
+   "path": "next.txt",
+   "status": "A",
+   "binary": false,
+   "additions": 1,
+   "deletions": 0,
+   "sizeBefore": 0,
+   "sizeAfter": 19
+  },
+  {
+   "path": "seed.txt",
+   "status": "M",
+   "binary": false,
+   "additions": 1,
+   "deletions": 1,
+   "sizeBefore": 16,
+   "sizeAfter": 18
+  }
+ ]
+}

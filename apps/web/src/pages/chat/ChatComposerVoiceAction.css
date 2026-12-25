@@ -1,0 +1,233 @@
+/* 通用对话语音输入按钮与状态条（完整对话页 + 快捷对话抽屉共用），全部使用 theme.css token。 */
+
+.chat-voice-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-2);
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  box-shadow: none !important;
+}
+
+.chat-voice-btn .ic {
+  width: 20px;
+  height: 20px;
+}
+
+/* 语音入口位于右侧 actions 组（模型胶囊与发送键之间），不再受 .toolbar-flow
+   的按钮壳与 svg 尺寸规则覆盖：尺寸由自身规则兜底，保持 20px 图标与 28px 方形按钮不变。 */
+.chat-voice-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (hover: hover) {
+  .chat-voice-btn:hover:not(:disabled) {
+    border-color: transparent !important;
+    background: var(--surface-soft);
+    color: var(--text-1);
+  }
+
+  /* 录音中（aria-pressed）的 danger 态不被 hover 洗回中性灰 */
+  .chat-voice-btn[aria-pressed='true']:hover:not(:disabled) {
+    border-color: var(--danger);
+    background: rgba(var(--danger-rgb), 0.16);
+    color: var(--danger);
+  }
+}
+
+.chat-voice-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.chat-voice-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.chat-voice-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chat-voice-btn[aria-pressed='true'] {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat-voice-btn[aria-pressed='true'] {
+    animation: chat-voice-pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes chat-voice-pulse {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 var(--danger-soft);
+    }
+    50% {
+      box-shadow: 0 0 0 4px var(--danger-soft);
+    }
+  }
+}
+
+.chat-voice-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border-soft);
+  background: var(--surface-soft);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+}
+
+.page-chat .composer > .chat-voice-notice {
+  width: min(780px, 100%);
+  margin: 0 auto 8px;
+}
+
+.chat-voice-notice--recording {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--text-1);
+}
+
+.chat-voice-notice--waiting {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-1);
+}
+
+.chat-voice-notice--error {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.chat-voice-notice-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 180px;
+}
+
+.chat-voice-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--danger);
+  flex: 0 0 auto;
+}
+
+.chat-voice-dot--waiting {
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat-voice-dot--waiting {
+    animation: chat-voice-wait-pulse 1.4s ease-in-out infinite;
+  }
+
+  @keyframes chat-voice-wait-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.45;
+    }
+  }
+}
+
+.chat-voice-meter {
+  position: relative;
+  width: 48px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+.chat-voice-meter-fill {
+  height: 100%;
+  min-width: 12%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat-voice-meter-fill {
+    transition: width 0.08s linear;
+  }
+}
+
+.chat-voice-timer {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+  color: var(--text-2);
+  flex: 0 0 auto;
+}
+
+.chat-voice-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-voice-notice-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.chat-voice-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-1);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .chat-voice-pill-btn:hover:not(:disabled) {
+    background: var(--surface-hover);
+  }
+}
+
+.chat-voice-pill-btn--primary {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.chat-voice-pill-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.chat-voice-pill-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}

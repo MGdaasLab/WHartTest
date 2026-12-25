@@ -1,0 +1,146 @@
+.panel {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm, 8px);
+}
+
+.search-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-soft);
+
+    .search-box {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        min-width: 0;
+    }
+}
+/* Host-aligned generic tags and status pills. Colors stay on design tokens. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: var(--surface-soft);
+  color: var(--text-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.tag--accent {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.tag--success,
+.status--success {
+  background: var(--success-soft);
+  color: var(--success-ink);
+}
+
+.tag--warning,
+.status--warning {
+  background: var(--warning-soft);
+  color: var(--warning-ink);
+}
+
+.tag--danger,
+.status--danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.tag--purple,
+.status--purple {
+  background: var(--purple-soft);
+  color: var(--purple);
+}
+
+.tag--outline {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-2);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 5px;
+  background: var(--surface-soft);
+  color: var(--text-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.status.no-circle::before {
+  display: none;
+}
+
+.status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 15%, transparent);
+  flex: 0 0 auto;
+}
+
+.status--accent {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.status--idle {
+  background: var(--surface-soft);
+  color: var(--text-4);
+}
+
+.status--default {
+  background: var(--surface-soft);
+  color: var(--text-2);
+}
+.status--sm {
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: var(--fs-xs);
+}
+
+.status--xs {
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: var(--fs-xs);
+}
+
+.status--xs::before {
+  width: 6px;
+  height: 6px;
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, currentColor 15%, transparent);
+}
+
+/* Page-level title: the single large heading for a plugin page. */
+.page-title {
+  margin: 0;
+  color: var(--text-1);
+  font-size: var(--fs-xl, 22px);
+  font-weight: 700;
+  line-height: var(--lh-xl, 30px);
+}

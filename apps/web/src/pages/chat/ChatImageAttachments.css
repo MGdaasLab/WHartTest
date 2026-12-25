@@ -1,0 +1,324 @@
+/* 对话图片附件样式（完整对话页 + 快捷对话抽屉共用），全部使用 theme.css token。 */
+
+.chat-img-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-2);
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  box-shadow: none !important;
+}
+
+.chat-img-upload-btn .ic {
+  width: 20px;
+  height: 20px;
+}
+
+@media (hover: hover) {
+  .chat-img-upload-btn:hover:not(:disabled) {
+    border-color: transparent !important;
+    background: var(--surface-soft);
+    color: var(--text-1);
+  }
+}
+
+.chat-img-upload-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.chat-img-upload-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.chat-img-upload-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 输入框顶部的图片缩略图条 */
+.chat-img-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 12px 2px;
+}
+
+.chat-img-quota {
+  margin-inline-start: auto;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-img-thumb {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-muted);
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+.chat-img-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.chat-img-remove {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-1);
+  font-size: var(--fs-xs);
+  line-height: 1;
+  box-shadow: var(--shadow-pop);
+  cursor: pointer;
+  opacity: 0.92;
+  transition: opacity 0.12s ease, transform 0.12s ease, background-color 0.12s ease;
+}
+
+.chat-img-remove:hover:not(:disabled) {
+  opacity: 1;
+  background: var(--surface-soft);
+  transform: scale(1.06);
+}
+
+.chat-img-remove:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.chat-img-remove:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.chat-img-remove:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* 拖拽高亮态 */
+.composer-box.is-dragover,
+.qc-composer-box.is-dragover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+/* 图片粘贴提示（非视觉模型 / 格式体积校验） */
+.chat-img-notice {
+  padding: 4px 14px 2px;
+  color: var(--warning);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+}
+
+/* 用户消息气泡内的图片网格 */
+.chat-msg-images {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.chat-msg-images:last-child {
+  margin-bottom: 0;
+}
+
+.chat-msg-img-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-muted);
+  overflow: hidden;
+  cursor: zoom-in;
+  max-width: 200px;
+  max-height: 180px;
+}
+
+.chat-msg-images.is-compact .chat-msg-img-btn {
+  max-width: 136px;
+  max-height: 124px;
+}
+
+.chat-msg-img-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.chat-msg-img-btn img {
+  display: block;
+  max-width: 100%;
+  max-height: 180px;
+  object-fit: cover;
+}
+
+.chat-msg-images.is-compact .chat-msg-img-btn img {
+  max-height: 124px;
+}
+
+/* Ant Design Modal 大图预览灯箱 */
+.ant-modal.chat-img-lightbox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: min(92vw, 1080px);
+  max-height: 90dvh;
+  margin: auto;
+  padding: 0;
+  color: var(--text-1);
+  overflow: visible;
+  overscroll-behavior: contain;
+}
+
+.ant-modal.chat-img-lightbox,
+.ant-modal.chat-img-lightbox .ant-modal-container,
+.ant-modal.chat-img-lightbox .ant-modal-body {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ant-modal.chat-img-lightbox .ant-modal-container {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  min-height: 0;
+}
+
+.ant-modal.chat-img-lightbox .chat-img-lightbox-header {
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.chat-img-lightbox-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.ant-modal.chat-img-lightbox .chat-img-lightbox-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.chat-img-lightbox-mask {
+  background: var(--overlay-scrim);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.chat-img-lightbox-frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+
+.chat-img-lightbox-frame img {
+  display: block;
+  max-width: min(88vw, 1040px);
+  max-height: 84dvh;
+  border-radius: 10px;
+  object-fit: contain;
+}
+
+.chat-img-lightbox-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-1);
+  font-size: var(--fs-lg);
+  box-shadow: var(--shadow-pop);
+  cursor: pointer;
+}
+
+.chat-img-lightbox-close:hover {
+  background: var(--surface-soft);
+}
+
+.chat-img-lightbox-close:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.chat-img-lightbox-close:active {
+  transform: scale(0.94);
+}
+
+.chat-img-fallback,
+.chat-msg-img-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  color: var(--text-4);
+  font-size: var(--fs-xs);
+  line-height: 1.3;
+  text-align: center;
+  word-break: break-all;
+}
+
+.chat-img-fallback {
+  width: 100%;
+  height: 100%;
+  padding: 4px;
+}
+
+.chat-msg-img-fallback {
+  min-width: 64px;
+  min-height: 44px;
+  max-width: 180px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background: var(--surface-muted);
+}
